@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bk';const ERRL=[];
+const VCT_VER='30/11/2026 · bl';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8364,7 +8364,7 @@ function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
   if(wantM){if(WORLDK!=='mont')worldSwitch('mont');CMPLT=['farm','wild','peds','grass']}
   else if(wantR){if(WORLDK!=='real')worldSwitch('real');CMPLT=null}// monde réaliste : tout ce que Réglages → Éléments affichés autorise
   else{CMPLT=null;if(WORLDK!=='space'){SET.spAmb='ast';worldSwitch('space')}else if(SET.spAmb!=='ast')spAmbSet('ast')}}
- Object.assign(CMP,{sty:null,vct:null,dg:null,upP:o.upP||0,spO:[],koO:[],spt:{},kpt:{},bon:{},stat:{t:0,e:0,mx:0,dr:0,drs:0,fr:0,lo:0,best:0,top3:0,top10:0,wb:100,rk:0,n:0},cps:500,on:true,fsaved:false,kind:o.kind,diff:o.diff||1,seed:o.seed||1,laps:o.laps||1,T:0,fin:false,hold:true,cd:-1,ord:'prot',brk:new Set(),ev:{},evT:0,res:null,ff:null,stageK:o.stageK||null,ttt:!!o.ttt,tt:null,
+ Object.assign(CMP,{ab:null,sty:null,vct:null,dg:null,upP:o.upP||0,spO:[],koO:[],spt:{},kpt:{},bon:{},stat:{t:0,e:0,mx:0,dr:0,drs:0,fr:0,lo:0,best:0,top3:0,top10:0,wb:100,rk:0,n:0},cps:500,on:true,fsaved:false,kind:o.kind,diff:o.diff||1,seed:o.seed||1,laps:o.laps||1,T:0,fin:false,hold:true,cd:-1,ord:'prot',brk:new Set(),ev:{},evT:0,res:null,ff:null,stageK:o.stageK||null,ttt:!!o.ttt,tt:null,
   coach:{t:-1e9,tg:0,ann:-1e9,over:-1e9,p30:FTP*.6,ci:-1,lastTg:0}});
  nav('ride');goStart();s=0;v=0;
  CMP.Llap=COURSE.edges.reduce((a,[e])=>a+NET.E[e].len,0);CMP.L=CMP.Llap*CMP.laps;
@@ -8403,7 +8403,7 @@ function cmpArches(){if(CMP.G){disposeGroup(CMP.G);CMP.G=null}const G=new T.Grou
 function cmpFatNote(){const F=CMP.fat;if(!F)return '';const h=(Date.now()-F.t)/3600000,me=CMP.me,op=CMP.R.reduce((a,r)=>a+r.fk,0)/CMP.R.length;
  if(h>=60||(me.fk>.995&&op>.995&&me.wbal>.97*me.wp))return 'Tout le monde a récupéré. ';
  return 'Course enchaînée '+(h<1?Math.round(h*60)+' min':nf(h,1)+' h')+' après la précédente : '+(op<.995?'les adversaires sont à '+Math.round(op*100)+' % de leur forme':'les adversaires ont récupéré leur fond')+', toi à '+Math.round(me.fk*100)+' %'+(me.wbal<.9*me.wp?', réserve à '+Math.round(100*me.wbal/me.wp)+' %':'')+'. '}
-function cmpStop(){if(!CMP.on)return;if(!CMP.fsaved&&CMP.T>60)cmpFatSave();{const S0=CMP.stageK?cmpLoad():null;if(S0&&!S0.over&&CMP.upP){S0.upP=CMP.upP;cmpSave(S0)}}CMP.on=false;CMP.hold=false;voxOff();crStop();CMPLT=null;cmpHiFree();['cmh','cmr','cmcd','cmk','cme'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});
+function cmpStop(){if(!CMP.on)return;CMP.ab=null;{const e0=$('cmsh');if(e0)e0.style.display='none'}if(!CMP.fsaved&&CMP.T>60)cmpFatSave();{const S0=CMP.stageK?cmpLoad():null;if(S0&&!S0.over&&CMP.upP){S0.upP=CMP.upP;cmpSave(S0)}}CMP.on=false;CMP.hold=false;voxOff();crStop();CMPLT=null;cmpHiFree();['cmh','cmr','cmcd','cmk','cme'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});
  if(CMP.M&&CMP.M.G.parent)CMP.M.G.parent.remove(CMP.M.G);if(CMP.G){disposeGroup(CMP.G);CMP.G=null}CMP.R=[];
  const p=CMP.prev;CMP.prev=null;if(CMP.next){CMP.next=false;CMP.prevKeep=p;return}if(p){setTimeout(()=>{try{if(p.crs&&CRS.cur&&p.crs!==CRS.cur.id&&CRS.list.some(q=>q.id===p.crs))crsSwitch(p.crs);
    const gen=CRS.cur&&CRS.cur.gen;if(p.w!==WORLDK&&!(gen&&(p.w==='real'||p.w==='mont'))){SET.spAmb=p.a;worldSwitch(p.w)}else if(WORLDK==='space'&&p.a&&p.a!==SET.spAmb)spAmbSet(p.a);homeRender()}catch(e){console.warn('cmpStop',e)}},400)}}
@@ -8464,6 +8464,7 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
   else{// sans roue devant : peloton élastique : en tête on lève le pied, en retard on revient (le groupe reste uni tant qu'il n'y a pas d'échappée ou d'attaque)
    const vt=vref+clamp((ctx.fmed-r.d)*(r.wbal>.3*r.wp?.012:.005),-1.1,3.5);P=Math.min(cap,powFor(Math.max(1,vt),g,r.m,r.cda,0));if(ctx.grpOf.get(r)===ctx.pack)cmpPull(r,dt,ctx,45)}
   if(!r.st||r.st==='drop')r.st='pack'}
+ if(CMP.ab&&CMP.ab.r===r&&r.fin==null&&!(CMP.neu&&CMP.neu.on))P=cmpAbP(r,P,dt,g,fe,cap);
  if(CMP.neu&&CMP.neu.on&&r.fin==null)P=Math.min(P,powFor(CMP.neu.v,g,r.m,r.cda,red)*1.02);
  const vmx=dt>0?cmpVmax(r):99;if(r.v>vmx)P=0;// virage trop rapide : roue libre, puis freinage avant l'entrée
  if(dt>0){const a=Math.atan(g),cda=r.cda*(1-red),F=.975*P*(1+(g>.02?red*clamp((g-.02)/.04,0,1)*.45:0))/Math.max(r.v,1.2)-r.m*9.81*Math.sin(a)-.004*r.m*9.81*Math.cos(a)-.6*cda*r.v*r.v;
@@ -8570,7 +8571,7 @@ function cmpTick(dt,P,now){const me=CMP.me;if(!me)return;
   cd.innerHTML='<div class="n">'+(n>0?n:'GO')+'</div><div class="t">'+(CMP.kind==='clm'?'Départ du contre-la-montre':'Départ de la course')+'</div>';if(n!==CMP.cdn){CMP.cdn=n;sfx(n>0?'tick':'go')}
   if(CMP.cd<=0){CMP.hold=false;setTimeout(()=>cd.style.display='none',700)}cmpUpdateMe(P,0);cmpDraw(dt);cmpHud();return}
  if(CMP.fin){cmpUpdateMe(P,0);cmpDraw(dt);return}
- CMP.T+=dt;cmpUpdateMe(P,dt);cmpStatTick(dt,P);cmpNeu(dt);
+ CMP.T+=dt;cmpUpdateMe(P,dt);cmpStatTick(dt,P);cmpNeu(dt);cmpAbTick(dt);
  const list=[me,...CMP.R].sort((a,b)=>b.d-a.d);const{G,pack}=cmpStep(dt,list);cmpMarks();
  cmpDraw(dt);
  CMP.evT+=dt;if(CMP.evT>1){CMP.evT=0;if(!(CMP.neu&&CMP.neu.on))cmpEvents(G,pack,list)}
@@ -8865,6 +8866,81 @@ function uiLayout(){const ids=['dg','cmh','cmr','cme','cmk','att'];
  if(ck){ck.style.top=(mb+6)+'px';ck.style.maxHeight=Math.max(120,bt-mb-14)+'px';ck.style.overflowY='auto'}
  const at=$('att');if(at){const cl=ck?R(ck).left:W;at.style.left='8px';at.style.right='auto';at.style.bottom=(innerHeight-bt+2)+'px';at.style.maxWidth=Math.max(160,cl-24)+'px'}}
 uiLayout.t=0;
+// ---- s'abriter derrière un coureur, relais proposés, humeur du coureur selon le général (30 nov. 2026, demande de Cyril) ----
+// CMP.ab = {r: coureur abrité devant, mode: 'wheel' (dans sa roue) | 'yield' (il te laisse passer) | 'pull' (tu mènes) | 'back' (il repasse devant),
+//  hold: secondes dans sa roue, off: offre de relais en attente, noOff: pas d'offre avant, lost: secondes hors de portée, pT: durée de ton relais}
+function cmpRel(r){// relation avec ce coureur : mate (coéquipier), brk (même échappée), ahead (devant toi au général : tu le menaces), chase (derrière toi au général : il te chasse), far (sans enjeu)
+ const me=CMP.me;if(r.team===0)return 'mate';
+ if(r.st==='brk'||r.st==='att'){const mb=CMP.R.some(q=>q.team===0&&q.d>me.d-40&&(q.st==='brk'||q.st==='att'))||(CMP.sit&&['solo','duo','break'].includes(CMP.sit.mode));if(mb)return 'brk'}
+ const g=cmpGcOf(r);
+ if(g){const x=g.gap;if(x<0&&x>-150)return 'ahead';if(x>=0&&x<150)return 'chase';return 'far'}
+ const all=[me,...CMP.R].filter(q=>q.fin==null||q===me).sort((a,b)=>b.d-a.d),rm=all.indexOf(me)+1,rr=all.indexOf(r)+1;
+ if(rr<rm&&rr<=3)return 'ahead';if(rr>rm&&rm<=3&&rr<=8)return 'chase';return 'far'}
+function cmpAbOn(r){if(!CMP.on||CMP.hold||!r||r.fin!=null)return;if(CMP.kind==='clm'){cRadio('Pas d\'abri en <b>contre-la-montre</b> : chacun roule seul.');return}
+ const me=CMP.me;if(r.d<me.d+.3||r.d-me.d>90){cRadio('Il faut un coureur <b>devant toi</b>, à moins de 90 m.');return}
+ const ab=CMP.ab;if(ab&&ab.r===r){cmpAbOff(1);return}
+ const rel=cmpRel(r),old=ab&&ab.noOffFor===r.id?ab.noOff:0;
+ CMP.ab={r,mode:'wheel',hold:0,off:null,noOff:old||0,noOffFor:r.id,lost:0,pT:0,rel,t0:CMP.T,offAt:rel==='mate'?22+Math.random()*10:38+Math.random()*22,shake:0,acc:0};
+ const who='<b>'+r.name+'</b> ('+cTeamName(r.team)+')';
+ cRadio(rel==='mate'?'Tu t\'abrites derrière <b>'+r.name+'</b>, ton coéquipier : <b>colle-toi à sa roue</b>.':rel==='ahead'?'Tu te mets dans la roue de '+who+', un rival devant toi au général : <b>il risque de ne pas apprécier</b>.':rel==='chase'?'Tu te mets dans la roue de '+who+', qui te chasse au général : <b>il ne roulera pas pour toi longtemps</b>.':'Tu t\'abrites derrière '+who+' : <b>colle-toi à sa roue</b>.');cmpAbUI(true)}
+function cmpAbOff(say){const ab=CMP.ab;if(!ab)return;ab.r.tlat=ab.r.tlat;CMP.ab=null;if(say)cRadio('Tu <b>quittes la roue</b> : à toi de rouler.');cmpAbUI(true)}
+function cmpAbTap(x,y){if(!CMP.on||CMP.hold||!CMP.me)return false;const rc=$('c').getBoundingClientRect(),me=CMP.me,v3=new T.Vector3();let best=null,bd=1e9;
+ const ys=R.position.y+1.1;
+ for(const r of CMP.R){if(r.fin!=null||r.d<me.d-2||r.d>me.d+90)continue;v3.set(r.x,ys,r.z).project(cam);if(v3.z>1)continue;const sx=rc.left+(v3.x+1)/2*rc.width,sy=rc.top+(1-v3.y)/2*rc.height,d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=r}}
+ if(best&&bd<Math.max(46,rc.height*.08)){cmpAbOn(best);return true}return false}
+(function(){const cv0=$('c');let dn=null;cv0.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,t:performance.now(),n:1}},true);
+ cv0.addEventListener('pointerup',e=>{if(!dn)return;const d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y),dt=performance.now()-dn.t;dn=null;if(d<10&&dt<380&&CMP.on)cmpAbTap(e.clientX,e.clientY)},true)})();
+// son comportement (appelé par cmpRider pour le coureur abrité) : relais, sieste, humeur
+function cmpAbP(r,P,dt,g,fe,cap){const ab=CMP.ab,me=CMP.me,T=CMP.T;
+ if(r.sulk&&T<r.sulk){r.tlat=CLANES[r.lane<2?r.lane+2:r.lane-2];return Math.min(P,.22*fe)}// il fait la tête : roue libre, sur le côté
+ if(ab.mode==='yield'){r.tlat=CLANES[3];return Math.min(P,.5*fe)}// il se laisse glisser pour que tu passes
+ if(ab.mode==='back'){r.tlat=CLANES[1];return clamp(powFor(me.v+1.6,g,r.m,r.cda,0),0,Math.min(cap,1.4*fe))}// il repasse devant par la gauche
+ if(ab.shake&&T<ab.shake){r.tlat=CLANES[r.lane];return Math.min(cap,Math.max(P,1.3*fe))}// il tente de te décramponner
+ return P}
+function cmpAbTick(dt){const ab=CMP.ab;if(!ab)return;const me=CMP.me,r=ab.r,T=CMP.T;
+ if(!CMP.on||me.fin!=null||r.fin!=null||CMP.kind==='clm'){CMP.ab=null;cmpAbUI(true);return}
+ const gap=r.d-me.d,near=gap>-1&&gap<12&&Math.abs(r.lat-RLAT)<1.4;
+ if(ab.mode==='wheel'){
+  if(gap<-3){ab.back=(ab.back||0)+dt;if(ab.back>3){cmpAbOff(0);cRadio('Tu es passé devant : <b>plus d\'abri</b>.');return}}else ab.back=0;
+  if(gap>38||!near&&gap>14){ab.lost+=dt;if(ab.lost>9){const wh=r.name;cmpAbOff(0);cRadio('<b>Tu as perdu la roue</b> de '+wh+'. '+dsP(['Reviens dessus si tu peux.','Il file, ne t\'use pas.']));return}}else ab.lost=0;
+  if(near&&!(r.sulk&&T<r.sulk)){ab.hold+=dt;
+   if(ab.rel==='ahead'&&ab.hold>45&&!ab.shake&&T>(ab.noShake||0)){ab.shake=T+20;ab.noShake=T+120;cRadio('<b>'+r.name+' accélère</b> : il tente de te décramponner.')}
+   else if(!ab.off&&ab.hold>ab.offAt&&T>ab.noOff&&r.wbal>.28*r.wp&&ab.rel!=='ahead'&&!(CMP.neu&&CMP.neu.on)){ab.off={t:T,until:T+11};
+    cRadio(ab.rel==='mate'?'<b>'+r.name+'</b> : « je te passe le relais ? » Accepte (<b>✅</b>) ou reste dans la roue.':'<b>'+r.name+'</b> te <b>propose un relais</b> : « passe devant ! » À toi de choisir.');cmpAbUI(true)}}
+  if(ab.off&&T>ab.off.until){ab.off=null;cmpAbRefuse(true)}
+ }
+ else if(ab.mode==='yield'){ab.yT=(ab.yT||0)+dt;if(me.d>r.d+2.5||ab.yT>14){ab.mode='pull';ab.pT=0;ab.yT=0;ab.pullT0=T;const Pf=cmpAbW();cRadio('<b>Tu es devant</b> : mène à <b>'+Pf+' W</b> pendant '+Math.round(ab.dur)+' s, il te suit.')}}
+ else if(ab.mode==='pull'){ab.pT+=dt;const low=me.wbal<.25*me.wp;
+  if(ab.pT>=ab.dur||low&&ab.pT>8){ab.mode='back';ab.bT=0;cRadio(low?'<b>Tu es dans le rouge</b> : relais terminé, '+r.name+' repasse devant.':'<b>Fin de ton relais</b> : laisse '+r.name+' repasser, mets-toi dans sa roue.');r.ang=Math.max(0,(r.ang||0)-1);ab.acc++}
+  else if(ab.pT===ab.pT&&Math.abs(ab.pT-(ab.dur-8))<dt/2&&!low)cRadio('Encore <b>8 secondes</b> de relais.')}
+ else if(ab.mode==='back'){ab.bT=(ab.bT||0)+dt;if(r.d>me.d+2.8||ab.bT>16){ab.mode='wheel';ab.hold=0;ab.off=null;ab.noOff=T+25;ab.offAt=ab.rel==='mate'?20+Math.random()*8:34+Math.random()*18;cRadio(dsP(['Bien roulé. <b>Dans sa roue</b>, récupère.','<b>Récupère</b> au chaud.','Merci du relais : <b>reste collé</b>.']))}}
+ if(CMP.T-(ab.ui||0)>.25){ab.ui=CMP.T;cmpAbUI()}}
+function cmpAbW(){const ab=CMP.ab,me=CMP.me,g=cGrade(me.d+30);return Math.round(Math.min(me.fe*(g>.03?1.02:g<-.03?.6:1.12),me.fe+Math.max(0,me.wbal)/30))}
+function cmpAbAccept(){const ab=CMP.ab;if(!ab||!ab.off)return;const r=ab.r;ab.off=null;ab.mode='yield';ab.yT=0;ab.dur=ab.rel==='mate'?40:30;r.pull=0;r.ang=0;
+ cRadio(dsP(['<b>Accepté</b> : '+r.name+' se décale, <b>passe devant</b> et mène','<b>Tu prends le relais</b> : '+r.name+' te laisse passer, accélère']));cmpAbUI(true)}
+function cmpAbRefuse(auto){const ab=CMP.ab;if(!ab)return;const r=ab.r,T=CMP.T;ab.off=null;ab.noOff=T+60;r.ang=(r.ang||0)+1;r.angT=T;const rel=ab.rel;
+ if(rel==='mate'){cRadio('<b>'+r.name+'</b> : « OK, je continue. » Il roule à ta place.');cmpAbUI(true);return}
+ let lv=r.ang+(rel==='chase'?2:rel==='brk'?1:0);
+ if(lv>=3||rel==='chase'){r.sulk=T+14+Math.random()*10;ab.noOff=T+90;
+  cRadio(rel==='chase'?'<b>'+r.name+'</b> ne roulera pas pour son rival au général : <b>il lève le pied et se pousse</b>. '+dsP(['Passe devant ou freine.','À toi de faire l\'effort.']):rel==='brk'?'<b>'+r.name+'</b> s\'agace : « on roule tous ou personne ». <b>Il arrête de rouler</b>, l\'échappée va ralentir.':'<b>'+r.name+'</b> en a assez : <b>il arrête de rouler</b> et se décale. '+dsP(['Tu l\'as agacé.','Il ne te fera plus de cadeau.']));
+  if(rel==='brk')for(const q of CMP.R)if(q!==r&&q.fin==null&&(q.st==='brk'||q.st==='att')&&q.team!==0)q.sulk=T+8}
+ else cRadio('<b>'+r.name+'</b> te regarde, <b>agacé</b> : '+dsP(['il continue, mais il ne te proposera plus de relais avant un moment.','il hausse les épaules, mais il grogne.','« tu comptes rouler un jour ? »']));
+ cmpAbUI(true)}
+function cmpAbLat(tl){const ab=CMP.ab;if(!ab||CMP.hold)return null;const r=ab.r;
+ if(ab.mode==='yield')return .25;
+ if(ab.mode==='wheel'&&!(r.sulk&&CMP.T<r.sulk)&&r.d>CMP.me.d-1&&r.d-CMP.me.d<25)return clamp(r.lat,-3,3);return null}
+function cmpAbUI(force){const ab=CMP.ab,e=cEl('cmsh');if(!ab||!CMP.on){e.style.display='none';e._h='';return}
+ const me=CMP.me,r=ab.r,T=CMP.T,col='#c99a34';let h='',b='';
+ if(ab.off){const s=Math.max(0,Math.ceil(ab.off.until-T));h='<b>'+r.name+'</b> te propose un relais ('+s+' s)';b='<button data-ab="yes" style="background:#2e9b4a">✅ Je prends le relais</button><button data-ab="no" style="background:#8a2f2f">❌ Je reste dans la roue</button>'}
+ else if(ab.mode==='yield'){h='<b>'+r.name+'</b> te laisse passer : <b>accélère et passe devant</b> · '+cmpAbW()+' W'}
+ else if(ab.mode==='pull'){h='🔴 <b>Relais</b> : '+cmpAbW()+' W · encore '+Math.max(0,Math.ceil(ab.dur-ab.pT))+' s'}
+ else if(ab.mode==='back'){h='<b>'+r.name+'</b> repasse devant : <b>mets-toi dans sa roue</b>'}
+ else{const g=cGrade(me.d+10),pw=Math.round(powFor(Math.max(1,r.v),g,me.m,me.cda,RDRAFT||0)),sul=r.sulk&&T<r.sulk;
+  h='🛡 Abrité derrière <b>'+r.name+'</b>'+(sul?' · 😠 il a arrêté de rouler':'')+(RDRAFT>.03?' · aspiration −'+Math.round(RDRAFT*100)+' %':'')+' · garde ~<b>'+pw+' W</b>';}
+ b+=(ab.off?'':'<button data-ab="off" style="background:#3a342c">🚫 Quitter la roue</button>');
+ const html='<div>'+h+'</div><div style="margin-top:6px;display:flex;gap:8px;justify-content:center">'+b+'</div>';
+ e.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:33;max-width:min(560px,94vw);background:rgba(15,14,13,.88);border:1px solid '+col+';border-radius:12px;padding:8px 12px;color:#f4efe6;font:600 14px Arial;text-align:center;display:block';
+ if(force||html!==e._h){e._h=html;e.innerHTML=html;e.querySelectorAll('button').forEach(x=>{x.style.cssText+=';border:0;color:#fff;border-radius:9px;padding:8px 12px;font:700 13px Arial';x.onpointerdown=ev=>ev.stopPropagation();x.onclick=ev=>{ev.stopPropagation();const k=x.dataset.ab;if(k==='yes')cmpAbAccept();else if(k==='no')cmpAbRefuse();else cmpAbOff(1)}})}}
 function cmpBtn(e){e.querySelectorAll('[data-o]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpOrder(b.dataset.o)});e.querySelectorAll('[data-ds]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpDsNow()});e.querySelectorAll('[data-vox]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();voxTalk()});e.querySelectorAll('[data-up]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpUp(1)});e.querySelectorAll('[data-rel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpTttRelay()})}
 // force des adversaires : on peut seulement la monter, 1 % à la fois, pendant la course (CMP.upP, en %)
 function cmpUp(n){if(!CMP.on)return;n=Math.max(1,Math.min(10,Math.round(n)||1));CMP.upP=Math.min(60,(CMP.upP||0)+n);cmpBoard(true);cRadio('Adversaires <b>+'+CMP.upP+' %</b> : <b>'+dsP(['ils vont plus vite, accroche-toi','ça va durcir','le peloton monte en puissance'])+'</b>. On ne redescend pas.')}
@@ -8963,7 +9039,7 @@ function cmpHud(force){const e=$('cmh');if(!e||!CMP.me)return;const now=performa
 function cmpOrder(o,quiet){CMP.ord=o;CMP.tr=null;CMP.trN=0;for(const r of CMP.R){if(r.team===0){r.tr=0;if(r.st==='spent')r.st='pack'}}cmpHud(true);if(quiet)return;cRadio({prot:'Les gars, <b>protégez le leader</b> : vous vous mettez devant lui et vous ne le lâchez pas !',roul:'<b>Tout le monde en tête</b>, on roule, allure soutenue, on fait le tempo !',chas:'<b>On chasse !</b> Tous devant, à bloc, on ne laisse rien partir !',lead:'<b>Train de sprint</b> : on emmène le leader, on lance dans les derniers mètres !',train:'<b>Train !</b> Le premier prend la tête et mène à bloc, quand il est rincé il saute et le suivant prend le relais, jusqu\'au dernier !',free:'Chacun pour soi, <b>roulez à votre rythme</b>.'}[o])}
 
 // ---- arrivée et classements ----
-function cmpFinish(){const me=CMP.me;CMP.fin=true;me.ok=false;sfx('fanfare');
+function cmpFinish(){const me=CMP.me;CMP.fin=true;CMP.ab=null;{const e0=$('cmsh');if(e0)e0.style.display='none'}me.ok=false;sfx('fanfare');
  // les coureurs encore en course : calcul rapide jusqu'à l'arrivée (par tranches, sans bloquer l'affichage)
  cRadio(dsF('fin_ligne'));
  job((function*(){let t0=performance.now(),n=0;CMP.ord='free';while(CMP.R.some(r=>r.fin==null)&&n<48000){const list=CMP.R.filter(r=>r.fin==null).sort((a,b)=>b.d-a.d);
@@ -14681,7 +14757,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   F=EQ.eff*P*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-.004*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
   gW=clamp(.5*1.2*.32*cda*(va*Math.abs(va)-v*v)/(m*9.81),-.08,.08);// le vent envoyé au home trainer sous forme de pente équivalente
   v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
-  const ah=riderAhead();if(ah&&ah.d<.6&&RLAT>1&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
+  const ah=riderAhead();if(ah&&ah.d<.6&&(RLAT>1||CMP.ab&&CMP.ab.r===ah.o&&CMP.ab.mode==='wheel')&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
   if(CMP.on&&CMP.neu&&CMP.neu.on)v=CMP.neu.v;// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
@@ -14699,6 +14775,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  // position sur le réseau (file de droite, on se décale pour doubler)
  const p2=posSmooth(RID,riderNext,_PS),x=p2.x,z=p2.z,y=p2.y,tx=p2.tx,tz=p2.tz;
  if(!hm){const ah=riderAhead();let tl=CRN.on?1.3+(CRN.o-1.3)*DSC.w:1.3;if(ah&&ah.d<4.5&&v>ah.o.v+.15)tl=.25;else if(RLAT<1.2&&(CMP.on?CMP.R:NPCS).some(n=>n.alive&&Math.abs((n.x-RW.x)*tx+(n.z-RW.z)*tz)<3&&Math.abs((n.x-RW.x)*-tz+(n.z-RW.z)*tx)<1.7))tl=.25;
+  if(CMP.on&&CMP.ab){const q=cmpAbLat(tl);if(q!=null)tl=q}
   const r0=RLAT,lim=Math.max(.6,v*.28)*dt;RLAT+=clamp((tl-RLAT)*Math.min(1,dt*3.5),-lim,lim);CRN.dr=(RLAT-r0)/Math.max(dt,1e-3);CRN.yd+=(CRN.dr-CRN.yd)*Math.min(1,dt*6)}
  // inclinaison (16 nov. 2026) : d'après la courbure de la trajectoire réellement suivie (cap du cycliste d'une image à l'autre), lissée ;
  // le vélo penche un peu plus que le corps (on appuie sur la pédale extérieure)
