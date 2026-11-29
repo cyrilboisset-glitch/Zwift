@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='29/11/2026 · bf';const ERRL=[];
+const VCT_VER='29/11/2026 · bg';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -9064,9 +9064,9 @@ function cmpCeremony(res,S){if(!S)return;const RO=cmpRoster(S.seed,S.diff,S.opts
  show()}
 // ---- aperçu d'un parcours avant la course : carte (avec ou sans fond) + profil à côté (version q) ----
 function cmpPrevHtml(c){if(!c||!c.pts)return '';
- return '<h3>🗺️ '+esc(c.name)+'</h3><div class="cprev" data-c="'+c.id+'" style="display:flex;gap:8px;flex-wrap:wrap"><div style="flex:1.5 1 300px;position:relative"><canvas class="cpm" width="640" height="400" style="width:100%;border-radius:12px;background:#1c1a17;display:block"></canvas><div class="cpt" style="position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000"></div></div><div style="flex:1 1 220px"><canvas class="cpp" width="480" height="400" style="width:100%;border-radius:12px;background:#1c1a17;display:block"></canvas></div></div><div class="chips" style="margin-top:6px"><button data-cpb="1">'+(SET.cmpMap===0?'🗺️ Mettre le fond de carte':'⬜ Sans fond de carte')+'</button></div>'}
+ return '<h3>🗺️ '+esc(c.name)+'</h3><div class="cprev" data-c="'+c.id+'" style="display:flex;gap:8px;flex-wrap:wrap"><div style="flex:1.5 1 300px;position:relative"><canvas class="cpm" width="640" height="400" style="width:100%;border-radius:12px;background:#1c1a17;display:block"></canvas><div class="cpt" style="position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000"></div></div><div style="flex:1 1 220px"><canvas class="cpp" width="480" height="400" style="width:100%;border-radius:12px;background:#1c1a17;display:block"></canvas></div></div><div class="cps" style="margin-top:6px;font-size:13px;color:#cfc7b8"></div><div class="chips" style="margin-top:6px"><button data-cpb="1">'+(SET.cmpMap===0?'🗺️ Mettre le fond de carte':'⬜ Sans fond de carte')+'</button></div>'}
 function cmpPrevBind(root){root.querySelectorAll('.cprev').forEach(el=>{const c=CRS.list.find(q=>q.id===el.dataset.c);if(!c)return;const go=()=>cmpPrevDraw(el,c);go();
-  const b=el.nextElementSibling&&el.nextElementSibling.querySelector('[data-cpb]');if(b)b.onclick=()=>{SET.cmpMap=SET.cmpMap===0?1:0;ssave();b.textContent=SET.cmpMap===0?'🗺️ Mettre le fond de carte':'⬜ Sans fond de carte';go()}})}
+  const b=el.nextElementSibling&&el.nextElementSibling.nextElementSibling&&el.nextElementSibling.nextElementSibling.querySelector('[data-cpb]');if(b)b.onclick=()=>{SET.cmpMap=SET.cmpMap===0?1:0;ssave();b.textContent=SET.cmpMap===0?'🗺️ Mettre le fond de carte':'⬜ Sans fond de carte';go()}})}
 function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector('.cpp'),tx=el.querySelector('.cpt');if(!cv||!pv)return;const tok=cmpPrevDraw.tk=(cmpPrevDraw.tk||0)+1;
  const P=c.pts.split(';').map(q=>q.split(',').map(Number)).filter(q=>q.length>=2&&isFinite(q[0])&&isFinite(q[1]));if(P.length<2)return;
  // distances et pentes
@@ -9075,6 +9075,9 @@ function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector
  const gcol=g=>g<-.01?'#4aa3ff':g<.02?'#3ecf6a':g<.04?'#e8d84a':g<.06?'#f2a23a':g<.08?'#ee6a3a':'#b3243a';
  const gAt=i=>{const j=Math.max(0,i-4),k=Math.min(P.length-1,i+4),dd=D[k]-D[j];return dd>10?(A[k]-A[j])/dd:0};
  let dp=0;for(let i=1;i<A.length;i++)if(A[i]>A[i-1])dp+=A[i]-A[i-1];
+ // pente maximale (moyenne sur 100 m) et plus forte descente
+ let sMx=0,sMi=0,iMx=0,iMi=0;{let j=0;for(let i=0;i<P.length-1;i++){if(j<i)j=i;while(j<P.length-1&&D[j]-D[i]<100)j++;const dd=D[j]-D[i];if(dd<80)break;const g=(A[j]-A[i])/dd;if(g>sMx){sMx=g;iMx=Math.round((i+j)/2)}if(g<sMi){sMi=g;iMi=Math.round((i+j)/2)}}}
+ const ps=el.nextElementSibling&&el.nextElementSibling.classList.contains('cps')?el.nextElementSibling:null;if(ps)ps.innerHTML='⛰️ Pente maxi <b style="color:'+(sMx>=.1?'#ee6a3a':'#f4efe6')+'">'+nf(sMx*100,1)+' %</b> sur 100 m (km '+nf(D[iMx]/1000,1)+')'+(sMi<-.02?' · 📉 descente maxi <b>'+nf(sMi*100,1)+' %</b>':'');
  // carte
  const W=cv.width,H=cv.height,g=cv.getContext('2d');let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;for(const q of P){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])}
  const mx=lo=>(lo+180)/360,my=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2};
@@ -9102,7 +9105,8 @@ function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector
  pg.textAlign='center';const stepKm=L>60000?10:L>25000?5:L>10000?2:1;for(let km=0;km*1000<=L;km+=stepKm)pg.fillText(km+' km',PX(km*1000),h-pb+14);
  for(let i=1;i<P.length;i++){pg.fillStyle=gcol(gAt(i));pg.beginPath();pg.moveTo(PX(D[i-1]),h-pb);pg.lineTo(PX(D[i-1]),PY(A[i-1]));pg.lineTo(PX(D[i]),PY(A[i]));pg.lineTo(PX(D[i]),h-pb);pg.fill()}
  pg.strokeStyle='#fff';pg.lineWidth=1.5;pg.beginPath();A.forEach((a,i)=>i?pg.lineTo(PX(D[i]),PY(a)):pg.moveTo(PX(D[i]),PY(a)));pg.stroke();
- pg.fillStyle='#f4efe6';pg.font='700 13px Arial';pg.textAlign='left';pg.fillText(nf(L/1000,1)+' km · '+Math.round(dp)+' m D+ · '+Math.round(Math.min(...A))+'–'+Math.round(Math.max(...A))+' m',pl,18)}
+ pg.fillStyle='#f4efe6';pg.font='700 13px Arial';pg.textAlign='left';pg.fillText(nf(L/1000,1)+' km · '+Math.round(dp)+' m D+ · '+Math.round(Math.min(...A))+'–'+Math.round(Math.max(...A))+' m · max '+nf(sMx*100,1)+' %',pl,18);
+ if(sMx>.005){const mxp=PX(D[iMx]),myp=PY(A[iMx]);pg.strokeStyle='#fff';pg.fillStyle='#d7263d';pg.lineWidth=2;pg.beginPath();pg.arc(mxp,myp,6,0,6.283);pg.fill();pg.stroke();pg.font='700 11px Arial';pg.textAlign=mxp>w*.75?'right':mxp<w*.25?'left':'center';pg.fillStyle='#fff';pg.fillText(nf(sMx*100,1)+' %',mxp,myp-11)}}
 const fmtH=t=>{t=Math.max(0,Math.round(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s2=t%60;return(h?h+' h '+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')};
 
 // ---- course par étapes (gardée dans v3comp) ----
