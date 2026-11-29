@@ -1040,7 +1040,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
 <div style="color:#e9a178;font:600 14px 'Space Grotesk',system-ui;letter-spacing:.12em;text-transform:uppercase">Chargement</div></div>
 <script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},30000)</script><div id="lv"><i>📱</i><b>Touche l'écran</b><small>pour passer en plein écran, en paysage</small></div>
 <canvas id="c"></canvas>
-<div id="hud" class="p"><div class="m"><span data-f="spd"><b id="vs">0</b><i>km/h</i></span><span data-f="pw"><b id="vp">0</b><i>W</i></span><span data-f="p3"><b id="vp3">0</b><i>W 3 s</i></span><span data-f="wkg"><b id="vwk">0</b><i>W/kg</i></span><span data-f="cad"><b id="vc">0</b><i>tr/min</i></span><span data-f="grd"><b id="vg">0.0</b><i>%</i></span><span data-f="hr"><b id="vh">–</b><i>bpm</i></span><span data-f="np"><b id="vnp">0</b><i>NP</i></span></div><div class="n"><span data-f="dist"><span id="vd">0.0</span> km · </span><span data-f="avg">moy. <span id="vav">0,0</span> km/h · </span><span data-f="rest"><span id="vrl">reste</span> <span id="vr">0.0</span> <span id="vru">km</span> · </span><span data-f="alt"><span id="va">0</span> m · </span><span data-f="dp">D+ <span id="vdp">0</span> m · </span><span data-f="time"><span id="vt">0:00</span> · </span><span data-f="kcal"><span id="vk">0</span> kcal</span><span data-f="wind" id="vwd"></span><span id="vdrf" style="color:var(--ac);font-weight:700"></span></div><div id="zg" data-f="zone"><div class="zbar" id="zbar"><em id="zmk"></em></div><div class="zlab"><b id="zzn">Z1</b><span id="zzt">Récup</span><span id="zzp">0 % FTP</span><span id="zzm"></span></div></div></div>
+<div id="hud" class="p"><div class="m"><span data-f="spd"><b id="vs">0</b><i>km/h</i></span><span data-f="pw"><b id="vp">0</b><i>W</i></span><span data-f="p3"><b id="vp3">0</b><i>W 3 s</i></span><span data-f="wkg"><b id="vwk">0</b><i>W/kg</i></span><span data-f="cad"><b id="vc">0</b><i>tr/min</i></span><span data-f="gear"><b id="vgr">–</b><i>braquet</i></span><span data-f="grd"><b id="vg">0.0</b><i>%</i></span><span data-f="hr"><b id="vh">–</b><i>bpm</i></span><span data-f="np"><b id="vnp">0</b><i>NP</i></span></div><div class="n"><span data-f="dist"><span id="vd">0.0</span> km · </span><span data-f="avg">moy. <span id="vav">0,0</span> km/h · </span><span data-f="rest"><span id="vrl">reste</span> <span id="vr">0.0</span> <span id="vru">km</span> · </span><span data-f="alt"><span id="va">0</span> m · </span><span data-f="dp">D+ <span id="vdp">0</span> m · </span><span data-f="time"><span id="vt">0:00</span> · </span><span data-f="kcal"><span id="vk">0</span> kcal</span><span data-f="wind" id="vwd"></span><span id="vdrf" style="color:var(--ac);font-weight:700"></span></div><div id="zg" data-f="zone"><div class="zbar" id="zbar"><em id="zmk"></em></div><div class="zlab"><b id="zzn">Z1</b><span id="zzt">Récup</span><span id="zzp">0 % FTP</span><span id="zzm"></span></div></div></div>
 <div id="toast" class="p"></div>
 <button id="mn" class="p">☰</button>
 <div id="top" class="p">
@@ -1068,6 +1068,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
   <div id="s-hw" class="scr"><div class="bar"><button class="back" data-b="s-main">←</button><b>Matériel</b></div>
    <div class="hw"><div><b>Home trainer</b><small id="h1">Non connecté</small></div><button id="bC">Appairer</button></div>
    <div class="hw"><div><b>Ceinture cardio</b><small id="h2">Non connectée</small></div><button id="bHR">Appairer</button></div>
+   <div class="hw"><div><b>Dérailleur et pédales</b><small>Braquet réel (Wheeltop EDS) et pédales Bluetooth (Magene P715)</small></div><button id="bSENS">Ouvrir</button></div>
    <button id="bHT" class="on" style="width:100%;margin:10px 0 8px">🧪 Tester mon matériel (≈ 3 min)</button>
    <small>Chrome ou Edge requis (Web Bluetooth). Ferme les autres applis (appli du fabricant…) avant d'appairer.</small></div>
  </div>
@@ -1133,7 +1134,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bm';const ERRL=[];
+const VCT_VER='30/11/2026 · bn';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5051,6 +5052,118 @@ async function connectHR(){if(!navigator.bluetooth)return noBT();
   ch.addEventListener('characteristicvaluechanged',e=>{const v2=e.target.value;hr=v2.getUint8(0)&1?v2.getUint16(1,true):v2.getUint8(1);HRN++});HRBELT=true;
   await ch.startNotifications();$('bHR').classList.add('on');$('bHR').textContent='Connectée';$('h2').textContent=d.name||'Connectée';
  }catch(e){$('h2').textContent='Échec : '+e.message}}
+// ====================== capteurs : vitesses (dérailleur Wheeltop EDS TX) et pédales (Magene P715) (30 novembre 2026, demande de Cyril) ======================
+// Dérailleur : protocole du dépôt Wheeltop (Nordic UART, trames FE|xor|clé|cmd|len|payload|CRC16) ; LECTURE SEULE : prise de contact (getKey), lecture des données (startRead / read) puis écoute des
+// notifications 0x98 (vitesse arrière engagée) et 0x88 (plateau avant). Aucune commande de changement de vitesse ni de réglage n'est jamais envoyée.
+// Pédales : service Cycling Power 0x1818 (mesure 0x2A63, vecteur 0x2A64 si présent), tout est enregistré pour analyse (assis / debout).
+const GEAR={on:false,idx:null,total:0,moving:false,ch:null,key:null,w:null,wait:null,log:[],cs:0,cap:0,pen:0,msg:'Non connecté',t:0,tipT:0,capS:0,bigS:0,dev:null,tries:0};
+const PEDS={on:false,dev:null,rows:[],lab:'Assis',info:{},msg:'Non connectées',n:0,last:null,t0:0,pcr:null,pct:null};
+const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',NUSW='6e400002-b5a3-f393-e0a9-e50e24dcca9e',NUSN='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const EDS_PW=[0x79,0x4f,0x54,0x6d,0x4b,0x35,0x30,0x7a];
+const slp=ms=>new Promise(r=>setTimeout(r,ms));
+function grCfg(){const nums=(s,d)=>{const a=String(s==null?d:s).split(/[^0-9.]+/).map(Number).filter(x=>x>0);return a.length?a:String(d).split(',').map(Number)};
+ return{cogs:nums(SET.gcog,'11,12,13,14,15,17,19,21,24,28,32').sort((a,b)=>a-b),rings:nums(SET.gring,'50,34').sort((a,b)=>b-a),circ:clamp(+SET.gcirc||2.105,1.8,2.4)}}
+// pignon (dents) de la vitesse engagée : l'indice 1 du dérailleur = le plus petit pignon ; si le nombre de vitesses lu diffère de la liste saisie, on répartit les dents entre le plus petit et le plus grand
+function grCog(){const C=grCfg(),n=C.cogs.length,t=GEAR.total||n;if(GEAR.idx==null||GEAR.idx<1||GEAR.idx>t)return 0;if(t===n)return C.cogs[GEAR.idx-1];const p=(GEAR.idx-1)/Math.max(1,t-1)*(n-1),i=Math.floor(p),f=p-i;return C.cogs[i]*Math.pow(C.cogs[Math.min(n-1,i+1)]/C.cogs[i],f)}
+function grRing(){const C=grCfg();return GEAR.ch==null?0:C.rings[Math.min(C.rings.length-1,GEAR.ch-1)]}
+function grRatio(){const c=grCog(),r=grRing();return c&&r?r/c:0}
+function grTxt(){const c=grCog(),r=grRing();return r&&c?r+'×'+Math.round(c):GEAR.on?(c?'?×'+Math.round(c):'…'):'–'}
+const grLog=m=>{GEAR.log.push(((performance.now()/1000)|0)+'s '+m);if(GEAR.log.length>400)GEAR.log.shift()};
+const hx=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(' ');
+function crc16(b,n){n=n==null?b.length:n;let c=0xffff;for(let i=0;i<n;i++){c^=b[i];for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xa001:c>>>1}return c&0xffff}
+function edsFrame(key,cmd,pl){pl=pl||[];const o=new Uint8Array(7+pl.length);o[0]=0xfe;o[1]=0x32;o[2]=key;o[3]=cmd;o[4]=pl.length;pl.forEach((x,i)=>{o[5+i]=x});const c=crc16(o,o.length-2);o[o.length-2]=c>>8;o[o.length-1]=c&255;return o}
+function edsParse(b){if(!b||b.length<7||b[0]!==0xfe)return null;const c=(b[b.length-2]<<8)|b[b.length-1];if(crc16(b,b.length-2)!==c)return null;const m=(b[1]-0x32)&255,len=b[4]^m;if(5+len+2>b.length)return null;const pl=[];for(let i=0;i<len;i++)pl.push(b[5+i]^m);return{key:b[2]^m,cmd:b[3]^m,pl}}
+function grData(b){const f=edsParse(b);grLog('← '+(f?'cmd 0x'+f.cmd.toString(16)+' ':'bloc ')+hx(b.slice(0,40)));
+ if(f&&f.cmd===0x98&&f.pl.length>=6){GEAR.idx=f.pl[4];GEAR.moving=f.pl[5]===1;GEAR.t=performance.now()}
+ else if(f&&f.cmd===0x88&&f.pl.length>=5&&f.pl[4]>=1&&f.pl[4]<=6)GEAR.ch=f.pl[4]<=3?1:2;
+ const w=GEAR.wait;if(w&&w.match({f,b})){GEAR.wait=null;clearTimeout(w.t);w.ok({f,b})}}
+function grReq(bytes,match,ms,what){return new Promise(async(ok,ko)=>{GEAR.wait={match,ok,t:setTimeout(()=>{GEAR.wait=null;ko(new Error('pas de réponse ('+what+')'))},ms)};grLog('→ '+what+' '+hx(bytes));try{await GEAR.w.writeValueWithoutResponse(bytes)}catch(e){if(GEAR.wait){clearTimeout(GEAR.wait.t);GEAR.wait=null}ko(e)}})}
+// lecture des données du dérailleur (nombre de vitesses TOTAL_CNT, vitesse engagée NUM, plateau Q_NUM) : texte ASCII en blocs, comme drEDS / Wheeltop
+async function grRead(){const r=await grReq(edsFrame(GEAR.key,0xfa,[0x80]),e=>e.f&&e.f.cmd===0xfa,3000,'startRead'),nb=(r.f.pl[0]<<8)|r.f.pl[1];if(nb<1||nb>200)throw new Error('nombre de blocs incohérent : '+nb);
+ let txt='';for(let n=0;n<nb;n++){const b=await grReq(edsFrame(GEAR.key,0xfb,[n>>8,n&255,0x51]),e=>!e.f,3000,'read '+(n+1)+'/'+nb);for(let i=4;i<b.b.length;i++)if(b.b[i])txt+=String.fromCharCode(b.b[i])}
+ const g=re=>{const m=txt.match(re);return m?+m[1]:null},tot=g(/TOTAL_CNT\s*:\s*(\d+)/),num=g(/(?<![A-Za-z_])NUM\s*:\s*(\d+)/),q=g(/Q_NUM\s*:\s*(\d+)/);grLog('infos : TOTAL_CNT='+tot+' NUM='+num+' Q_NUM='+q);
+ if(tot>=2&&tot<=14)GEAR.total=tot;if(num>=1&&GEAR.idx==null)GEAR.idx=num;if(q>=1&&q<=6&&GEAR.ch==null)GEAR.ch=q<=3?1:2}
+async function grLink(d){const srv=await d.gatt.connect(),sv=await srv.getPrimaryService(NUS);GEAR.w=await sv.getCharacteristic(NUSW);const nc=await sv.getCharacteristic(NUSN);
+ nc.addEventListener('characteristicvaluechanged',e=>{const v2=e.target.value;grData(new Uint8Array(v2.buffer.slice(v2.byteOffset,v2.byteOffset+v2.byteLength)))});await nc.startNotifications();await slp(500);
+ GEAR.dev=d;GEAR.key=null;const r=await grReq(edsFrame(0x29,0x11,EDS_PW),e=>e.f&&e.f.cmd===0x11,3000,'getKey');GEAR.key=r.f.key;GEAR.on=true;GEAR.msg='Connecté';
+ try{await grRead()}catch(e){grLog('lecture des données : '+e.message);GEAR.msg='Connecté (données non lues : '+e.message+')'}
+ if(!SET.gearHud){SET.gearHud=1;if(!SET.hud.includes('gear'))SET.hud.push('gear');ssave();hudApply()}}
+async function grConnect(){if(!navigator.bluetooth)return noBT();
+ try{GEAR.msg='Recherche…';sensRender();const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'EDS'}],optionalServices:[NUS]});
+  d.addEventListener('gattserverdisconnected',()=>{const was=GEAR.on;GEAR.on=false;GEAR.msg='Déconnecté';grLog('déconnecté');sensRender();if(was&&!GEAR.manual)grRetry(d)});GEAR.manual=false;await grLink(d);say('✅ Dérailleur connecté : '+(d.name||'')+' · '+grTxt())
+ }catch(e){GEAR.on=false;GEAR.msg='Échec : '+e.message;grLog('échec : '+e.message)}sensRender()}
+async function grRetry(d){for(let k=0;k<3&&!GEAR.on;k++){await slp(2500);try{await grLink(d);say('✅ Dérailleur reconnecté');sensRender();return}catch(e){grLog('reconnexion '+(k+1)+' : '+e.message)}}}
+function grOff(){GEAR.manual=true;try{GEAR.dev&&GEAR.dev.gatt.connected&&GEAR.dev.gatt.disconnect()}catch(e){}GEAR.on=false;GEAR.msg='Déconnecté';sensRender()}
+// effet du braquet sur le jeu (option « Vitesse bornée par le braquet », SET.gcap, à 0 pour la retirer) :
+//  1) quand on pédale vraiment (puissance > 40 W, cadence > 30), la chaîne entraîne la roue : la vitesse ne peut pas dépasser braquet × cadence × circonférence (3 % de marge) ; en roue libre, aucune limite ;
+//  2) « force » (HYPOTHÈSE, choix de l'appli) : en pente (> 4 %) à moins de 55 tr/min, la puissance utile baisse jusqu'à −10 % à 35 tr/min.
+// Rien ne change tant que le dérailleur n'est pas connecté et que le plateau et la vitesse ne sont pas connus.
+function gearEff(dt,P,gP){GEAR.pen=0;if(SET.gcap===0||!GEAR.on||GEAR.moving||!grRatio()||!CADOK)return 1;GEAR.cs+=(cad-GEAR.cs)*Math.min(1,dt*3);
+ if(gP>.04&&P>100&&GEAR.cs>0&&GEAR.cs<55)GEAR.pen=clamp((55-GEAR.cs)/20,0,1)*.1;gearTips(dt,P,gP);return 1-GEAR.pen}
+function gearLimit(v,dt,P){GEAR.cap=0;if(SET.gcap===0||!GEAR.on||GEAR.moving||!CADOK)return v;const r=grRatio();if(!r)return v;
+ if(P>40&&GEAR.cs>30){const vg=r*GEAR.cs/60*grCfg().circ*1.03;if(v>vg){v-=(v-vg)*Math.min(1,dt*4);GEAR.cap=1}}return v}
+function gearTips(dt,P,gP){const now=performance.now();GEAR.capS=GEAR.cap?GEAR.capS+dt:0;GEAR.bigS=(GEAR.ch===1&&gP>.07&&GEAR.cs<70&&P>80)?GEAR.bigS+dt:0;if(now-GEAR.tipT<60000)return;
+ if(GEAR.bigS>6){GEAR.tipT=now;GEAR.bigS=0;say('⚙️ '+(gP*100).toFixed(0)+' % devant à '+Math.round(GEAR.cs)+' tr/min : passe sur le petit plateau ('+grCfg().rings[1]+')')}
+ else if(GEAR.capS>5){GEAR.tipT=now;GEAR.capS=0;say('⚙️ Tu tournes dans le vide ('+grTxt()+') : passe un pignon plus petit'+(GEAR.ch===2?' ou le grand plateau':''))}}
+// ---------- pédales (Cycling Power Service) ----------
+function pedParse(d){const f=d.getUint16(0,true),o={f,pw:d.getInt16(2,true)},L=d.byteLength;let i=4;
+ if(f&1&&i<L){o.bal=d.getUint8(i)/2;i+=1}if(f&4&&i+2<=L){o.torq=d.getUint16(i,true)/32;i+=2}if(f&16&&i+6<=L){o.wr=d.getUint32(i,true);o.wt=d.getUint16(i+4,true);i+=6}
+ if(f&32&&i+4<=L){o.cr=d.getUint16(i,true);o.ct=d.getUint16(i+2,true);i+=4}if(f&64&&i+4<=L){o.fmax=d.getInt16(i,true);o.fmin=d.getInt16(i+2,true);i+=4}
+ if(f&128&&i+4<=L){o.tmax=d.getInt16(i,true)/32;o.tmin=d.getInt16(i+2,true)/32;i+=4}if(f&256&&i+3<=L){const a=d.getUint8(i)|(d.getUint8(i+1)<<8)|(d.getUint8(i+2)<<16);o.amax=a&4095;o.amin=a>>12;i+=3}
+ if(f&512&&i+2<=L){o.top=d.getUint16(i,true);i+=2}if(f&1024&&i+2<=L){o.bot=d.getUint16(i,true);i+=2}if(f&2048&&i+2<=L){o.en=d.getUint16(i,true);i+=2}return o}
+function pedRow(kind,hex,o){PEDS.rows.push({t:Date.now()-PEDS.t0,k:kind,lab:PEDS.lab,tp:Math.round(pw),tc:Math.round(cad),g:grTxt(),hex,o});if(PEDS.rows.length>8000)PEDS.rows.shift();PEDS.n++}
+function pedData(e){const v2=e.target.value,b=new Uint8Array(v2.buffer.slice(v2.byteOffset,v2.byteOffset+v2.byteLength));let o={};try{o=pedParse(v2)}catch(x){o={err:1}}
+ if(o.cr!=null){if(PEDS.pcr!=null){const dr=(o.cr-PEDS.pcr+65536)%65536,dtt=((o.ct-PEDS.pct+65536)%65536)/1024;if(dr>0&&dr<10&&dtt>0)o.cad=dr/dtt*60}PEDS.pcr=o.cr;PEDS.pct=o.ct}
+ PEDS.last=o;pedRow('M',hx(b),o)}
+function pedVec(e){const v2=e.target.value,b=new Uint8Array(v2.buffer.slice(v2.byteOffset,v2.byteOffset+v2.byteLength));pedRow('V',hx(b),null)}
+async function pedConnect(){if(!navigator.bluetooth)return noBT();
+ try{PEDS.msg='Recherche…';sensRender();const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0x1818,0x180a,0x180f,0x1816]});
+  d.addEventListener('gattserverdisconnected',()=>{PEDS.on=false;PEDS.msg='Déconnectées';sensRender()});
+  const srv=await d.gatt.connect();PEDS.dev=d;PEDS.t0=Date.now();PEDS.pcr=PEDS.pct=null;PEDS.info={nom:d.name||'?'};
+  const sv=await srv.getPrimaryService(0x1818),ch=await sv.getCharacteristic(0x2a63);
+  const rd=async(s,c,k,f)=>{try{const x=await(await srv.getPrimaryService(s)).getCharacteristic(c),dv=await x.readValue();PEDS.info[k]=f(dv)}catch(e){}},txt=dv=>new TextDecoder().decode(dv);
+  try{const x=await sv.getCharacteristic(0x2a65),dv=await x.readValue();PEDS.info.features='0x'+dv.getUint32(0,true).toString(16)}catch(e){PEDS.info.features='illisible'}
+  try{const x=await sv.getCharacteristic(0x2a5d),dv=await x.readValue();PEDS.info.emplacement=dv.getUint8(0)}catch(e){}
+  await rd(0x180a,0x2a29,'fabricant',txt);await rd(0x180a,0x2a24,'modele',txt);await rd(0x180a,0x2a26,'firmware',txt);await rd(0x180f,0x2a19,'batterie_pct',dv=>dv.getUint8(0));
+  try{const cs=await sv.getCharacteristics();PEDS.info.caracteristiques=cs.map(c=>c.uuid.slice(4,8)).join(',')}catch(e){}
+  try{const sl2=await srv.getPrimaryServices();PEDS.info.services=sl2.map(s=>s.uuid.slice(4,8)).join(',')}catch(e){}
+  ch.addEventListener('characteristicvaluechanged',pedData);await ch.startNotifications();
+  try{const vc=await sv.getCharacteristic(0x2a64);vc.addEventListener('characteristicvaluechanged',pedVec);await vc.startNotifications();PEDS.info.vecteur='oui'}catch(e){PEDS.info.vecteur='non'}
+  PEDS.on=true;PEDS.msg='Connectées : '+(d.name||'');say('✅ Pédales connectées : '+(d.name||''))
+ }catch(e){PEDS.on=false;PEDS.msg='Échec : '+e.message}sensRender()}
+function pedOff(){try{PEDS.dev&&PEDS.dev.gatt.connected&&PEDS.dev.gatt.disconnect()}catch(e){}PEDS.on=false;PEDS.msg='Déconnectées';sensRender()}
+function sensSummary(){const by={};for(const r of PEDS.rows)if(r.k==='M'&&r.o){(by[r.lab]=by[r.lab]||[]).push(r)}
+ const ms=(a)=>{const v2=a.filter(x=>x!=null&&isFinite(x));if(!v2.length)return'–';const m=v2.reduce((s,x)=>s+x,0)/v2.length,sd=Math.sqrt(v2.reduce((s,x)=>s+(x-m)*(x-m),0)/v2.length);return m.toFixed(1)+' ± '+sd.toFixed(1)};
+ return Object.keys(by).map(l=>{const a=by[l];return l+' ('+a.length+' mesures) : puissance '+ms(a.map(r=>r.o.pw))+' · équilibre '+ms(a.map(r=>r.o.bal))+' · cadence pédales '+ms(a.map(r=>r.o.cad))+' · cadence trainer '+ms(a.map(r=>r.tc))+' · force max '+ms(a.map(r=>r.o.fmax))+' · force min '+ms(a.map(r=>r.o.fmin))+' · couple max '+ms(a.map(r=>r.o.tmax))+' · angle max '+ms(a.map(r=>r.o.amax))+' · angle min '+ms(a.map(r=>r.o.amin))+' · point mort haut '+ms(a.map(r=>r.o.top))+' · point mort bas '+ms(a.map(r=>r.o.bot))}).join('\n')||'(aucune mesure)'}
+function sensReport(){const C=grCfg(),L=['# Relevé capteurs VCT '+VCT_VER+' · '+new Date().toLocaleString('fr-FR'),'',
+ '## Dérailleur : '+GEAR.msg+' · vitesse n°'+GEAR.idx+'/'+GEAR.total+' · plateau '+GEAR.ch+' · '+grTxt()+' · cassette '+C.cogs.join('-')+' · plateaux '+C.rings.join('/')+' · circonférence '+C.circ+' m',
+ '## Pédales : '+PEDS.msg+' · '+JSON.stringify(PEDS.info),'','## Résumé par position',sensSummary(),'','## Mesures pédales (t ms ; type M=mesure V=vecteur ; position ; W trainer ; cadence trainer ; braquet ; octets ; champs)'];
+ for(const r of PEDS.rows)L.push([r.t,r.k,r.lab,r.tp,r.tc,r.g,r.hex,r.o?JSON.stringify(r.o):''].join(' ; '));L.push('','## Journal du dérailleur');GEAR.log.forEach(x=>L.push(x));return L.join('\n')}
+function sensCopy(){const t=sensReport();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say('📋 Relevé copié ('+Math.round(t.length/1024)+' Ko)'),()=>sensSave());else sensSave()}
+function sensSave(){const d=new Date(),p=n=>String(n).padStart(2,'0');dlBlob(new Blob([sensReport()],{type:'text/plain'}),'VCT-capteurs-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'h'+p(d.getMinutes())+'.txt')}
+// ---------- fenêtre « Dérailleur et pédales » ----------
+function sensEl(){let o=$('sensp');if(o)return o;o=document.createElement('div');o.id='sensp';o.style.cssText='position:fixed;inset:0;z-index:210;background:#0b1118;color:#eef3f8;display:none;overflow:auto;font:15px system-ui;padding:max(14px,env(safe-area-inset-top)) 16px 16px';document.body.appendChild(o);return o}
+function sensOpen(){sensEl().style.display='block';sensRender();clearInterval(sensOpen.t);sensOpen.t=setInterval(()=>{if(sensEl().style.display==='none')clearInterval(sensOpen.t);else sensLive()},500)}
+function sensClose(){sensEl().style.display='none'}
+function sensRender(){const o=sensEl();if(o.style.display==='none')return;const C=grCfg(),b='style="padding:9px 14px;margin:4px 4px 4px 0;border-radius:10px;border:1px solid #3a4a5a;background:#18222e;color:#eef3f8;font:inherit"',on='style="padding:9px 14px;margin:4px 4px 4px 0;border-radius:10px;border:0;background:#f0cf73;color:#111;font:inherit;font-weight:700"';
+ o.innerHTML='<div style="max-width:760px;margin:0 auto"><div style="display:flex;align-items:center"><b style="font-size:20px;flex:1">🔧 Dérailleur et pédales</b><button id="sx" '+b+'>✕ Fermer</button></div>'+
+ '<h3 style="margin:14px 0 4px">⚙️ Dérailleur Wheeltop EDS TX</h3><div id="sg" style="line-height:1.5"></div>'+
+ '<button id="sgc" '+(GEAR.on?b:on)+'>'+(GEAR.on?'Déconnecter':'Connecter le dérailleur')+'</button>'+
+ '<div style="margin:8px 0;line-height:1.7">Cassette (dents) <input id="sgcog" value="'+C.cogs.join(', ')+'" style="width:230px;font:inherit"><br>Plateaux (grand, petit) <input id="sgring" value="'+C.rings.join(', ')+'" style="width:110px;font:inherit"> · Circonférence de roue (m) <input id="sgc2" value="'+C.circ+'" style="width:70px;font:inherit"> <button id="sgs" '+b+'>Enregistrer</button></div>'+
+ '<button id="sgl" '+(SET.gcap===0?b:on)+'>'+(SET.gcap===0?'⬜':'✅')+' Vitesse bornée par le braquet</button><div style="opacity:.75;font-size:13px;margin:2px 0 8px">Quand tu pédales, la vitesse ne peut pas dépasser braquet × cadence × roue (en roue libre, aucune limite) ; en pente à faible cadence, ta puissance utile baisse jusqu\'à −10 %. Aussi dans ☰ pour la retirer en course. Sans dérailleur connecté, rien ne change.</div>'+
+ '<h3 style="margin:16px 0 4px">🦶 Pédales (Cycling Power, Bluetooth)</h3><div id="sp" style="line-height:1.5"></div>'+
+ '<button id="spc" '+(PEDS.on?b:on)+'>'+(PEDS.on?'Déconnecter':'Connecter les pédales')+'</button><div style="margin:6px 0">Position enregistrée : <span id="spl"></span></div>'+
+ '<div id="splb"></div><button id="spy" '+b+'>📋 Copier le relevé</button><button id="spf" '+b+'>⬇ Enregistrer .txt</button><button id="spz" '+b+'>🗑 Effacer</button>'+
+ '<div style="opacity:.75;font-size:13px;margin:8px 0">Protocole : roule 1 minute <b>assis</b>, 1 minute <b>debout</b> (danseuse), puis un <b>sprint</b>, en changeant la position ci-dessus à chaque fois, puis envoie le relevé. Ferme l\'appli Magene avant : les pédales n\'acceptent souvent qu\'une connexion.</div></div>';
+ $('sx').onclick=sensClose;$('sgc').onclick=()=>GEAR.on?grOff():grConnect();$('spc').onclick=()=>PEDS.on?pedOff():pedConnect();$('sgl').onclick=()=>{SET.gcap=SET.gcap===0?1:0;ssave();sensRender()};
+ $('sgs').onclick=()=>{SET.gcog=$('sgcog').value;SET.gring=$('sgring').value;SET.gcirc=+$('sgc2').value.replace(',','.')||2.105;ssave();say('Braquets enregistrés : '+grCfg().rings.join('/')+' · '+grCfg().cogs.join('-'));sensRender()};
+ $('spy').onclick=sensCopy;$('spf').onclick=sensSave;$('spz').onclick=()=>{PEDS.rows=[];PEDS.n=0;say('Relevé effacé')};
+ const lb=$('splb');['Assis','Debout','Sprint','Repos'].forEach(l=>{const e=document.createElement('button');e.textContent=(PEDS.lab===l?'● ':'')+l;e.setAttribute('style',PEDS.lab===l?on.slice(7,-1):b.slice(7,-1));e.onclick=()=>{PEDS.lab=l;sensRender()};lb.appendChild(e)});sensLive()}
+function sensLive(){const g=$('sg');if(!g)return;const C=grCfg(),r=grRatio();
+ g.innerHTML='État : <b>'+GEAR.msg+'</b>'+(GEAR.on?'<br>Braquet : <b>'+grTxt()+'</b>'+(r?' (rapport '+r.toFixed(2)+')':'')+' · vitesse n°'+(GEAR.idx==null?'?':GEAR.total?GEAR.total-GEAR.idx+1:GEAR.idx)+(GEAR.total?'/'+GEAR.total:'')+' · '+(GEAR.ch===1?'grand':GEAR.ch===2?'petit':'?')+' plateau'+(r&&CADOK?'<br>Vitesse max à ta cadence ('+Math.round(cad)+' tr/min) : <b>'+(r*cad/60*C.circ*3.6).toFixed(0)+' km/h</b>'+(GEAR.cap?' ⛔ limite atteinte':''):''):'');
+ const p=$('sp');if(p){const l=PEDS.last;p.innerHTML='État : <b>'+PEDS.msg+'</b>'+(PEDS.on?'<br>Infos : <small>'+esc(JSON.stringify(PEDS.info))+'</small><br>Mesures reçues : <b>'+PEDS.n+'</b>'+(l?' · '+l.pw+' W'+(l.bal!=null?' · équilibre '+l.bal+' %':'')+(l.cad!=null?' · '+Math.round(l.cad)+' tr/min':'')+(l.amax!=null?' · angles '+l.amin+'°–'+l.amax+'°':''):'<br><small>aucune mesure : pédale quelques tours</small>'):'')}
+ const s=$('spl');if(s)s.textContent=PEDS.lab}
+setInterval(()=>{const e=$('vgr');if(e)e.textContent=GEAR.on?grTxt():'–'},300);
 // ====================== test du matériel (13 novembre 2026, demande de Cyril) ======================
 // ≈ 3 min, à faire en pédalant : connexion, données reçues, prise de contrôle, ERG à 50 et 75 % de la FTP, pente 0 puis 6 %, cardio, écran allumé ;
 // bilan vert / orange / rouge et rapport texte à copier (gardé dans localStorage.v3hwt). Résistance remise à zéro à la fin ou à l'arrêt.
@@ -5197,7 +5310,7 @@ function nav(m){if(CMP.on&&m!=='ride')cmpStop();const pm=mode,wkn=wk&&wk.n,wkp=w
  KOM=null;$('spz').style.display=$('kmz').style.display='none';
  if(R2){R2.wkn=wkn;R2.ses=S2;setTimeout(()=>offerStrava(R2),wk||m==='home'?350:50)}else if(S2)setTimeout(()=>mod('Bravo ! 🎉'+sesHTML(S2),[['OK',()=>{}]]),wk||m==='home'?350:50)}
 // ---- interface ----
-$('bC').onclick=connect;$('bHR').onclick=connectHR;$('bHT').onclick=hwtStart;$('bH').onclick=()=>{if(conn)sim(0);nav('home')};
+$('bC').onclick=connect;$('bHR').onclick=connectHR;$('bHT').onclick=hwtStart;$('bSENS').onclick=sensOpen;$('bH').onclick=()=>{if(conn)sim(0);nav('home')};
 $('dem').oninput=e=>$('dv').textContent=e.target.value;$('sp').oninput=e=>$('sv').textContent=e.target.value;
 $('pl').onclick=()=>{play=!play;$('pl').textContent=play?'⏸ Pause':'▶ Lecture'};
 $('bZ').onclick=()=>{s=0;v=0;tt=0;done=false;goStart()};$('bG').onclick=()=>$('gf').click();
@@ -7023,7 +7136,7 @@ function wkCoach(dt,B,Pt,P){if(!SET.coach||wk.over||wpz)return;const bl=wk.bl[B[
  else if(!msg&&P>Pt*1.15&&Pt>0)msg='Tu es au-dessus de la cible : la puissance va redescendre vers '+Pt+' watts.';
  if(msg){speak(msg);WC.warn=25}}
 // ---- HUD personnalisable ----
-const HUDF=[['spd','Vitesse'],['pw','Puissance'],['p3','Puissance 3 s'],['wkg','W/kg'],['cad','Cadence'],['grd','Pente'],['hr','Cardio'],['np','NP'],['dist','Distance'],['avg','Vitesse moyenne (sortie)'],['rest','Reste / carrefour'],['alt','Altitude'],['dp','D+'],['time','Temps'],['kcal','kcal'],['zone','Jauge des zones']];
+const HUDF=[['spd','Vitesse'],['pw','Puissance'],['p3','Puissance 3 s'],['wkg','W/kg'],['cad','Cadence'],['gear','Braquet (dérailleur)'],['grd','Pente'],['hr','Cardio'],['np','NP'],['dist','Distance'],['avg','Vitesse moyenne (sortie)'],['rest','Reste / carrefour'],['alt','Altitude'],['dp','D+'],['time','Temps'],['kcal','kcal'],['zone','Jauge des zones']];
 (()=>{const h=$('hud'),w=$('wkb');if(h&&w)h.insertBefore(w,h.firstChild)})();
 function hudApply(){document.querySelectorAll('#hud [data-f]').forEach(e=>e.style.display=SET.hud.includes(e.dataset.f)?'':'none');$('hud').classList.toggle('big',!!SET.hudBig)}
 // jauge des zones de puissance (puissance 3 s) : 7 segments, zone actuelle en lumière, curseur, % FTP, temps passé dans la zone pendant la sortie
@@ -14899,9 +15012,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  if(riding&&LDG.on){v=0;ldgTick(now)}
  else if(riding&&CMP.on&&CMP.hold){v=0}
  else if(riding){const m=Math.max(40,(+$('kg').value||80)-EQ.mass),a=Math.atan(gP),cda=EQ.cda*(tuck?.82:stand?1.12:1)*(ttp&&!tuck?.84:1)*(1-RDRAFT),va=v+WX.head,// vitesse de l'air (vent de face > 0)
-  F=EQ.eff*P*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-.004*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
+  F=EQ.eff*P*gearEff(dt,P,gP)*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-.004*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
   gW=clamp(.5*1.2*.32*cda*(va*Math.abs(va)-v*v)/(m*9.81),-.08,.08);// le vent envoyé au home trainer sous forme de pente équivalente
-  v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
+  v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}v=gearLimit(v,dt,P);if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
   const ah=riderAhead();if(ah&&ah.d<.6&&(RLAT>1||CMP.ab&&CMP.ab.r===ah.o&&CMP.ab.mode==='wheel')&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
   if(CMP.on&&CMP.neu&&CMP.neu.on)v=CMP.neu.v;// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
@@ -15046,6 +15159,8 @@ function drawMap(){const c=$('map');if(!c||!N)return;const W=c.width,g=c.getCont
  {const sb=document.createElement('button');const sl=()=>{sb.textContent='🌑 Ombres : '+(shadowOn()?'oui':'non')};sl();sb.onclick=()=>{shadowSet(!shadowOn());sl()};t.appendChild(sb)}
  {const fs=document.createElement('select');[[-1,'Auto'],[0,'Aucun'],[1,'Doux'],[2,'Max']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if((SET.fx==null?-1:SET.fx)===v)o.selected=true;fs.appendChild(o)});fs.onchange=()=>fxSet(+fs.value);const l2=document.createElement('label');l2.textContent='Effets ';l2.appendChild(fs);t.appendChild(l2)}sel.onchange=()=>{qualitySet(sel.value);for(const o of sel.options)o.textContent=QPRE[o.value].n+(o.value==='tab'?' (Redmi Pad)':'')+(o.value===QK?' (actuelle)':'')};
  {const eb=document.createElement('button');eb.textContent='🌳 Éléments affichés';eb.onclick=()=>{topShow(false);showMenu()};t.appendChild(eb)}
+ {const gb=document.createElement('button');const gl=()=>{gb.textContent='⚙️ Vitesse bornée par le braquet : '+(SET.gcap===0?'non':'oui')};gl();gb.onclick=()=>{SET.gcap=SET.gcap===0?1:0;ssave();gl();say('Vitesse bornée par le braquet : '+(SET.gcap===0?'désactivée':'activée'))};t.appendChild(gb)}
+ {const sb2=document.createElement('button');sb2.textContent='🔧 Dérailleur et pédales';sb2.onclick=()=>{topShow(false);sensOpen()};t.appendChild(sb2)}
  const vb2=document.createElement('button');vb2.textContent='🎥 Changer de vue';vb2.onclick=nextView;t.appendChild(vb2);
  const ts=document.createElement('select');ts.id='todsel';for(const[k,n]of TODS){const o=document.createElement('option');o.value=k;o.textContent=n;ts.appendChild(o)}ts.value=SET.tod||'real';
  const tl=document.createElement('label');tl.textContent='Moment ';tl.appendChild(ts);t.appendChild(tl);ts.onchange=()=>{SET.tod=ts.value;ssave();todApply()};
