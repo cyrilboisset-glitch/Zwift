@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bj';const ERRL=[];
+const VCT_VER='30/11/2026 · bk';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8364,7 +8364,7 @@ function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
   if(wantM){if(WORLDK!=='mont')worldSwitch('mont');CMPLT=['farm','wild','peds','grass']}
   else if(wantR){if(WORLDK!=='real')worldSwitch('real');CMPLT=null}// monde réaliste : tout ce que Réglages → Éléments affichés autorise
   else{CMPLT=null;if(WORLDK!=='space'){SET.spAmb='ast';worldSwitch('space')}else if(SET.spAmb!=='ast')spAmbSet('ast')}}
- Object.assign(CMP,{vct:null,dg:null,upP:o.upP||0,spO:[],koO:[],spt:{},kpt:{},bon:{},stat:{t:0,e:0,mx:0,dr:0,drs:0,fr:0,lo:0,best:0,top3:0,top10:0,wb:100,rk:0,n:0},cps:500,on:true,fsaved:false,kind:o.kind,diff:o.diff||1,seed:o.seed||1,laps:o.laps||1,T:0,fin:false,hold:true,cd:-1,ord:'prot',brk:new Set(),ev:{},evT:0,res:null,ff:null,stageK:o.stageK||null,ttt:!!o.ttt,tt:null,
+ Object.assign(CMP,{sty:null,vct:null,dg:null,upP:o.upP||0,spO:[],koO:[],spt:{},kpt:{},bon:{},stat:{t:0,e:0,mx:0,dr:0,drs:0,fr:0,lo:0,best:0,top3:0,top10:0,wb:100,rk:0,n:0},cps:500,on:true,fsaved:false,kind:o.kind,diff:o.diff||1,seed:o.seed||1,laps:o.laps||1,T:0,fin:false,hold:true,cd:-1,ord:'prot',brk:new Set(),ev:{},evT:0,res:null,ff:null,stageK:o.stageK||null,ttt:!!o.ttt,tt:null,
   coach:{t:-1e9,tg:0,ann:-1e9,over:-1e9,p30:FTP*.6,ci:-1,lastTg:0}});
  nav('ride');goStart();s=0;v=0;
  CMP.Llap=COURSE.edges.reduce((a,[e])=>a+NET.E[e].len,0);CMP.L=CMP.Llap*CMP.laps;
@@ -8557,7 +8557,7 @@ function cmpStep(dt,list){cmpTrain(dt);const{G,pack}=CMP.kind==='race'?cmpGroups
  // allure du peloton (directeur de course) : tempo sur le plat, plus vite en montée et dans le final, poursuite d'une échappée
  let vref=10;if(pack){const pf=pack.R[0],rem=CMP.L-pf.d,avgF=CMP.R.reduce((a,r)=>a+r.fe,0)/CMP.R.length,avgM=CMP.R.reduce((a,r)=>a+r.m,0)/CMP.R.length,g=cGrade(pf.d+20);
   let k=.66;if(g>.03)k=.8+Math.min(.1,(g-.03)*2);if(rem<.3*CMP.L)k+=.06;if(rem<3000)k+=.08;
-  const brk=G.filter(x=>x.front>pack.front+5);if(brk.length){const gap=(brk[0].front-pack.front)/Math.max(pf.v,5),gs=clamp(CMP.L/1000*9,45,300)*clamp((rem-7000)/(.55*CMP.L),0,1);k=Math.max(k,clamp(.62+.0035*(gap-gs),.58,1.02))}
+  const brk=G.filter(x=>x.front>pack.front+5);if(brk.length){const ST=CMP.sty||(CMP.sty=cmpStageType()),gap=(brk[0].front-pack.front)/Math.max(pf.v,5),gs=ST.gs*clamp((rem-ST.fade*.25)/(ST.fade*.75+.2*CMP.L),0,1);k=Math.max(k,clamp(.62+.0035*(gap-gs),.58,ST.kmax))}
   CMP.paceK=k;vref=steadyV(k*avgF,g,avgM,.31);if(g<-.03)vref=Math.min(20,vref)}
  const pkd=list.filter(r=>r!==me&&r.fin==null&&(r.st==='pack'||!r.st)).map(r=>r.d).sort((a,b)=>a-b),fmed=pkd.length?pkd[pkd.length>>1]:(pack?pack.front:0);
  const ctx={vref,fmed,pack,grpOf,packFront:pack?pack.front:0,packTail:pack?pack.tail:0,mates:CMP.R.filter(r=>r.team===0&&r.fin==null&&r.wbal>.08*r.wp&&Math.abs(r.d-me.d)<60).sort((a,b)=>a.d-b.d)};
@@ -8583,15 +8583,20 @@ function cmpNeu(dt){const N=CMP.neu;if(!N||!N.on)return;const me=CMP.me,ds=CMP.R
  if(front>=N.len){N.on=false;CMP.T=0;cmpMarksReset();CMP.evT=0;CMP.ev={};Object.assign(CMP.coach,{t:-1e9,ann:-1e9,over:-1e9});for(const r of CMP.R){r.st='pack'}cRadio(dsF('neu_flag'))}}
 function cmpUpdateMe(P,dt){const me=CMP.me;me.pd=me.d;me.d=s;if(dt>0&&CMP.kind==='clm'&&me.fin==null&&me.cp){const k=Math.floor(me.d/CMP.cps),k0=Math.floor(me.pd/CMP.cps);if(k>k0&&k>=1)me.cp[k-1]=CMP.T-(me.d-k*CMP.cps)/Math.max(v,.5)}if(dt>0&&me.fin==null)for(const c of CMP.climbs)if(me.pd<c.d1&&me.d>=c.d1&&me.kom[c.i]==null){me.kom[c.i]=CMP.T;cmpCross('k',c.i,me)}for(const sp of CMP.sprints)if(me.pd<sp.d&&me.d>=sp.d&&me.sp[sp.i]==null){me.sp[sp.i]=CMP.T;cmpCross('s',sp.i,me)}me.v=v;me.lat=RLAT;me.x=RW.x;me.z=RW.z;me.tx=RW.tx;me.tz=RW.tz;me.P=P;if(dt>0){me.kjr+=P*dt/1000;me.fk=cmpFk(me.kj0+me.kjr);me.fe=FTP*me.fk;wbalStep(me,P,me.fe,dt)}
  CMP.coach.p30+=(P-CMP.coach.p30)*Math.min(1,dt/30)}
+// type d'étape d'après le dénivelé par km (ordres de grandeur : plat < 8 m/km, vallonné 8 à 16, montagne au-delà) : taille de l'échappée, écart toléré par le peloton, reprise
+function cmpStageType(){const L=CMP.L/1000,dp=((CRS.cur&&CRS.cur.dp)||0)*(CMP.laps||1),d=dp/Math.max(3,L);
+ return d<8?{k:'flat',nA:[3,5],gs:200,fade:15000,kmax:1.02,gap:'plat'}:d<16?{k:'hilly',nA:[5,9],gs:300,fade:8000,kmax:1.0,gap:'vallonné'}:{k:'mount',nA:[10,18],gs:420,fade:4000,kmax:.97,gap:'montagne'}}
 function cmpAttacks(dt,G,pack,ctx){if(!pack)return;
  for(const sp of CMP.sprints){const dd=sp.d-pack.front;if(dd<350&&dd>-40&&!sp.on){sp.on=1;for(const r of pack.R.slice(0,16)){if(r===CMP.me||r.fin!=null)continue;if((r.role==='spr'||Math.random()<.25)&&r.wbal>.4*r.wp){r.st='spr';r.sprEnd=CMP.T+18}}}}
  for(const c of CMP.climbs){const dd=c.d1-pack.front;if(dd<700&&dd>150&&!c.ka&&c.dp>=100&&pack.front>.35*CMP.L){c.ka=1;const cs=pack.R.filter(q=>q!==CMP.me&&q.team!==0&&(q.role==='grim'||q.role==='lead')&&q.wbal>.5*q.wp);if(cs.length&&Math.random()<.8){const q=cs[Math.floor(Math.random()*cs.length)];q.st='att';q.at=0;q.tlat=CLANES[0]}}}
 const rem=CMP.L-pack.front,frac=pack.front/CMP.L,brkN=G.filter(x=>x.front>pack.front+5).reduce((a,g)=>a+g.n,0);
  const cand=pack.R.filter(r=>r!==CMP.me&&r.team!==0&&r.st==='pack'&&r.wbal>.8*r.wp);if(!cand.length)return;const pick=f=>cand.filter(f)[Math.floor(Math.random()*cand.filter(f).length)];
  // échappée du jour : entre 4 % et 35 % de la course, 1 à 3 coureurs
- // (peloton groupé sur le premier tiers à la moitié de la course ; l'échappée est faite de coureurs de tous profils, rarement des leaders)
- if(!CMP.ev.brk1&&frac>.12&&frac<.5&&brkN===0&&Math.random()<dt/90){CMP.ev.brk1=1;const n=2+Math.floor(Math.random()*3),used=new Set(),ok=Math.random()<.12;
-  for(let k=0;k<n;k++){const r=pick(q=>(ok||q.role!=='lead')&&!used.has(q.team));if(r){used.add(r.team);r.st='att';r.bk=1;r.at=0;r.lane=0;r.tlat=CLANES[0]}}}
+ // échappée du jour : taille selon le type d'étape (plat 3–5, vallonné 5–9, montagne 10–18), formée dans le premier quart de la course ;
+ // pendant ce temps le peloton reste groupé (régulation élastique) ; coureurs de tous profils, rarement des leaders, plusieurs par équipe si l'échappée est grosse
+ const ST=CMP.sty||(CMP.sty=cmpStageType());
+ if(!CMP.ev.brk1&&frac>.04&&frac<.3&&brkN===0&&Math.random()<dt/60){CMP.ev.brk1=1;const n=Math.min(Math.max(2,Math.round(cand.length*.45)),ST.nA[0]+Math.floor(Math.random()*(ST.nA[1]-ST.nA[0]+1))),per={},ok=Math.random()<.12,nt=new Set(cand.map(q=>q.team)).size,lim=Math.max(1,Math.ceil(n/Math.max(1,nt)));
+  for(let k=0;k<n;k++){const r=pick(q=>(ok||q.role!=='lead')&&(per[q.team]||0)<lim&&q.st==='pack');if(r){per[r.team]=(per[r.team]||0)+1;r.st='att';r.bk=1;r.at=0;r.lane=0;r.tlat=CLANES[0]}}}
  // attaques dans les montées (deuxième moitié de la course)
  const g=cGrade(pack.front+30);if(g>.04&&frac>.45&&Math.random()<dt/25){const r=pick(q=>q.role==='grim'||q.role==='lead');if(r&&CMP.climbs.some(c=>pack.front>c.d0&&c.d1-pack.front>500)){r.st='att';r.at=0;r.tlat=CLANES[0];CMP.ev.att=r}}
  // contre dans le final (3 à 8 km)
