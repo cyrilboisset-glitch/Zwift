@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='28/11/2026 · bd';const ERRL=[];
+const VCT_VER='29/11/2026 · be';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8994,16 +8994,40 @@ function cmpStageEdit(i,res,gcOnly){const S=cmpLoad();if(!S||S.over||i<S.i||i>=S
  h+='<h3>Type d\'étape</h3><div class="chips" id="edk"><button data-k="clm">⏱️ Contre-la-montre</button><button data-k="ttt">👥 Par équipes</button><button data-k="race">🚴 Course en ligne</button></div>';
  h+='<h3>Choisir dans Mes parcours</h3><div class="cards">'+CRS.list.map(c=>'<div class="cd" data-p="'+c.id+'" style="cursor:pointer'+(c.id===q.id?';border-color:#f0cf73':'')+'"><b>'+esc(c.name)+'</b>'+nf(c.km||0,1)+' km · '+Math.round(c.dp||0)+' m D+'+(c.id===q.id?' · actuel':'')+'</div>').join('')+'</div>';
  h+='<h3>…ou créer un parcours imaginaire</h3><div class="chips"><input id="edkm" type="number" min="3" max="200" value="'+Math.max(3,Math.round(q.km||30))+'" style="width:80px;padding:7px;border-radius:10px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6"> km <input id="eddp" type="number" min="0" max="5000" value="'+Math.round((q.km||30)*12)+'" style="width:90px;padding:7px;border-radius:10px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6"> m D+ <button id="edgn">✨ Créer et choisir</button></div>';
+ h+='<h3>…ou créer un vrai parcours (routes réelles, distance et dénivelé au choix)</h3><div class="chips"><button id="edgr">🌍 Créer un vrai parcours : montagne, vallonné, plat…</button></div><small>Route calculée en ligne (BRouter) : Internet nécessaire.</small>';
  h+='<button class="go" id="edbk" style="background:#27241f;color:#f4efe6">← Retour au programme</button>';
  e.innerHTML=h;e.scrollTop=0;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
  const paint=()=>e.querySelectorAll('#edk button').forEach(b=>b.className=b.dataset.k===kind?'on':'');paint();
  e.querySelectorAll('#edk button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;paint()});
  const set=c=>{const T=cmpLoad();if(!T||T.over||i<T.i)return back();T.list[i]={id:c.id,name:c.name,kind,km:c.km};cmpSave(T);say('Étape '+(i+1)+' : '+c.name);back()};
  e.querySelectorAll('[data-p]').forEach(d=>d.onclick=()=>{const c=CRS.list.find(x=>x.id===d.dataset.p);if(c)set(c)});
- on('cmx',()=>e.style.display='none');on('edbk',back);
+ on('cmx',()=>e.style.display='none');on('edbk',back);on('edgr',()=>cmpStageGen(i,res,gcOnly,()=>kind));
  on('edgn',()=>{const km=Math.max(3,Math.min(200,+$('edkm').value||30)),dp=Math.max(0,Math.min(5000,+$('eddp').value||0));
   try{const g=crsGenerate({name:'🏆 Étape '+(i+1)+' · '+(kind==='clm'||kind==='ttt'?'Contre-la-montre':'Course')+' '+Math.round(km)+' km',km,dp,loop:kind==='clm'||kind==='ttt'?false:true,seed:(Date.now()%90000)+i*131+3});if(!g||!g.c)return say('Création impossible.');
    CRS.list.push(g.c);try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){CRS.list.pop();return say('Stockage plein : supprime un parcours dans « Mes parcours ».')}set(g.c)}catch(x){say('Création impossible : '+(x&&x.message||x))}})}
+// ---- créer un vrai parcours pour une étape à venir (version be) : type, distance, dénivelé, lieu célèbre ou lieu choisi ----
+function cmpStageGen(i,res,gcOnly,kf){const S0=cmpLoad();if(!S0||S0.over||i<S0.i||i>=S0.list.length)return;const e=cEl('cmp');e.style.display='block';const kind=kf();const clmK=kind==='clm'||kind==='ttt';
+ const G={s:'fam',t:clmK?'clm':'m',km:0,dp:0,place:null,pr:null,pq:''};const dflt=()=>{const d=FAMT[G.t].d;G.km=d[0];G.dp=d[1]};dflt();
+ const back=()=>cmpStageEdit(i,res,gcOnly),ino='padding:8px;border-radius:10px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6';
+ const draw=()=>{const T0=FAMT[G.t],ts=clmK?['clm']:['p','v','m'];G.km=clamp(G.km,T0.km[0],T0.km[1]);G.dp=clamp(G.dp,T0.dp[0],T0.dp[1]);
+  let h='<button class="x" id="cmx">✕</button><h2>🌍 Étape '+(i+1)+' : créer un vrai parcours</h2><small>Choisis le type, la distance et le dénivelé : la route est calculée sur de vraies routes.</small>';
+  h+='<h3>Type</h3><div class="chips" id="cgt">'+ts.map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
+  h+='<h3>Où ?</h3><div class="chips" id="cgs"><button data-v="fam"'+(G.s==='fam'?' class="on"':'')+'>🏆 Lieu célèbre (tiré au sort)</button><button data-v="place"'+(G.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button></div>';
+  if(G.s==='place'){h+='<div class="cd"><div class="chips"><input id="cgq" type="text" placeholder="Ville, col, adresse… ou 45.19, 5.72" value="'+esc(G.pq)+'" style="flex:1;min-width:180px;'+ino+'"><button id="cgf">🔎 Chercher</button></div>'+(G.pr&&G.pr.length>1?'<div class="chips" id="cgr">'+G.pr.map((r,n)=>'<button data-i="'+n+'">'+esc(r.name.slice(0,70))+'</button>').join('')+'</div>':'')+(G.place?'<div>✅ '+esc(G.place.name.slice(0,90))+'</div>':'<small>Aucun lieu choisi.</small>')+'<br><small>Montagne : montée jusqu\'à ce lieu. Autres types : parcours au départ de ce lieu.</small></div>'}
+  h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
+  h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgo">🌍 Créer et choisir pour l\'étape '+(i+1)+'</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Retour</button>';
+  e.innerHTML=h;e.scrollTop=0;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
+  on('cmx',()=>e.style.display='none');on('cgb',back);
+  e.querySelectorAll('#cgt [data-v]').forEach(b=>b.onclick=()=>{G.t=b.dataset.v;dflt();draw()});
+  e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{G.s=b.dataset.v;draw()});
+  const k=$('cgk'),d=$('cgd');if(k)k.oninput=()=>{G.km=+k.value;$('cgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{G.dp=+d.value;$('cgdv').textContent=d.value+' m'};
+  const q=$('cgq');if(q){q.oninput=()=>{G.pq=q.value};const fs=$('cgf'),run=async()=>{G.pq=q.value;fs.disabled=true;fs.textContent='⏳';try{const L=await famGeocode(q.value);G.pr=L;if(!L.length)say('Lieu introuvable.');else if(L.length===1)G.place=L[0];else say(L.length+' lieux trouvés : choisis-en un.')}catch(x){say(x.message||'Recherche impossible.')}draw()};fs.onclick=run;q.onkeydown=ev=>{if(ev.key==='Enter')run()}}
+  e.querySelectorAll('#cgr [data-i]').forEach(b=>b.onclick=()=>{G.place=G.pr[+b.dataset.i];G.pr=null;draw()});
+  const go=$('cgo');if(go)go.onclick=async()=>{if(G.s==='place'&&!G.place)return say('Choisis d\'abord un lieu (recherche, puis touche un résultat).');go.disabled=true;go.textContent='⏳ Calcul de la route…';
+   try{const pre='🏆 Étape '+(i+1)+' · ',c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,pre):await famBuild(G.t,G.km,G.dp,new Set(),pre);
+    const T=cmpLoad();if(!T||T.over||i<T.i)return back();T.list[i]={id:c.id,name:c.name,kind,km:c.km};cmpSave(T);say('Étape '+(i+1)+' : '+c.name+' · '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+');cmpResShow.tab='pr';cmpResShow(res,gcOnly)}
+   catch(x){go.disabled=false;go.textContent='🌍 Créer et choisir pour l\'étape '+(i+1);say('Création impossible : '+(x&&x.message||x))}}};
+ draw()}
 // ---- cérémonies : remise des maillots après chaque étape, remise de la coupe à la fin du tour (version t) ----
 function cmpJerseySvg(k){const f=k==='y'?'#ffd400':k==='g'?'#22c55e':'#f7f7f7',dk=k==='y'?'#b89500':k==='g'?'#168a40':'#c9c9c9';
  const dots=k==='k'?[[40,40],[60,34],[80,40],[44,60],[66,58],[84,64],[40,82],[60,86],[80,90],[52,100]].map(d=>'<circle cx="'+d[0]+'" cy="'+d[1]+'" r="6" fill="#e11d2e"/>').join(''):'';
