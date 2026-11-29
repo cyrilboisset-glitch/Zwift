@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='29/11/2026 · bi';const ERRL=[];
+const VCT_VER='30/11/2026 · bj';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8442,7 +8442,7 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
   {const me=CMP.me,db=me.d-r.d;if(me.fin==null&&db>-1.5&&db<14&&Math.abs(r.tlat-me.lat)<.95&&!(r.team===0&&(CMP.ord==='prot'||CMP.ord==='lead'||CMP.ord==='train'))){let best=-1,bc=1e9;for(let li=0;li<5;li++){const x=CLANES[li];if(Math.abs(x-me.lat)<.95)continue;const c=Math.abs(li-r.lane)+(list.some(o=>o!==r&&Math.abs(o.tlat-x)<.5&&o.d-r.d>-3&&o.d-r.d<3)?3:0);if(c<bc){bc=c;best=li}}if(best>=0){r.lane=best;r.tlat=CLANES[best]}}}
   const L=cmpLead(r,list,idx);red=cmpDraft(r,list,idx);
   const vref=ctx.vref,mate=r.team===0&&CMP.me.fin==null,me=CMP.me,rem=CMP.L-r.d;
-  const follow=(capx)=>{const vt=L.o.v+.5*(L.gap-1.3);return clamp(powFor(vt,g,r.m,r.cda,red),0,capx)};
+  const follow=(capx)=>{let vt=L.o.v+.5*(L.gap-1.3);if(r.st==='pack'||!r.st)vt=Math.min(vt,ctx.vref+4);return clamp(powFor(vt,g,r.m,r.cda,red),0,capx)};
   if(r.sprEnd&&r.st==='spr'&&CMP.T>r.sprEnd){r.st='pack';r.sprEnd=0}
   if(r.team===0&&r.st==='spent'&&CMP.ord==='train'&&CMP.me.fin==null){if(CMP.T>(r.spUntil||0))r.st='pack';else{r.tlat=CLANES[0];P=Math.min(cap,.5*fe)}}
   else if(mate&&CMP.ord==='train'&&r.tr===1&&r.wbal>.04*r.wp){// train : le premier mène à bloc, quand il est rincé il se rabat et le suivant prend le relais
@@ -8451,7 +8451,7 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
   else if(r.sw){// relais : le coureur de tête se décale et se laisse glisser jusqu'au bout du groupe
    const g2=ctx.grpOf.get(r);if(!g2||g2.n<3||r.d<=g2.tail+1.5||r.st==='spr'||r.wbal<.1*r.wp){r.sw=0;r.tlat=CLANES[r.lane]}else{r.tlat=CLANES[r.lane<2?r.lane+2:r.lane-2];P=Math.min(cap,.5*fe);r.pull=0}}
   else if(r.st==='spr'){P=r.wbal>-.25*r.wp?r.spw*r.fk*(r.day||1)*(1+(CMP.upP||0)/100):fe*.9}
-  else if(r.st==='att'){P=Math.min(cap,1.28*fe);r.at=(r.at||0)+dt;if(r.wbal<.45*r.wp||r.at>45){r.st='brk';r.at=0}}
+  else if(r.st==='att'){P=Math.min(cap,(r.bk?1.2:1.28)*fe);r.at=(r.at||0)+dt;if(r.wbal<.45*r.wp||r.at>(r.bk?80:45)){r.st='brk';r.at=0}}
   else if(mate&&CMP.ord!=='free'&&r.wbal>.08*r.wp&&Math.abs(r.d-me.d)<60){const o2=CMP.ord;
    if(o2==='prot'||o2==='lead'){const k=ctx.mates.indexOf(r),dd=me.d+1.7*(k+1)-r.d,lane=CLANES.reduce((b,x)=>Math.abs(x-me.lat)<Math.abs(b-me.lat)?x:b,CLANES[0]),li=CLANES.indexOf(lane),pass=r.d<me.d+.8;
     r.tlat=pass?CLANES[li>0?li-1:li+1]:lane;let vt=me.v+.8*dd;if(pass)vt=Math.max(vt,me.v+1.4);if(o2==='lead'&&k===0&&dd>-3&&dd<4)vt=Math.max(vt,me.v+.3);P=clamp(powFor(Math.max(0,vt),g,r.m,r.cda,L?red:0),0,o2==='lead'?Math.max(cap,1.5*fe):cap)}
@@ -8460,11 +8460,9 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
   else if(L&&!(r.st==='brk'&&L.o.st!=='brk'&&L.o!==me&&L.o.d<ctx.packFront+5)){P=follow(cap);
    // file bloquée par un coureur qui ralentit : on change de file
    if(L.gap<3&&L.o.v<vref-.6&&Math.random()<dt*2){const nl=clamp(r.lane+(Math.random()<.5?-1:1),0,4);if(!list.some(o=>o!==r&&Math.abs(o.lat-CLANES[nl])<.6&&o.d-r.d>-2.5&&o.d-r.d<4)){r.lane=nl;r.tlat=CLANES[nl]}}}
-  else if(r.st==='brk'){P=Math.min(cap,.91*fe*(r.wbal<.15*r.wp?.94:1));if(ctx.grpOf.get(r)===ctx.pack){r.st='pack'}else cmpPull(r,dt,ctx,28)}
-  else{// sans roue devant
-   if(ctx.grpOf.get(r)===ctx.pack){P=Math.min(cap,powFor(vref,g,r.m,r.cda,0));cmpPull(r,dt,ctx,45)}
-   else if(r.d<ctx.packTail&&r.wbal>.35*r.wp&&ctx.packTail-r.d<70){P=Math.min(cap,1.1*fe)}// on revient
-   else P=Math.min(cap,fe*(r.d>ctx.packFront?.9:.8))}
+  else if(r.st==='brk'){P=Math.min(cap,(r.bk?.97:.91)*fe*(r.wbal<.15*r.wp?.94:1));if(ctx.grpOf.get(r)===ctx.pack){r.st='pack'}else cmpPull(r,dt,ctx,28)}
+  else{// sans roue devant : peloton élastique : en tête on lève le pied, en retard on revient (le groupe reste uni tant qu'il n'y a pas d'échappée ou d'attaque)
+   const vt=vref+clamp((ctx.fmed-r.d)*(r.wbal>.3*r.wp?.012:.005),-1.1,3.5);P=Math.min(cap,powFor(Math.max(1,vt),g,r.m,r.cda,0));if(ctx.grpOf.get(r)===ctx.pack)cmpPull(r,dt,ctx,45)}
   if(!r.st||r.st==='drop')r.st='pack'}
  if(CMP.neu&&CMP.neu.on&&r.fin==null)P=Math.min(P,powFor(CMP.neu.v,g,r.m,r.cda,red)*1.02);
  const vmx=dt>0?cmpVmax(r):99;if(r.v>vmx)P=0;// virage trop rapide : roue libre, puis freinage avant l'entrée
@@ -8561,7 +8559,8 @@ function cmpStep(dt,list){cmpTrain(dt);const{G,pack}=CMP.kind==='race'?cmpGroups
   let k=.66;if(g>.03)k=.8+Math.min(.1,(g-.03)*2);if(rem<.3*CMP.L)k+=.06;if(rem<3000)k+=.08;
   const brk=G.filter(x=>x.front>pack.front+5);if(brk.length){const gap=(brk[0].front-pack.front)/Math.max(pf.v,5),gs=clamp(CMP.L/1000*9,45,300)*clamp((rem-7000)/(.55*CMP.L),0,1);k=Math.max(k,clamp(.62+.0035*(gap-gs),.58,1.02))}
   CMP.paceK=k;vref=steadyV(k*avgF,g,avgM,.31);if(g<-.03)vref=Math.min(20,vref)}
- const ctx={vref,pack,grpOf,packFront:pack?pack.front:0,packTail:pack?pack.tail:0,mates:CMP.R.filter(r=>r.team===0&&r.fin==null&&r.wbal>.08*r.wp&&Math.abs(r.d-me.d)<60).sort((a,b)=>a.d-b.d)};
+ const pkd=list.filter(r=>r!==me&&r.fin==null&&(r.st==='pack'||!r.st)).map(r=>r.d).sort((a,b)=>a-b),fmed=pkd.length?pkd[pkd.length>>1]:(pack?pack.front:0);
+ const ctx={vref,fmed,pack,grpOf,packFront:pack?pack.front:0,packTail:pack?pack.tail:0,mates:CMP.R.filter(r=>r.team===0&&r.fin==null&&r.wbal>.08*r.wp&&Math.abs(r.d-me.d)<60).sort((a,b)=>a.d-b.d)};
  if(CMP.kind==='race'&&!(CMP.neu&&CMP.neu.on))cmpAttacks(dt,G,pack,ctx);
  for(let i=0;i<list.length;i++){const r=list[i];if(r===me)continue;cmpRider(r,dt,false,list,i,ctx)}
  return{G,pack}}
@@ -8586,12 +8585,13 @@ function cmpUpdateMe(P,dt){const me=CMP.me;me.pd=me.d;me.d=s;if(dt>0&&CMP.kind==
  CMP.coach.p30+=(P-CMP.coach.p30)*Math.min(1,dt/30)}
 function cmpAttacks(dt,G,pack,ctx){if(!pack)return;
  for(const sp of CMP.sprints){const dd=sp.d-pack.front;if(dd<350&&dd>-40&&!sp.on){sp.on=1;for(const r of pack.R.slice(0,16)){if(r===CMP.me||r.fin!=null)continue;if((r.role==='spr'||Math.random()<.25)&&r.wbal>.4*r.wp){r.st='spr';r.sprEnd=CMP.T+18}}}}
- for(const c of CMP.climbs){const dd=c.d1-pack.front;if(dd<700&&dd>150&&!c.ka&&c.dp>=100){c.ka=1;const cs=pack.R.filter(q=>q!==CMP.me&&q.team!==0&&(q.role==='grim'||q.role==='lead')&&q.wbal>.5*q.wp);if(cs.length&&Math.random()<.8){const q=cs[Math.floor(Math.random()*cs.length)];q.st='att';q.at=0;q.tlat=CLANES[0]}}}
+ for(const c of CMP.climbs){const dd=c.d1-pack.front;if(dd<700&&dd>150&&!c.ka&&c.dp>=100&&pack.front>.35*CMP.L){c.ka=1;const cs=pack.R.filter(q=>q!==CMP.me&&q.team!==0&&(q.role==='grim'||q.role==='lead')&&q.wbal>.5*q.wp);if(cs.length&&Math.random()<.8){const q=cs[Math.floor(Math.random()*cs.length)];q.st='att';q.at=0;q.tlat=CLANES[0]}}}
 const rem=CMP.L-pack.front,frac=pack.front/CMP.L,brkN=G.filter(x=>x.front>pack.front+5).reduce((a,g)=>a+g.n,0);
  const cand=pack.R.filter(r=>r!==CMP.me&&r.team!==0&&r.st==='pack'&&r.wbal>.8*r.wp);if(!cand.length)return;const pick=f=>cand.filter(f)[Math.floor(Math.random()*cand.filter(f).length)];
  // échappée du jour : entre 4 % et 35 % de la course, 1 à 3 coureurs
- if(!CMP.ev.brk1&&frac>.04&&frac<.35&&brkN===0&&Math.random()<dt/40){CMP.ev.brk1=1;const n=1+Math.floor(Math.random()*3),used=new Set();
-  for(let k=0;k<n;k++){const r=pick(q=>(q.role==='roul'||q.role==='eq')&&!used.has(q.team));if(r){used.add(r.team);r.st='att';r.at=0;r.lane=0;r.tlat=CLANES[0]}}}
+ // (peloton groupé sur le premier tiers à la moitié de la course ; l'échappée est faite de coureurs de tous profils, rarement des leaders)
+ if(!CMP.ev.brk1&&frac>.12&&frac<.5&&brkN===0&&Math.random()<dt/90){CMP.ev.brk1=1;const n=2+Math.floor(Math.random()*3),used=new Set(),ok=Math.random()<.12;
+  for(let k=0;k<n;k++){const r=pick(q=>(ok||q.role!=='lead')&&!used.has(q.team));if(r){used.add(r.team);r.st='att';r.bk=1;r.at=0;r.lane=0;r.tlat=CLANES[0]}}}
  // attaques dans les montées (deuxième moitié de la course)
  const g=cGrade(pack.front+30);if(g>.04&&frac>.45&&Math.random()<dt/25){const r=pick(q=>q.role==='grim'||q.role==='lead');if(r&&CMP.climbs.some(c=>pack.front>c.d0&&c.d1-pack.front>500)){r.st='att';r.at=0;r.tlat=CLANES[0];CMP.ev.att=r}}
  // contre dans le final (3 à 8 km)
