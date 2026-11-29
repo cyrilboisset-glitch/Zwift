@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='29/11/2026 · bh';const ERRL=[];
+const VCT_VER='29/11/2026 · bi';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8364,7 +8364,7 @@ function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
   if(wantM){if(WORLDK!=='mont')worldSwitch('mont');CMPLT=['farm','wild','peds','grass']}
   else if(wantR){if(WORLDK!=='real')worldSwitch('real');CMPLT=null}// monde réaliste : tout ce que Réglages → Éléments affichés autorise
   else{CMPLT=null;if(WORLDK!=='space'){SET.spAmb='ast';worldSwitch('space')}else if(SET.spAmb!=='ast')spAmbSet('ast')}}
- Object.assign(CMP,{dg:null,upP:o.upP||0,spO:[],koO:[],spt:{},kpt:{},bon:{},stat:{t:0,e:0,mx:0,dr:0,drs:0,fr:0,lo:0,best:0,top3:0,top10:0,wb:100,rk:0,n:0},cps:500,on:true,fsaved:false,kind:o.kind,diff:o.diff||1,seed:o.seed||1,laps:o.laps||1,T:0,fin:false,hold:true,cd:-1,ord:'prot',brk:new Set(),ev:{},evT:0,res:null,ff:null,stageK:o.stageK||null,ttt:!!o.ttt,tt:null,
+ Object.assign(CMP,{vct:null,dg:null,upP:o.upP||0,spO:[],koO:[],spt:{},kpt:{},bon:{},stat:{t:0,e:0,mx:0,dr:0,drs:0,fr:0,lo:0,best:0,top3:0,top10:0,wb:100,rk:0,n:0},cps:500,on:true,fsaved:false,kind:o.kind,diff:o.diff||1,seed:o.seed||1,laps:o.laps||1,T:0,fin:false,hold:true,cd:-1,ord:'prot',brk:new Set(),ev:{},evT:0,res:null,ff:null,stageK:o.stageK||null,ttt:!!o.ttt,tt:null,
   coach:{t:-1e9,tg:0,ann:-1e9,over:-1e9,p30:FTP*.6,ci:-1,lastTg:0}});
  nav('ride');goStart();s=0;v=0;
  CMP.Llap=COURSE.edges.reduce((a,[e])=>a+NET.E[e].len,0);CMP.L=CMP.Llap*CMP.laps;
@@ -8877,7 +8877,7 @@ function cmpDsNow(){const me=CMP.me;if(!me||CMP.kind==='clm'&&me.fin==null&&!CMP
  cRadio('Tu es <b>'+rk+'<sup>e</sup></b>'+(lead===me?', en tête':', tête à <b>'+cGapTxt(gh)+'</b>')+(ahead?' ; groupe devant à '+cGapTxt(gA):'')+'. Reste <b>'+cKm(rem)+'</b>'+(nxt?', prochain '+nxt.t+' dans <b>'+cKm(nxt.d-me.d)+'</b>':'')+'. Réserve <b>'+cmpWb()+' %</b> : tiens <b>'+tg+' W</b>'+(ahead&&gA<40&&me.wbal>.5*me.wp?', tu peux revenir à ~<b>'+Math.round(cmpPmax(Math.max(20,gA*2)))+' W</b>':'')+'. '+cmpNearTxt(CMP.sit))}
 // ---- statistiques de l'étape et historique des courses ----
 function cmpStatTick(dt,P){const st=CMP.stat,me=CMP.me;if(!st||me.fin!=null)return;st.t+=dt;st.e+=P*dt;st.mx=Math.max(st.mx,P);if(RDRAFT>.04){st.dr+=dt;st.drs+=RDRAFT*dt}
- const all=[me,...CMP.R];const rk=1+all.filter(r=>r.d>me.d).length;st.rk+=rk*dt;st.n+=dt;st.top3+=rk<=3?dt:0;st.top10+=rk<=10?dt:0;st.best=Math.min(st.best||99,rk);
+ const all=[me,...CMP.R];const rk=1+all.filter(r=>r.d>me.d).length;st.rk+=rk*dt;st.n+=dt;st.top3+=rk<=3?dt:0;st.top10+=rk<=10?dt:0;st.best=Math.min(st.best||99,rk);if(rk===1)st.ld=(st.ld||0)+dt;
  const gr=CMP.R.filter(r=>r.d>me.d&&r.d-me.d<15).length;if(gr===0)st.fr+=dt;if(me.wbal/me.wp<.15)st.lo+=dt;st.wb=Math.min(st.wb,Math.round(100*me.wbal/me.wp))}
 const cHK='v3cmph';
 function cmpHistLoad(){try{return JSON.parse(localStorage[cHK]||'[]')}catch(e){return[]}}
@@ -8885,6 +8885,33 @@ function cmpHistAdd(res){const me=res.rows.find(r=>r.me),w=res.rows[0],st=CMP.st
  if(st.t>600){const e=Math.round(st.e/st.t)/Math.max(50,FTP),A=cmpAutoLoad();try{localStorage.v3cmpa=JSON.stringify({e:+(A&&A.e?(A.e+e)/2:e).toFixed(3),t:Date.now()})}catch(x){}}
  const TM=res.ttt?res.ttt.find(x=>x.me):null;h.unshift({d:Date.now(),n:(CMP.stageK&&CMP.stageK.name)||(CRS.cur&&CRS.cur.name)||'Course',k:TM?'ttt':res.kind,km:+(CMP.L/1000).toFixed(1),p:TM?TM.pos:me.pos,t:Math.round(TM?TM.t:me.t),g:Math.round(TM?TM.gap:me.gap),w:TM?cTeamName(res.ttt[0].team):w.name,aw:st.t>5?Math.round(st.e/st.t):0,mx:Math.round(st.mx||0),sp:CMP.spt[-1]||0,kp:CMP.kpt[-1]||0,bn:CMP.bon[-1]||0,tm:CMP.me.team});
  try{localStorage[cHK]=JSON.stringify(h.slice(0,80))}catch(e){}}
+// ---- fichier de course pour GOATout (29 nov. 2026) : résumé complet de la course, enregistré avec le .fit ----
+function cmpVctBuild(){try{if(!REC.on||!CMP.res)return;const res=CMP.res,me=CMP.me,all=[me,...CMP.R],by={};all.forEach(r=>by[r.id]={n:r.id<0?'Toi':(r.full||r.name),t:r.team});
+ const nm=id=>(by[id]||{}).n||'?',tn=id=>by[id]?cTeamName(by[id].t):'',st=CMP.stat||{},t=Math.max(1,st.t||1),race=CMP.kind==='race',kg=+($('kg')&&$('kg').value)||75,r1=(x,n)=>+(+x).toFixed(n==null?1:n),pc=x=>r1(100*(x||0)/t,1);
+ const S=CMP.stageK0?cmpLoad():null,mine=res.rows.find(r=>r.me),TM=res.ttt?res.ttt.find(x=>x.me):null;
+ const O={format:'vct-course',version:1,appli:'Virtual Cycling Training',version_appli:VCT_VER,debut:REC.t0,rec:REC.t0,enregistre:Date.now(),
+  nom:(CMP.stageK0&&CMP.stageK0.name)||(CRS.cur&&CRS.cur.name)||'Course',
+  type:CMP.ttt?'clm-equipes':CMP.kind==='clm'?'clm':'ligne',monde:(typeof WORLDK!=='undefined'?WORLDK:''),
+  parcours:{nom:(CRS.cur&&CRS.cur.name)||'',km:r1(CMP.L/1000,2),denivele_m:Math.round((CRS.cur&&CRS.cur.dp)||0),tours:CMP.laps||1},
+  coureurs:all.length,equipes:new Set(all.map(r=>r.team)).size,niveau_adversaires:CMP.diff||1,
+  moi:{place:mine.pos,sur:all.length,temps_s:r1(mine.t,1),ecart_s:r1(mine.gap,1),equipe:cTeamName(me.team),
+   equipe_place:TM?TM.pos:null,equipe_temps_s:TM?r1(TM.t,1):null,equipe_ecart_s:TM?r1(TM.gap,1):null,
+   puissance_moy_w:Math.round(st.e/t),puissance_max_w:Math.round(st.mx||0),travail_kj:Math.round((st.e||0)/1000),w_kg:r1((st.e/t)/Math.max(45,kg),2),
+   vitesse_moy_kmh:r1((CMP.L/1000)/(t/3600),1),pct_dans_les_roues:pc(st.dr),pct_en_tete_de_son_groupe:pc(st.fr),secondes_en_tete_de_course:Math.round(st.ld||0),pct_en_tete_de_course:pc(st.ld),
+   place_moyenne:r1((st.rk||0)/Math.max(1,st.n),1),meilleure_place:st.best||null,pct_dans_les_3_premiers:pc(st.top3),pct_dans_les_10_premiers:pc(st.top10),reserve_w_mini_pct:Math.round(st.wb==null?100:st.wb),secondes_reserve_basse:Math.round(st.lo||0),
+   points_sprint:CMP.spt[-1]||0,points_montagne:CMP.kpt[-1]||0,bonifications_s:CMP.bon[-1]||0},
+  classement:res.rows.map(r=>({pos:r.pos,nom:nm(r.id),equipe:tn(r.id),temps_s:r1(r.tg,1),ecart_s:r1(r.gap,1),moi:!!r.me})),
+  classement_equipes:(res.ttt||(()=>{const b={};res.rows.forEach(r=>(b[r.team]=b[r.team]||[]).push(r));return Object.entries(b).map(([k,a])=>{a.sort((x,y)=>x.t-y.t);const K=Math.min(3,a.length);return{team:+k,t:a[K-1].t,me:+k===0}}).sort((x,y)=>x.t-y.t).map((x,i,L)=>Object.assign(x,{pos:i+1,gap:x.t-L[0].t}))})()).map(x=>({pos:x.pos,equipe:cTeamName(x.team),temps_s:r1(x.t,1),ecart_s:r1(x.gap,1),moi:!!x.me}))};
+ if(race){
+  O.sprints=(CMP.sprints||[]).map((sp,i)=>{const ord=CMP.spO[i]||[];if(!ord.length)return null;const k=ord.indexOf(-1);return{numero:i+1,km:r1(sp.d/1000,2),classement:ord.slice(0,10).map((id,j)=>({pos:j+1,nom:nm(id),equipe:tn(id),points:CSPP[j]||0,bonification_s:CBON[j]||0,moi:id<0})),moi:k<0?null:{pos:k+1,points:CSPP[k]||0,bonification_s:CBON[k]||0}}}).filter(Boolean);
+  O.montagnes=(CMP.climbs||[]).map((c,i)=>{const ord=CMP.koO[i]||[];if(!ord.length)return null;const pt=cmpKP(c),bn=c.dp>=150?CBON:[],k=ord.indexOf(-1);return{numero:i+1,nom:c.name,km_sommet:r1(c.d1/1000,2),denivele_m:Math.round(c.dp),longueur_m:Math.round(c.len),pente_moy_pct:r1(c.avg>1?c.avg:c.avg*100,1),classement:ord.slice(0,10).map((id,j)=>({pos:j+1,nom:nm(id),equipe:tn(id),points:pt[j]||0,bonification_s:bn[j]||0,moi:id<0})),moi:k<0?null:{pos:k+1,points:pt[k]||0,bonification_s:bn[k]||0}}}).filter(Boolean);
+  const top=(o,key)=>Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,v],i)=>({pos:i+1,nom:nm(+id),equipe:tn(+id),[key]:v,moi:+id===-1}));
+  O.points_sprint=top(CMP.spt,'points');O.points_montagne=top(CMP.kpt,'points');O.bonifications=top(CMP.bon,'secondes')}
+ if(S){const gc=Object.entries(S.gc||{}).sort((a,b)=>a[1]-b[1]),k=gc.findIndex(x=>+x[0]===-1);
+  O.etape={numero:S.i,total:S.list.length,terminee_la_course:!!S.over,nom:S.name||''};
+  O.general={apres_etape:S.i,classement:gc.slice(0,10).map(([id,v],i)=>({pos:i+1,nom:nm(+id),equipe:tn(+id),temps_s:r1(v,1),ecart_s:r1(v-gc[0][1],1),moi:+id===-1})),moi:k<0?null:{pos:k+1,temps_s:r1(gc[k][1],1),ecart_s:r1(gc[k][1]-gc[0][1],1)}};
+  const tp=(o)=>Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,v],i)=>({pos:i+1,nom:nm(+id),points:v,moi:+id===-1}));O.general_points=tp(S.pts);O.general_montagne=tp(S.kom)}
+ CMP.vct=O}catch(e){console.warn('fichier de course',e);try{errNote&&errNote('fichier de course : '+(e&&e.message||e))}catch(x){}}}
 function cmpStatHtml(res){const st=CMP.stat||{},t=Math.max(1,st.t),me=res.rows.find(r=>r.me),km=CMP.L/1000,pct=x=>Math.round(100*x/t)+' %',c=(a,b)=>'<div class="cd"><b>'+a+'</b>'+b+'</div>';
  const ns=Math.max(1,st.n);return '<div class="cards">'+c(fmt(Math.round(t)),'Temps de course')+c(nf(km/(t/3600),1)+' km/h','Vitesse moyenne')+c(Math.round(st.e/t)+' W','Puissance moyenne ('+nf(st.e/t/Math.max(45,+$('kg').value||75),2)+' W/kg)')+c(Math.round(st.mx)+' W','Puissance maxi')+
   c(Math.round(st.e/1000)+' kJ','Travail')+c(pct(st.dr),'Dans les roues (abri moyen −'+Math.round(100*st.drs/Math.max(1,st.dr))+' %)')+c(pct(st.fr),'En tête de ton groupe')+c(nf(st.rk/ns,1)+'<sup>e</sup>','Place moyenne (meilleure : '+(st.best||'?')+'<sup>e</sup>)')+
@@ -8952,6 +8979,7 @@ function cmpResults(){const me=CMP.me,clm=CMP.kind==='clm';cmpFatSave();CMP.fsav
  {const mp=CMP.res.ttt?CMP.res.ttt.find(x=>x.me).pos:mine.pos;if(mp<=3&&typeof celebrate==='function')try{celebrate(mp===1)}catch(e){}}
  cmpHistAdd(CMP.res);
  CMP.stageK0=CMP.stageK;if(CMP.stageK)cmpStageEnd(rows,kom);
+ cmpVctBuild();
  if(CMP.res.ttt)cmpTttWords(CMP.res.ttt);else cmpFinalWords(mine,rows,ld0,!!CMP.stageK0);
  setTimeout(()=>cmpResShow(CMP.res),1800);
  if(CMP.stageK0)setTimeout(()=>{try{cmpCeremony(CMP.res,cmpLoad())}catch(e){errNote&&errNote('cérémonie : '+(e&&e.message||e))}},2300)}
@@ -9483,7 +9511,7 @@ function recSave(){if(!REC.on||REC.pts.length<10)return;try{localStorage.v3rec=J
  p:REC.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+q.alt.toFixed(1),+q.dist.toFixed(1),+q.spd.toFixed(2),q.pw,q.hr,q.cad])})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')recSave()});addEventListener('pagehide',()=>{recSave();cmpCkSave()});
 // la sortie est gardée dès 30 s et 100 m, même si le parcours n'est pas fini
-function recStop(){if(!REC.on)return null;REC.on=false;try{delete localStorage.v3rec}catch(e){}const p=REC.pts;if(p.length<30||p[p.length-1].dist-p[0].dist<100)return null;return{pts:p.slice(),asc:REC.asc,mode:REC.mode,t0:REC.t0,bl:(REC.mode==='wk'&&wk&&wk.bl)?wk.bl.map(b=>b.slice()):null}}
+function recStop(){if(!REC.on)return null;REC.on=false;try{delete localStorage.v3rec}catch(e){}const p=REC.pts;if(p.length<30||p[p.length-1].dist-p[0].dist<100)return null;return{pts:p.slice(),asc:REC.asc,mode:REC.mode,t0:REC.t0,course:(CMP.vct&&CMP.vct.rec===REC.t0)?CMP.vct:null,bl:(REC.mode==='wk'&&wk&&wk.bl)?wk.bl.map(b=>b.slice()):null}}
 // au démarrage : une sortie interrompue (appli fermée, écran éteint…) est proposée à l'envoi sur Strava
 function recOfferSaved(){let J=null;try{J=JSON.parse(localStorage.v3rec||'null')}catch(e){}if(!J||!J.p||J.p.length<30){try{delete localStorage.v3rec}catch(e){}return}
  const R={t0:J.t0,mode:J.mode,asc:J.asc||0,wkn:J.wkn,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8]}))},S=rideSummary(R);
@@ -9541,9 +9569,9 @@ const RDB={p:null};
 function rdb(){return RDB.p||(RDB.p=new Promise((ok,ko)=>{try{const q=indexedDB.open(PROF.db(),1);q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'t0'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}}))}
 async function rdbDo(mode,f){const db=await rdb();return new Promise((ok,ko)=>{const tx=db.transaction('r',mode),r=f(tx.objectStore('r'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error)})}
 function rideStore(R,n){if(!R||!R.pts||R.pts.length<10)return;rdbDo('readwrite',st=>st.put({t0:R.t0,mode:R.mode,asc:Math.round(R.asc||0),wkn:R.wkn||'',n:n||R.n||'',
- bl:R.bl||null,p:R.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+(+q.alt).toFixed(1),+(+q.dist).toFixed(1),+(+q.spd).toFixed(2),q.pw,q.hr,q.cad])})).catch(e=>say('Historique : sortie non gardée ('+e.message+')'))}
+ bl:R.bl||null,course:R.course||null,p:R.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+(+q.alt).toFixed(1),+(+q.dist).toFixed(1),+(+q.spd).toFixed(2),q.pw,q.hr,q.cad])})).catch(e=>say('Historique : sortie non gardée ('+e.message+')'))}
 async function rideGet(t0){const J=await rdbDo('readonly',st=>st.get(t0));if(!J)return null;
- return{t0:J.t0,mode:J.mode,asc:J.asc,wkn:J.wkn,n:J.n,bl:J.bl||null,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8]}))}}
+ return{t0:J.t0,mode:J.mode,asc:J.asc,wkn:J.wkn,n:J.n,bl:J.bl||null,course:J.course||null,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8]}))}}
 async function rideKeys(){try{return new Set(await rdbDo('readonly',st=>st.getAllKeys()))}catch(e){return new Set()}}
 function fitName(R,n){const d=new Date(R.t0),z=x=>String(x).padStart(2,'0');return 'VCT-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+'h'+z(d.getMinutes())+(n?'-'+String(n).normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40):'')+'.fit'}
 // fiche d'une sortie de l'historique
@@ -9552,13 +9580,15 @@ async function histOpen(h){let R=null;try{R=await rideGet(h.t)}catch(e){}
   nf(h.km,1)+' km · '+fmt(h.el)+' · '+(h.asc||0)+' m D+ · '+(h.ap||0)+' W moy.'+(h.np?' · NP '+h.np+' W':'')+' · '+nf(h.kcal)+' kcal</p>'+
   (R?'':'<p style="color:var(--mut)"><small>Trace détaillée absente (sortie faite avant l\'historique complet) : export .fit impossible.</small></p>');
  const B=[];
- if(R){B.push(['⬇ Télécharger le .fit',()=>downloadFit(fitEncode(R),fitName(R,h.n))]);B.push(['🟧 Envoyer sur Strava',()=>offerStrava(R)]);B.push(['✉️ Envoyer par mail',()=>mailRide(R,rideSummary(R))]);B.push(['📊 Analyse',()=>{R.h=h;R.n=h.n;anaOpen(R)}])}
+ if(R){B.push(['⬇ Télécharger le .fit',()=>downloadFit(fitEncode(R),fitName(R,h.n),R)]);if(R.course)B.push(['🏆 Fichier de course (GOATout)',()=>downloadCourse(R,fitName(R,h.n).replace(/\.fit$/,''))]);B.push(['🟧 Envoyer sur Strava',()=>offerStrava(R)]);B.push(['✉️ Envoyer par mail',()=>mailRide(R,rideSummary(R))]);B.push(['📊 Analyse',()=>{R.h=h;R.n=h.n;anaOpen(R)}])}
  B.push(['🗑 Supprimer',()=>mod('Supprimer cette sortie de l\'historique ?<br><small>'+esc(h.n)+' · '+new Date(h.t).toLocaleDateString('fr-FR')+'</small>',[['Supprimer',()=>{const i=GS.hist.indexOf(h);if(i>=0)GS.hist.splice(i,1);gsave();rdbDo('readwrite',st=>st.delete(h.t)).catch(()=>{});suiviRender()}],['Annuler',()=>{}]])]);
  B.push(['Fermer',()=>{}]);mod(tx,B)}
 // toutes les sorties qui ont une trace : un .fit chacune
 async function histExportAll(){const K=[...await rideKeys()].sort();if(!K.length)return say('Aucune sortie détaillée à exporter.');
  mod('Exporter '+K.length+' sortie'+(K.length>1?'s':'')+' en .fit ?<br><small>Un fichier par sortie, dans Téléchargements. Chrome peut demander l\'autorisation de télécharger plusieurs fichiers.</small>',[['Exporter',async()=>{for(const t of K){const R=await rideGet(t);if(R){const h=GS.hist.find(x=>x.t===t);downloadFit(fitEncode(R),fitName(R,h?h.n:R.n));await new Promise(o=>setTimeout(o,400))}}say('✓ '+K.length+' fichier(s) .fit téléchargé(s)')}],['Annuler',()=>{}]])}
-function downloadFit(fit,fname){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fit],{type:'application/octet-stream'}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function courseBlob(R){return R&&R.course?new Blob([JSON.stringify(R.course)],{type:'application/json'}):null}
+function downloadCourse(R,base){const b=courseBlob(R);if(b){dlBlob(b,base+'-course.json');say('Fichier de course enregistré (pour GOATout)')}}
+function downloadFit(fit,fname,R){if(R&&R.course)setTimeout(()=>downloadCourse(R,String(fname).replace(/\.fit$/,'')),700);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fit],{type:'application/octet-stream'}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 // ---- fenêtre de fin de sortie : on demande, tu valides ----
 function rideSummary(R){const p=R.pts,el=(p[p.length-1].t-p[0].t)/1000,km=(p[p.length-1].dist-p[0].dist)/1000,ap=Math.round(p.reduce((a,q)=>a+q.pw,0)/p.length);
  let asc=R.asc;if(!(asc>=0)){asc=0;let ly=null;for(const q of p){if(!(q.alt>-500))continue;if(ly==null)ly=q.alt;else if(q.alt-ly>.4){asc+=q.alt-ly;ly=q.alt}else if(q.alt<ly-.4)ly=q.alt}}// D+ recalculé si la sortie est relue de la mémoire
@@ -9570,10 +9600,10 @@ function offerStrava(R){const S=rideSummary(R),fit=fitEncode(R),d=new Date(R.t0)
   try{const id=await strUpload(fit,name,desc,k=>{$('rt').innerHTML='Strava traite la sortie… '+(k+1)});
    GS.strv.push({t:Date.now(),id,n:name});if(GS.strv.length>50)GS.strv.shift();gsave();
    mod('Sortie envoyée sur Strava ✓<br><small>Type : vélo virtuel · '+S.txt+'</small>',[['Voir sur Strava',()=>window.open('https://www.strava.com/activities/'+id,'_blank')],['Fermer',()=>{}]])}
-  catch(e){mod('Envoi impossible<br><small>'+String(e.message||e).replace(/</g,'')+'</small><br><small>Tu peux télécharger le fichier et l\'importer sur strava.com/upload</small>',[['Télécharger le .fit',()=>{downloadFit(fit,fname);window.open('https://www.strava.com/upload/select','_blank')}],['Fermer',()=>{}]])}};
+  catch(e){mod('Envoi impossible<br><small>'+String(e.message||e).replace(/</g,'')+'</small><br><small>Tu peux télécharger le fichier et l\'importer sur strava.com/upload</small>',[['Télécharger le .fit',()=>{downloadFit(fit,fname,R);window.open('https://www.strava.com/upload/select','_blank')}],['Fermer',()=>{}]])}};
  const btn=[];if(STR.id&&STR.ref)btn.push(['Envoyer sur Strava',send]);else btn.push(['Connecter Strava…',()=>{stravaPanel(()=>offerStrava(R))}]);
  btn.push(['📊 Analyse',()=>anaOpen(R)],['🖼️ Carte souvenir',()=>postcard(R)]);if(DIAG.on&&DIAG.frames)btn.push(['🩺 Diagnostic',diagShow]);
- btn.push(['✉️ Envoyer par mail',()=>mailRide(R,S)],['Télécharger le .fit',()=>downloadFit(fit,fname)],['Ne pas envoyer',()=>{}]);
+ btn.push(['✉️ Envoyer par mail',()=>mailRide(R,S)],['Télécharger le .fit',()=>downloadFit(fit,fname,R)],...(R.course?[['🏆 Fichier de course (GOATout)',()=>downloadCourse(R,fname.replace(/\.fit$/,''))]]:[]),['Ne pas envoyer',()=>{}]);
  finShow(R,S,btn)}
 // ---- export par mail (15 nov. 2026, demande de Cyril) : adresse prérenseignée, résumé, et image du graphique (séance : blocs + puissance réelle) ----
 const MAIL0='cyril.boisset@gmail.com';let MAIL_TO=(()=>{const a=PROF.me();return a.mail!=null?a.mail:(PROF.cur==='p1'?MAIL0:'')})();// adresse propre à chaque compte (Réglages → Comptes)
@@ -9607,9 +9637,9 @@ function mailRide(R,S){let A=null;try{A=analyzeRide(R.pts)}catch(e){}
  const mailto=()=>{location.href='mailto:'+MAIL_TO+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Fichier .fit de la sortie en pièce jointe : '+base+'.fit (enregistré dans Téléchargements : à joindre à ce mail).')};
  mod('Envoyer le fichier .fit par mail<br><small>'+esc(MAIL_TO)+'<br>'+esc(base)+'.fit</small>',[
   ['📎 Envoyer le .fit',async()=>{const by=fitBytes();if(!by)return say('Fichier .fit impossible.');
-    let sent=false;for(const ty of['application/octet-stream','application/vnd.ant.fit','application/fit']){const f=new File([by],base+'.fit',{type:ty});
-     try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:sub,text:'À : '+MAIL_TO});sent=true;break}}catch(e){if(e&&e.name==='AbortError')return}}
-    if(!sent){dlBlob(new Blob([by],{type:'application/octet-stream'}),base+'.fit');mod('Partage direct impossible ici<br><small>Le fichier .fit est enregistré dans Téléchargements. Ouvre le mail, puis joins-le (bouton trombone de ton application de mail).</small>',[['✉️ Ouvrir le mail',mailto],['Fermer',()=>{}]])}}],
+    let sent=false;for(const ty of['application/octet-stream','application/vnd.ant.fit','application/fit']){const f=new File([by],base+'.fit',{type:ty}),fl=[f],cb=courseBlob(R);if(cb)fl.push(new File([cb],base+'-course.json',{type:'application/json'}));
+     try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:fl})){await navigator.share({files:fl,title:sub,text:'À : '+MAIL_TO});sent=true;break}}catch(e){if(e&&e.name==='AbortError')return}}
+    if(!sent){dlBlob(new Blob([by],{type:'application/octet-stream'}),base+'.fit');if(R.course)setTimeout(()=>downloadCourse(R,base),700);mod('Partage direct impossible ici<br><small>Le fichier .fit est enregistré dans Téléchargements. Ouvre le mail, puis joins-le (bouton trombone de ton application de mail).</small>',[['✉️ Ouvrir le mail',mailto],['Fermer',()=>{}]])}}],
   ['⬇ Enregistrer le .fit seulement',()=>{const by=fitBytes();if(by){dlBlob(new Blob([by],{type:'application/octet-stream'}),base+'.fit');say('Fichier .fit enregistré')}}],
   ['✉️ Ouvrir un mail (sans fichier)',mailto],
   ['🖼️ Image du graphique (facultatif)',async()=>{const b=await png();if(b){dlBlob(b,base+'-graphique.png');say('Image enregistrée')}}],
