@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='29/11/2026 · bg';const ERRL=[];
+const VCT_VER='29/11/2026 · bh';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -9077,7 +9077,11 @@ function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector
  let dp=0;for(let i=1;i<A.length;i++)if(A[i]>A[i-1])dp+=A[i]-A[i-1];
  // pente maximale (moyenne sur 100 m) et plus forte descente
  let sMx=0,sMi=0,iMx=0,iMi=0;{let j=0;for(let i=0;i<P.length-1;i++){if(j<i)j=i;while(j<P.length-1&&D[j]-D[i]<100)j++;const dd=D[j]-D[i];if(dd<80)break;const g=(A[j]-A[i])/dd;if(g>sMx){sMx=g;iMx=Math.round((i+j)/2)}if(g<sMi){sMi=g;iMi=Math.round((i+j)/2)}}}
- const ps=el.nextElementSibling&&el.nextElementSibling.classList.contains('cps')?el.nextElementSibling:null;if(ps)ps.innerHTML='⛰️ Pente maxi <b style="color:'+(sMx>=.1?'#ee6a3a':'#f4efe6')+'">'+nf(sMx*100,1)+' %</b> sur 100 m (km '+nf(D[iMx]/1000,1)+')'+(sMi<-.02?' · 📉 descente maxi <b>'+nf(sMi*100,1)+' %</b>':'');
+ // distance cumulée par tranche de 0,5 % au-dessus de 8 % (pente centrée sur ±50 m)
+ const sBin={};let sTot=0;{let a=0,b=0;for(let i=1;i<P.length;i++){const m=(D[i-1]+D[i])/2;while(a<P.length-1&&D[a]<m-50)a++;while(b<P.length-1&&D[b]<m+50)b++;const dd=D[b]-D[a];if(dd<40)continue;const g=(A[b]-A[a])/dd*100;if(g>=8){const k=Math.floor(g*2)/2,len=D[i]-D[i-1];sBin[k]=(sBin[k]||0)+len;sTot+=len}}}
+ const fd=m=>m>=1000?nf(m/1000,2)+' km':Math.round(m)+' m';
+ const binTxt=Object.keys(sBin).map(Number).sort((x,y)=>x-y).map(k=>'<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border-radius:9px;background:'+gcol(k/100+.0001)+'33;border:1px solid '+gcol(k/100+.0001)+'">'+nf(k,1)+'–'+nf(k+.5,1)+' % : <b>'+fd(sBin[k])+'</b></span>').join('');
+ const ps=el.nextElementSibling&&el.nextElementSibling.classList.contains('cps')?el.nextElementSibling:null;if(ps)ps.innerHTML='⛰️ Pente maxi <b style="color:'+(sMx>=.1?'#ee6a3a':'#f4efe6')+'">'+nf(sMx*100,1)+' %</b> sur 100 m (km '+nf(D[iMx]/1000,1)+')'+(sMi<-.02?' · 📉 descente maxi <b>'+nf(sMi*100,1)+' %</b>':'')+(sTot>0?'<br>Au-dessus de 8 % : <b>'+fd(sTot)+'</b> au total, par tranche de 0,5 % :<br>'+binTxt:'<br><small>Aucun passage au-dessus de 8 %.</small>');
  // carte
  const W=cv.width,H=cv.height,g=cv.getContext('2d');let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;for(const q of P){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])}
  const mx=lo=>(lo+180)/360,my=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2};
