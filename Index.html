@@ -1133,7 +1133,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='29/11/2026 · be';const ERRL=[];
+const VCT_VER='29/11/2026 · bf';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -9023,10 +9023,18 @@ function cmpStageGen(i,res,gcOnly,kf){const S0=cmpLoad();if(!S0||S0.over||i<S0.i
   const k=$('cgk'),d=$('cgd');if(k)k.oninput=()=>{G.km=+k.value;$('cgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{G.dp=+d.value;$('cgdv').textContent=d.value+' m'};
   const q=$('cgq');if(q){q.oninput=()=>{G.pq=q.value};const fs=$('cgf'),run=async()=>{G.pq=q.value;fs.disabled=true;fs.textContent='⏳';try{const L=await famGeocode(q.value);G.pr=L;if(!L.length)say('Lieu introuvable.');else if(L.length===1)G.place=L[0];else say(L.length+' lieux trouvés : choisis-en un.')}catch(x){say(x.message||'Recherche impossible.')}draw()};fs.onclick=run;q.onkeydown=ev=>{if(ev.key==='Enter')run()}}
   e.querySelectorAll('#cgr [data-i]').forEach(b=>b.onclick=()=>{G.place=G.pr[+b.dataset.i];G.pr=null;draw()});
-  const go=$('cgo');if(go)go.onclick=async()=>{if(G.s==='place'&&!G.place)return say('Choisis d\'abord un lieu (recherche, puis touche un résultat).');go.disabled=true;go.textContent='⏳ Calcul de la route…';
-   try{const pre='🏆 Étape '+(i+1)+' · ',c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,pre):await famBuild(G.t,G.km,G.dp,new Set(),pre);
-    const T=cmpLoad();if(!T||T.over||i<T.i)return back();T.list[i]={id:c.id,name:c.name,kind,km:c.km};cmpSave(T);say('Étape '+(i+1)+' : '+c.name+' · '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+');cmpResShow.tab='pr';cmpResShow(res,gcOnly)}
-   catch(x){go.disabled=false;go.textContent='🌍 Créer et choisir pour l\'étape '+(i+1);say('Création impossible : '+(x&&x.message||x))}}};
+  const go=$('cgo');if(go)go.onclick=()=>{if(G.s==='place'&&!G.place)return say('Choisis d\'abord un lieu (recherche, puis touche un résultat).');G.used=new Set();gen(go)}};
+ // calcul d'un parcours candidat, aperçu, puis choix ou « autre parcours » (mêmes distance et dénivelé, autant de fois qu'on veut)
+ const drop=c=>{if(!c)return;try{CRS.list=CRS.list.filter(q=>q.id!==c.id);localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){}};
+ const gen=async btn=>{if(btn){btn.disabled=true;btn.textContent='⏳ Calcul de la route…'}
+  try{drop(G.cand);G.cand=null;const pre='🏆 Étape '+(i+1)+' · ',c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,pre):await famBuild(G.t,G.km,G.dp,G.used,pre);G.cand=c;G.n=(G.n||0)+1;cand()}
+  catch(x){say('Création impossible : '+(x&&x.message||x));draw()}};
+ const cand=()=>{const c=G.cand;if(!c)return draw();
+  let h='<button class="x" id="cmx">✕</button><h2>🌍 Étape '+(i+1)+' : proposition n° '+G.n+'</h2><small>Demandé : '+Math.round(G.km)+' km · '+Math.round(G.dp)+' m D+ · obtenu : <b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+</b></small>'+cmpPrevHtml(c);
+  h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgok">✅ Garder ce parcours</button><button id="cgre">🔄 Autre parcours (mêmes distance et dénivelé)</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Changer les réglages</button>';
+  e.innerHTML=h;e.scrollTop=0;cmpPrevBind(e);const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
+  on('cmx',()=>{drop(G.cand);e.style.display='none'});on('cgb',()=>{drop(G.cand);G.cand=null;draw()});on('cgre',()=>gen($('cgre')));
+  on('cgok',()=>{const T=cmpLoad();if(!T||T.over||i<T.i){drop(G.cand);return back()}T.list[i]={id:c.id,name:c.name,kind,km:c.km};cmpSave(T);say('Étape '+(i+1)+' : '+c.name+' · '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+');cmpResShow.tab='pr';cmpResShow(res,gcOnly)})};
  draw()}
 // ---- cérémonies : remise des maillots après chaque étape, remise de la coupe à la fin du tour (version t) ----
 function cmpJerseySvg(k){const f=k==='y'?'#ffd400':k==='g'?'#22c55e':'#f7f7f7',dk=k==='y'?'#b89500':k==='g'?'#168a40':'#c9c9c9';
