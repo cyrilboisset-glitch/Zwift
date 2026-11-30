@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · br';const ERRL=[];
+const VCT_VER='30/11/2026 · bs';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8180,7 +8180,7 @@ function npcTick(dt,now,riderSprinting){if(!NET.ready||!NPCS.length)return;
   npcPos(n);n.R.position.set(n.x,n.y+roadLift(n.st.e,n.ri,n.lat),n.z);n.R.rotation.set(-Math.atan(n.g),Math.atan2(n.tx,n.tz),-clamp(Math.atan(n.v*n.v*(n.da||0)/9.81)*1.05,-.5,.5));
   const sh=d<70;if(n.shadow!==sh){n.shadow=sh;n.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
   n.lab.visible=d<55&&d>5;
-  if(d<220){const stand=(n.spr&&n.spr.go&&!n.sit)||(n.g>.08&&n.P>npcBase(n)*1.1);const pedal=n.P>20&&n.v>.5;n.cadS+=((stand?72:86+(n.P/FTP-.7)*10-Math.max(0,n.g-.04)*200)-n.cadS)*Math.min(1,dt*2);
+  if(d<220){const rlc=relanceTick(n,dt,n.P,n.v,n.g,FTP,1.4),stand=(n.spr&&n.spr.go&&!n.sit)||(n.g>.08&&n.P>npcBase(n)*1.1)||rlc;const pedal=n.P>20&&n.v>.5;n.cadS+=((stand?72:86+(n.P/FTP-.7)*10-Math.max(0,n.g-.04)*200)-n.cadS)*Math.min(1,dt*2);
    riderAnim(dt,{cad:pedal?n.cadS:0,P:n.P,v:n.v,g:n.g,coast:!pedal,stand,tuck:n.v>13&&n.P<120&&n.g<-.02,steer:0},n.inst)}}}
 // aspiration du cycliste (appelée par la boucle)
 function riderDraft(){if(CMP.on){if(CMP.fin)return 0;if((CMP.kind==='clm'&&!CMP.ttt)||!CMP.R.length)return 0;const L=CMP.R.filter(n=>Math.abs(n.x-RW.x)<40&&Math.abs(n.z-RW.z)<40);return L.length?draftOf(RW,L):0}if(!NPCS.length)return 0;const list=NPCS.filter(n=>n.alive&&Math.abs(n.x-RW.x)<40&&Math.abs(n.z-RW.z)<40);return list.length?draftOf(RW,list):0}
@@ -8347,7 +8347,7 @@ function cmpDraw(dt){const M=CMP.M;if(!M)return;const dm=M.dm,q=M.q;let k=0,kr=0
  if(HI){let j=0;if(hs)for(const[dc,r]of hs){const h=HI[j++];{const hk=r.jer?'j'+r.jer:r.team;if(h.team!==hk){h.team=hk;h.inst.body.material.map=r.jer?cmpJerTex(r.jer):cmpTeamTex(r.team);h.inst.body.material.needsUpdate=true}}
   h.R.visible=true;h.R.position.set(r.x,r.y+.03,r.z);h.R.rotation.set(-Math.atan(r.g),Math.atan2(r.tx,r.tz),-clamp(Math.atan(r.v*r.v*(r.da||0)/9.81),-.45,.45));
   const sh=j<=2;if(h.sh!==sh){h.sh=sh;h.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
-  const pedal=r.P>15&&r.v>.5,stand=r.st==='spr'||r.g>.07&&r.P>(r.ftp||200)*1.05;h.cad+=((stand?72:84+(r.P/Math.max(100,r.ftp||200)-.7)*12)-h.cad)*Math.min(1,dt*2);
+  const pedal=r.P>15&&r.v>.5,rlc=relanceTick(r,dt,r.P,r.v,r.g,r.ftp||200,1.4)&&!(CMP.neu&&CMP.neu.on),stand=r.st==='spr'||r.g>.07&&r.P>(r.ftp||200)*1.05||rlc;h.cad+=((stand?72:84+(r.P/Math.max(100,r.ftp||200)-.7)*12)-h.cad)*Math.min(1,dt*2);
   const tt=CMP.kind==='clm'&&!stand&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttw:ttwRider(r.id),steer:0},h.inst)}
   for(;j<HI.length;j++)HI[j].R.visible=false;if(hs)for(const[,r]of hs)r._hi=0}
  for(const m of[M.frame,M.body,M.head,M.band,M.legL,M.legR]){m.count=k;m.instanceMatrix.needsUpdate=true}for(const m of[M.frame,M.body,M.head,M.band])if(m.instanceColor)m.instanceColor.needsUpdate=true;
@@ -10290,6 +10290,14 @@ function standLogic(dt,P,g,v){PH.t+=dt;if(PH.t>=.25){PH.t=0;PH.buf.push(P);if(PH
  if(!PH.on&&p3>Math.max(p15*1.28,p15+70)&&p3>FTP*.8&&v>1.5){PH.on=1;PH.ref=p15;PH.hold=0}
  if(PH.on){PH.hold+=dt;if((PH.hold>3&&p3<PH.ref*1.12+25)||PH.hold>25)PH.on=0}
  return!!PH.on}
+// relance (30 nov. 2026, demande de Cyril : « lors des relances il faut qu'il se mette en danseuse ») : après avoir perdu de la vitesse
+// (virage, freinage, ralentissement du groupe), dès que la puissance remonte et que le vélo réaccélère, danseuse jusqu'à retrouver la vitesse.
+// o : objet qui garde l'état (PH pour toi, le coureur ou le PNJ) ; k : écart de vitesse minimal (m/s) ; seuils = choix de l'appli.
+function relanceTick(o,dt,P,v,g,ftp,k){const R=o.rl||(o.rl={vm:v,pv:v,a:0,pe:P,on:0,t:0,cd:0});dt=Math.max(dt,1e-3);
+ R.a+=((v-R.pv)/dt-R.a)*Math.min(1,dt*3);R.pv=v;R.pe+=(P-R.pe)*Math.min(1,dt*1.5);R.vm=Math.max(v,R.vm-dt*.25);if(R.cd>0)R.cd-=dt;
+ if(!R.on){if(R.cd<=0&&R.vm>3.5&&R.vm-v>Math.max(k||1.1,.08*R.vm)&&R.pe>ftp*.7&&R.a>.25&&g>-.09&&v>1.5&&v<15){R.on=1;R.t=0;R.vt=R.vm}}
+ else{R.t+=dt;if((R.t>1.8&&(R.a<.12||v>=R.vt-.5||R.pe<ftp*.4))||R.t>10||v<1){R.on=0;R.cd=4;R.vm=v}}
+ return!!R.on}
 // ---- GLTFLoader de three.js r150 (licence MIT), converti en script classique ----
 const GLTFLoader=(()=>{const {AnimationClip,Bone,Box3,BufferAttribute,BufferGeometry,ClampToEdgeWrapping,Color,DirectionalLight,DoubleSide,FileLoader,FrontSide,Group,ImageBitmapLoader,InstancedMesh,InterleavedBuffer,InterleavedBufferAttribute,Interpolant,InterpolateDiscrete,InterpolateLinear,Line,LineBasicMaterial,LineLoop,LineSegments,LinearFilter,LinearMipmapLinearFilter,LinearMipmapNearestFilter,Loader,LoaderUtils,Material,MathUtils,Matrix4,Mesh,MeshBasicMaterial,MeshPhysicalMaterial,MeshStandardMaterial,MirroredRepeatWrapping,NearestFilter,NearestMipmapLinearFilter,NearestMipmapNearestFilter,NumberKeyframeTrack,Object3D,OrthographicCamera,PerspectiveCamera,PointLight,Points,PointsMaterial,PropertyBinding,Quaternion,QuaternionKeyframeTrack,RepeatWrapping,Skeleton,SkinnedMesh,Sphere,SpotLight,Texture,TextureLoader,TriangleFanDrawMode,TriangleStripDrawMode,Vector2,Vector3,VectorKeyframeTrack,sRGBEncoding}=T;
 function toTrianglesDrawMode( geometry, drawMode ) {
@@ -15148,9 +15156,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  const pos=posAt(RID.e,RID.u,RID.dir,_PS),g=pos.g,wkA=mode==='wk'&&SET.wkRel===1,gP=CMP.on&&CMP.fin?0:mode==='wk'&&!SET.wkRel?0:wkA&&g>0?g/3:g;// séance : relief adouci (montées /3), réel ou plat// séance : résistance toujours en ERG ; vitesse, danseuse et posture selon le relief (SET.wkRel) ou comme sur le plat
  DSC.g+=(pos.g-DSC.g)*Math.min(1,dt/2);if(DSC.on?DSC.g>-.01:DSC.g<-.025)DSC.on=!DSC.on;if(hm||LDG.on)DSC.on=false;DSC.w+=((DSC.on?1:0)-DSC.w)*Math.min(1,dt*1.5);// w : transition progressive (~1 s)
  CRN.on=SET.corner!==0&&!hm&&!LDG.on&&DSC.w>.02;CRN.sp=!CRN.on&&SET.corner!==0&&SET.cornerFlat!==0&&!hm&&!LDG.on&&mode!=='explore';if(CRN.on)cornerCalc(pos,v);else if(CRN.sp)cornerCalc(pos,v,true);else{CRN.vmax=99;CRN.o=1.3;CRN.lp=0}
- const tuck=v>13.2&&P<FTP*.45&&gP<-.015,sprinting=P>FTP*1.45&&v<16,surge=riding?standLogic(dt,P,gP,v):false;
+ const tuck=v>13.2&&P<FTP*.45&&gP<-.015,sprinting=P>FTP*1.45&&v<16,surge=riding?standLogic(dt,P,gP,v):false,relance=relanceTick(PH,dt,riding?P:0,v,gP,FTP)&&riding&&!(CMP.on&&(CMP.hold||CMP.fin||CMP.neu&&CMP.neu.on));
  if(gP>.06&&(riding||mode==='explore')){standT+=dt;if(standT>75)standT=0}else standT=0;
- const stand=(sprinting||surge||(gP>.075&&P>FTP*.95)||(standT>60))&&v>1.2;
+ const stand=(sprinting||surge||relance||(gP>.075&&P>FTP*.95)||(standT>60))&&v>1.2;
  const ttp=!hm&&!stand&&gP<.06&&((CMP.on&&CMP.kind==='clm')||TTH.dbg);// position de contre-la-montre (26 nov. 2026) : debout ou raide côte, on se redresse
  if(ttp!==TTH.on)ttHelm(ttp);
  RDRAFT=!hm?riderDraft():0;
