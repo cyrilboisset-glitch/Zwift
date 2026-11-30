@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bq';const ERRL=[];
+const VCT_VER='30/11/2026 · br';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -4240,7 +4240,7 @@ function headParts(km){const G=new T.Group();km=km||{};
  const sh=new T.Mesh(new T.SphereGeometry(.135,sg(32),sg(18),0,6.2832,0,1.75),hm);sh.scale.set(.86,.82,1.18);sh.position.set(0,.135,-.005);G.add(sh);
  G.userData.shell=sh;G.userData.vents=[];
  for(let k=-2;k<=2;k++){const v=new T.Mesh(new T.BoxGeometry(.016,.03,.2),hb);G.userData.vents.push(v);v.position.set(k*.034,.24-Math.abs(k)*.016,-.01);v.rotation.z=-k*.2;G.add(v)}
- if(!km.helm)G.userData.simple=1;else{// casque du joueur : filets de couleur, molette de serrage à l'arrière, queue de casque aéro (masquée)
+ if(!km.helm){G.userData.simple=1;const tl=new T.Mesh(new T.ConeGeometry(.085,.26,sg(16)),hm);tl.rotation.x=-Math.PI/2;tl.scale.set(1,1,.62);tl.position.set(0,.16,-.24);tl.visible=false;G.add(tl);G.userData.tail=tl;const vz=ttVisor(G,V(0,.12,0),.142,1.72);vz.visible=false;G.userData.visor=vz}else{// casque du joueur : filets de couleur, molette de serrage à l'arrière, queue de casque aéro (masquée)
   const tail=new T.Mesh(new T.ConeGeometry(.085,.26,sg(24)),hm);tail.rotation.x=-Math.PI/2;tail.scale.set(1,1,.62);tail.position.set(0,.16,-.24);tail.visible=false;G.add(tail);G.userData.tail=tail;
   for(const s2 of[-1,1]){const st=new T.Mesh(new T.BoxGeometry(.008,.012,.21),ha);st.position.set(s2*.075,.215,-.012);st.rotation.z=s2*.62;G.add(st)}
   const dial=new T.Mesh(new T.CylinderGeometry(.016,.016,.012,16),hb);dial.rotation.x=Math.PI/2;dial.position.set(0,.07,-.135);G.add(dial)}
@@ -4476,10 +4476,10 @@ const _SKS={};function skullS(th,ph){// rayon lissé (moyenne sur ±12°), mis e
  const k=(th*40|0)+'_'+(ph*40|0);if(_SKS[k])return _SKS[k];let s=0,w=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const ww=Math.exp(-(a*a+b*b)/3);s+=ww*skullR(th+a*.1,Math.min(1.55,ph+b*.1));w+=ww}return _SKS[k]=s/w}
 const phMin=th=>{const c=Math.cos(th);return(c>0?-9+13*c:-9+22*c)*Math.PI/180};
 function helmShellGeo(off,aero,NT,NV,ext){const C=MHHD.C,p=[],at=[],ix=[];ext=ext||0;
- for(let i=0;i<=NT;i++){const th=i/NT*6.2832,c=Math.cos(th),s=Math.sin(th),p0=phMin(th)-ext-(aero?(c<0?.12*c*c:0):0);
+ for(let i=0;i<=NT;i++){const th=i/NT*6.2832,c=Math.cos(th),s=Math.sin(th),p0=phMin(th)-ext-(aero?(c<0?.42*c*c:0):0);
   for(let j=0;j<=NV;j++){const t=j/NV,ph=p0+(1.5707-p0)*Math.pow(t,.9);let r=skullS(th,ph)+off;
    // forme : léger galbe arrière (route) ou longue queue (aéro)
-   const back=Math.max(0,-c);r+=aero?.1*Math.pow(back,2.2)*Math.max(0,1-Math.abs(ph-.25)/1.1):.012*back*Math.max(0,Math.cos(ph-.1));
+   const back=Math.max(0,-c);r+=aero?.21*Math.pow(back,2.6)*Math.max(0,1-Math.abs(ph+.5)/.8)+.006*back:.012*back*Math.max(0,Math.cos(ph-.1));
    const x=Math.sin(th)*Math.cos(ph)*r,y=Math.sin(ph)*r,z=Math.cos(th)*Math.cos(ph)*r;p.push(C[0]+x,C[1]+y,C[2]+z);at.push(t,th)}}
  for(let i=0;i<NT;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+1,c2=a+NV+1,d=c2+1;ix.push(a,c2,b,b,c2,d)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aHT',new T.Float32BufferAttribute(at,2));g.setIndex(ix);g.computeVertexNormals();return g}
@@ -4513,6 +4513,7 @@ function helmetMH(km){const H=new T.Group(),C=MHHD.C,NT=sg(96),NV=sg(30);
  // version aéro (chrono) : coque lisse prolongée en queue
  const aM=fix(helmMat(new T.MeshPhysicalMaterial({roughness:.2,metalness:0,clearcoat:1,clearcoatRoughness:.04}),true));aM.color=km.helm.color;
  const tail=new T.Mesh(helmShellGeo(.02,true,NT,NV),aM);tail.visible=false;H.add(tail);
+ {const Cc=V(C[0],C[1],C[2]),E=V(0,MHHD.eyeL[1],MHHD.eyeL[2]),d=E.clone().sub(Cc),R=d.length()+.05;ttVisor(tail,Cc,R,Math.acos(clamp(d.y/d.length(),-1,1)))}
  // berceau et molette de serrage à l'arrière
  const sp=(th,ph,off)=>{const r=skullS(th,ph)+off;return V(C[0]+Math.sin(th)*Math.cos(ph)*r,C[1]+Math.sin(ph)*r,C[2]+Math.cos(th)*Math.cos(ph)*r)};
  {const pts=[];for(let k=0;k<=16;k++){const th=Math.PI*(.55+k/16*.9);pts.push(sp(th,phMin(th)-.09,.004))}H.add(curveTube(pts,.0028,blkM,40))}
@@ -4587,6 +4588,24 @@ function wheel(rear,pl){const G=new T.Group(),R=BK.r;
    const dk=mkCanvas(512,64),dg2=dk.getContext('2d');dg2.fillStyle='#16171b';dg2.fillRect(0,0,512,64);dg2.fillStyle='#ffd23f';dg2.font='800 40px Arial';dg2.fillText('VCT · DISC',40,46);
    for(const s2 of[-1,1]){const ring=new T.Mesh(new T.RingGeometry(.12,.29,sg(64),1),stdM(0xffffff,.35,.3,{map:texOf(dk,true,false),side:T.DoubleSide}));ring.rotation.y=s2*Math.PI/2;ring.position.x=s2*.0135;disc.add(ring)}
    disc.visible=false;G.add(disc);rims.push(disc)}else rims.push(new T.Group())}
+ if(pl){// roues de contre-la-montre (30 nov. 2026) : haut profil 90 mm à rayons, bâtons (3 à l'avant, 4 à l'arrière), lenticulaire (arrière) ; cachées hors chrono
+  const tt={},cm=stdM(0xffffff,.4,.3,{map:carbonTex()}),lbl=(txt,sub,r0,prof,parent,dx)=>{const k=mkCanvas(2048,64),c=k.getContext('2d');c.fillStyle='#16171b';c.fillRect(0,0,2048,64);c.textBaseline='middle';
+    for(let j=0;j<2;j++){const x0=j*1024+80;c.fillStyle='#e8e9eb';c.font='900 58px "Arial Black",Arial';c.fillText(txt,x0,34);c.font='700 24px Arial';c.fillStyle='#f0cf73';c.fillText(sub,x0+210,36);c.fillRect(x0+430,30,420,3)}
+    const lm=stdM(0xffffff,.42,.15,{map:texOf(k,true,false),side:T.DoubleSide});LBLM.push(lm);for(const s2 of[-1,1]){const rg=new T.Mesh(polarRing(r0,.31,sg(96),s2,prof),lm);rg.rotation.y=s2*Math.PI/2;rg.position.x=s2*(dx||.0126);parent.add(rg)}};
+  // haut profil 90 mm
+  const P90=[[.286,-.0128],[.3,-.0146],[.311,-.0142],[.316,-.0118],[.316,.0118],[.311,.0142],[.3,.0146],[.286,.0128],[.262,.0114],[.238,.0096],[.228,.0068],[.2245,.0034],[.2238,0],[.2245,-.0034],[.228,-.0068],[.238,-.0096],[.262,-.0114],[.286,-.0128]];
+  {const g=new T.LatheGeometry(P90.map(([r,x])=>new T.Vector2(r,x)),sg(64));g.rotateZ(Math.PI/2);const m=new T.Mesh(g,cm);lbl('VCT','AERO 90',.232,P90,m);m.visible=false;G.add(m);tt.deep=m}
+  // bâtons : jante 60 mm + 3 (avant) ou 4 (arrière) bâtons profilés (minces le long de l'axe, larges dans le plan de la roue)
+  {const B=new T.Group(),rg=new T.LatheGeometry(PROF[1].map(([r,x])=>new T.Vector2(r,x)),sg(64));rg.rotateZ(Math.PI/2);const rm=new T.Mesh(rg,cm);B.add(rm);lbl('VCT',rear?'4 BÂTONS':'3 BÂTONS',.262,PROF[1],rm);
+   const n=rear?4:3,bs=[];for(let k=0;k<n;k++){const bg=new T.CylinderGeometry(.0125,.026,.232,sg(14),1);bg.scale(.32,1,1);bg.translate(0,.03+.116,0);bg.rotateX(k/n*6.2832+.4);bs.push({g:bg,m:new T.Matrix4()})}
+   B.add(new T.Mesh(mergeGeos(bs),cm));const hb=new T.Mesh(new T.SphereGeometry(.036,sg(16),sg(10)),cm);hb.scale.set(.75,1,1);B.add(hb);B.visible=false;G.add(B);tt.bat=B}
+  // lenticulaire (arrière) : disque bombé (≈ 26 mm au moyeu, 21 mm à la jante), logo
+  if(rear){const DP=[[.316,.0105],[.3,.0108],[.25,.0124],[.18,.0158],[.1,.0205],[.04,.0255],[.04,-.0255],[.1,-.0205],[.18,-.0158],[.25,-.0124],[.3,-.0108],[.316,-.0105],[.316,.0105]];
+   const g=new T.LatheGeometry(DP.map(([r,x])=>new T.Vector2(r,x)),sg(72));g.rotateZ(Math.PI/2);const m=new T.Mesh(g,stdM(0xffffff,.33,.42,{map:carbonTex()}));
+   const k=mkCanvas(2048,128),c=k.getContext('2d');c.clearRect(0,0,2048,128);c.textBaseline='middle';for(let j=0;j<2;j++){const x0=j*1024+120;c.fillStyle='#f4efe6';c.font='900 104px "Arial Black",Arial';c.fillText('VCT',x0,66);c.font='800 40px Arial';c.fillStyle='#f0cf73';c.fillText('DISC · TT',x0+330,70)}
+   const lm=stdM(0xffffff,.4,.2,{map:texOf(k,true,false),transparent:true,alphaTest:.3,side:T.DoubleSide});const DPp=DP.slice(0,6).map(([r,x])=>[r,x]);for(const s2 of[-1,1]){const rg=new T.Mesh(polarRing(.16,.27,sg(96),s2,DPp),lm);rg.rotation.y=s2*Math.PI/2;rg.position.x=s2*.0126;m.add(rg)}
+   m.visible=false;G.add(m);tt.disc=m}
+  G.userData.tt=tt}
  if(pl){// flancs beiges (pneus « tan wall »)
   const tan=new T.Group();for(const s2 of[-1,1]){const r=new T.Mesh(new T.RingGeometry(.309,.322,72,1),KM.tan);r.rotation.y=s2*Math.PI/2;r.position.x=s2*.0105;tan.add(r)}tan.visible=false;G.add(tan);G.userData.tan=tan}
  G.userData.rims=rims;
@@ -4706,14 +4725,15 @@ function buildBike(pl){const G=new T.Group(),{BB,RA,FA,ST,HT,HB}=BK;let decal=nu
  const SP=HT.clone().add(V(0,.04,-.012)),BC=V(0,.845,.495);add(tubeAB(HT,SP,.0185,.0185,16,blkM));
  for(let k=0;k<2;k++){const sp=tubeAB(HT.clone().lerp(SP,.15+k*.3),HT.clone().lerp(SP,.3+k*.3),.0196,.0196,16,stdM(0x2c2d31,.35,.5));add(sp)}// entretoises
  add(loft([SP.clone().add(V(0,-.004,-.018)),SP.clone().add(V(0,-.002,.03)),BC],t=>[L2(.02,.026,t),L2(.0135,.01,t),L2(.0135,.01,t)],blkM,{ns:10}));
- add(loft([V(-.172,.8455,.5),V(-.09,.845,.496),V(0,.845,.495),V(.09,.845,.496),V(.172,.8455,.5)],t=>{const e=Math.abs(t-.5)*2,k=sm(.72,1,e);return[L2(.0092,.0122,k),L2(.02,.0122,k),L2(.024,.0122,k)]},blkM,{ref:UP,ns:24}));
+ const RB=new T.Group();G.add(RB);const addR=m=>{m.castShadow=true;m.receiveShadow=true;RB.add(m);return m};// cintre de route (caché en contre-la-montre, 30 nov. 2026)
+ addR(loft([V(-.172,.8455,.5),V(-.09,.845,.496),V(0,.845,.495),V(.09,.845,.496),V(.172,.8455,.5)],t=>{const e=Math.abs(t-.5)*2,k=sm(.72,1,e);return[L2(.0092,.0122,k),L2(.02,.0122,k),L2(.024,.0122,k)]},blkM,{ref:UP,ns:24}));
  const tape=pl?KM.tape:stdM(0x141416,.7,.05);
- for(const s2 of[-1,1]){const pts=[V(0,.845,.495),V(s2*.12,.845,.497),V(s2*.2,.846,.51),V(s2*.214,.848,.55),V(s2*.216,.84,.585),V(s2*.218,.8,.607),V(s2*.22,.745,.592),V(s2*.22,.722,.552),V(s2*.22,.722,.51)].slice(1);pts.unshift(V(s2*.168,.8455,.5));add(curveTube(pts,.0122,tape,64));// ruban à partir de l'extérieur du dessus
-  {const hM=stdM(0x16171a,.62,.05),hood=new T.Mesh(new T.CapsuleGeometry(.0145,.05,4,sg(14)),hM);hood.scale.set(.82,1,1.05);hood.position.set(s2*.214,.857,.585);hood.rotation.x=1.05;add(hood);
-   const horn=new T.Mesh(new T.SphereGeometry(.0125,sg(12),sg(8)),hM);horn.scale.set(.75,1.1,.9);horn.position.set(s2*.214,.884,.613);add(horn);
-   const rib=new T.Mesh(new T.BoxGeometry(.004,.004,.05),stdM(0x2b2c30,.4,.3));rib.position.set(s2*(.214-.0115),.857,.585);rib.rotation.x=1.05-Math.PI/2;add(rib)}
-  add(curveTube([V(s2*.214,.86,.62),V(s2*.218,.82,.632),V(s2*.222,.77,.625),V(s2*.224,.74,.606)],.0055,stdM(0x1d1e22,.3,.6),16));
-  add(curveTube([V(s2*.205,.85,.57),V(s2*.15,.84,.52),V(s2*.06,.8,.47),V(s2*.02,.74,.44)],.0025,blkM,20))}
+ for(const s2 of[-1,1]){const pts=[V(0,.845,.495),V(s2*.12,.845,.497),V(s2*.2,.846,.51),V(s2*.214,.848,.55),V(s2*.216,.84,.585),V(s2*.218,.8,.607),V(s2*.22,.745,.592),V(s2*.22,.722,.552),V(s2*.22,.722,.51)].slice(1);pts.unshift(V(s2*.168,.8455,.5));addR(curveTube(pts,.0122,tape,64));// ruban à partir de l'extérieur du dessus
+  {const hM=stdM(0x16171a,.62,.05),hood=new T.Mesh(new T.CapsuleGeometry(.0145,.05,4,sg(14)),hM);hood.scale.set(.82,1,1.05);hood.position.set(s2*.214,.857,.585);hood.rotation.x=1.05;addR(hood);
+   const horn=new T.Mesh(new T.SphereGeometry(.0125,sg(12),sg(8)),hM);horn.scale.set(.75,1.1,.9);horn.position.set(s2*.214,.884,.613);addR(horn);
+   const rib=new T.Mesh(new T.BoxGeometry(.004,.004,.05),stdM(0x2b2c30,.4,.3));rib.position.set(s2*(.214-.0115),.857,.585);rib.rotation.x=1.05-Math.PI/2;addR(rib)}
+  addR(curveTube([V(s2*.214,.86,.62),V(s2*.218,.82,.632),V(s2*.222,.77,.625),V(s2*.224,.74,.606)],.0055,stdM(0x1d1e22,.3,.6),16));
+  addR(curveTube([V(s2*.205,.85,.57),V(s2*.15,.84,.52),V(s2*.06,.8,.47),V(s2*.02,.74,.44)],.0025,blkM,20))}
  // compteur
  const gps=new T.Mesh(new T.BoxGeometry(.05,.015,.075),blkM);gps.position.set(0,.862,.56);gps.rotation.x=-.12;add(gps);
  const scr=new T.Mesh(new T.PlaneGeometry(.042,.06),pl?new T.MeshBasicMaterial({map:compInit()}):new T.MeshBasicMaterial({color:0x2b6a52}));scr.rotation.x=-Math.PI/2-.12;scr.position.set(0,.8705,.56);G.add(scr);
@@ -4767,7 +4787,7 @@ function buildBike(pl){const G=new T.Group(),{BB,RA,FA,ST,HT,HB}=BK;let decal=nu
  const chain=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true,'centripetal'),sg(160),.0042,GSEG<1?4:6,true),chainM);chain.castShadow=true;G.add(chain);
  ctex.repeat.set(70,1);
  G.traverse(o=>{if(o.isMesh&&o.castShadow===false&&o.material!==undefined&&!o.material.transparent)o.castShadow=true});
- return{G,crank,armR,armL,wf,wr,chain,ctex,decal}}
+ return{G,crank,armR,armL,wf,wr,chain,ctex,decal,rbar:RB}}
 // ---- compteur GPS du cintre (vélo du joueur) : vitesse, puissance, cardio ----
 const COMP={k:null,tex:null,t:0};
 function compInit(){if(!COMP.k){COMP.k=mkCanvas(96,128);COMP.tex=texOf(COMP.k,true,false)}return COMP.tex}
@@ -4903,15 +4923,48 @@ function riderMatMH(tex){
    .split('vPS.y').join('gSk').split('vPS.x').join('gPt').replace('gPt=gPt>.5&&gPt>=gSk?1.:gSk>.5?2.:0.;','gPt=vPS.x>.5&&vPS.x>=vPS.y?1.:vPS.y>.5?2.:0.;').replace('float sk=gSk,pt=vPS.x,y=vBP.y;','float sk=gSk,pt=vPS.x,y=vBP.y;')};
  // la hauteur de relief est calculée après la zone : rHeight lit gSk (défini avant)
  return m}
-// ---- prolongateurs de contre-la-montre (26 nov. 2026) : coudières, rallonges et embouts ; groupe caché hors contre-la-montre (bk.tt)
-function ttBars(pl){const g=new T.Group(),blk=stdM(0x101114,.45,.25),car=stdM(0x17181c,.28,.45),foam=stdM(0x26272c,.9,0);
+// ---- poste de pilotage de contre-la-montre (26 nov. 2026, refait le 30 nov. 2026) : cintre « corne de vache » profilé, freins en bout de cintre,
+// supports et coques de coudières, rallonges en S (ski bend) qui remontent sous les doigts, manettes au bout ; groupe caché hors contre-la-montre (bk.tt).
+// Placés d'après la position du cycliste (épaule → coude 0,30 m, avant-bras 0,26 m relevé de 12°) : les coudes reposent dans les coques.
+function ttBars(pl){const g=new T.Group(),blk=stdM(0x101114,.45,.25),car=pl?stdM(0xffffff,.38,.35,{map:carbonTex()}):stdM(0x17181c,.28,.45),foam=stdM(0x232428,.95,0),alu2=stdM(0x8d9299,.3,.85);
+ const ad=m=>{g.add(m);return m},L2b=(a,b,t)=>a+(b-a)*t;
+ // cintre de base en aile : centre sur la potence, cornes vers l'avant, légèrement plongeantes
+ const BP=[V(-.198,.814,.655),V(-.201,.823,.6),V(-.19,.832,.54),V(-.15,.837,.505),V(0,.839,.497),V(.15,.837,.505),V(.19,.832,.54),V(.201,.823,.6),V(.198,.814,.655)];
+ ad(loft(BP,t=>{const e=Math.abs(t-.5)*2,k=sm(.55,1,e);return[L2b(.0105,.0125,k),L2b(.021,.0125,k),L2b(.024,.0125,k)]},car,{ref:UP,ns:28}));
  for(const s2 of[-1,1]){
-  g.add(tubeAB(V(s2*.1,.846,.5),V(s2*.105,.903,.52),.0085,.0085,8,blk));// support de coudière
-  const pad=new T.Mesh(new T.BoxGeometry(.078,.02,.15),foam);pad.position.set(s2*.105,.914,.52);pad.rotation.x=-.05;g.add(pad);// coudière
-  g.add(curveTube([V(s2*.088,.906,.49),V(s2*.07,.914,.62),V(s2*.053,.93,.76),V(s2*.047,.955,.86),V(s2*.05,.99,.905)],.0125,car,26));// rallonge relevée à la pointe
-  const tip=new T.Mesh(new T.CapsuleGeometry(.0135,.06,4,8),blk);tip.rotation.x=Math.PI/2-.2;tip.position.set(s2*.049,.968,.865);g.add(tip);// embout / levier
-  g.add(curveTube([V(s2*.078,.93,.7),V(s2*.04,.935,.7),V(0,.935,.7)],.007,blk,10))}// entretoise entre les rallonges
+  // levier de frein dans le bout de corne + embout
+  ad(tubeAB(V(s2*.198,.814,.655),V(s2*.197,.812,.668),.0128,.0118,12,blk));ad(tubeAB(V(s2*.197,.812,.664),V(s2*.195,.788,.712),.0062,.0038,10,blk));
+  // support de coudière (entretoises) puis coque et coussin, inclinés comme l'avant-bras
+  ad(tubeAB(V(s2*.079,.836,.5),V(s2*.079,.852,.51),.0105,.0105,12,alu2));ad(tubeAB(V(s2*.079,.842,.505),V(s2*.079,.848,.508),.0122,.0122,12,blk));
+  const cup=new T.Group();cup.position.set(s2*.079,.894,.516);cup.rotation.set(-.21,s2*.18,0,'YXZ');
+  const sh=new T.CylinderGeometry(.044,.044,.12,sg(18),1,true,-Math.PI/2,Math.PI);sh.rotateX(Math.PI/2);cup.add(new T.Mesh(sh,blk));
+  const pd=new T.CylinderGeometry(.039,.039,.112,sg(18),1,true,-Math.PI/2+.25,Math.PI-.5);pd.rotateX(Math.PI/2);cup.add(new T.Mesh(pd,foam));
+  const lip=new T.Mesh(new T.TorusGeometry(.044,.003,6,sg(18),Math.PI),blk);lip.rotation.z=Math.PI;lip.position.z=-.06;cup.add(lip);
+  ad(cup);
+  // rallonge en S : passe sous l'avant-bras, remonte sous les doigts ; manettes au bout
+  ad(curveTube([V(s2*.078,.851,.455),V(s2*.071,.855,.56),V(s2*.056,.885,.68),V(s2*.043,.914,.77),V(s2*.038,.95,.82),V(s2*.036,.984,.846)],.0112,car,34));
+  ad(tubeAB(V(s2*.036,.984,.846),V(s2*.0355,.997,.85),.0112,.0105,10,blk));
+  const sw=new T.Mesh(new T.CapsuleGeometry(.0045,.018,3,6),stdM(0x2a2c31,.35,.6));sw.position.set(s2*(.036+.009),.99,.842);sw.rotation.x=.35;ad(sw);// manette
+  ad(curveTube([V(s2*.074,.849,.5),V(s2*.04,.846,.5),V(0,.845,.5)],.0068,blk,10))}// pont entre les rallonges
  g.traverse(o=>{if(o.isMesh){o.castShadow=!!pl;o.receiveShadow=false}});g.visible=false;return g}
+// roues de chrono : choix du joueur (SET.ttwf avant : 'deep' haut profil 90 mm ou 'bat' 3 bâtons ; SET.ttwr arrière : 'disc' lenticulaire, 'deep' ou 'bat' 4 bâtons)
+const ttwPlayer=()=>[SET.ttwf==='bat'?'bat':'deep',SET.ttwr==='deep'||SET.ttwr==='bat'?SET.ttwr:'disc'];
+// adversaires : mélange réaliste et fixe par coureur (arrière : 70 % lenticulaire, 20 % bâtons, 10 % haut profil ; avant : 55 % bâtons, 45 % haut profil)
+// choix des roues de chrono (écran Compétition et menu ☰)
+const TTWF=[['deep','Haut profil 90 mm (rayons)'],['bat','3 bâtons']],TTWR=[['disc','Lenticulaire'],['deep','Haut profil 90 mm (rayons)'],['bat','4 bâtons']];
+function ttwHtml(){const[f,r]=ttwPlayer(),ch=(L,c,k)=>L.map(([v,t])=>'<button data-tw="'+k+':'+v+'"'+(c===v?' class="on"':'')+'>'+t+'</button>').join('');
+ return'<h3>🛞 Roues de contre-la-montre</h3><div class="chips"><b style="align-self:center;margin-right:6px">Avant</b>'+ch(TTWF,f,'f')+'</div><div class="chips"><b style="align-self:center;margin-right:6px">Arrière</b>'+ch(TTWR,r,'r')+'</div><small>En contre-la-montre ton vélo passe en version chrono (cintre corne de vache, coudières, rallonges) avec ces roues. Choix visuel seulement : il ne change pas la vitesse. En monde Space, le vélo reste futuriste.</small>'}
+function ttwBind(e,re){e.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.tw.split(':');if(k==='f')SET.ttwf=v;else SET.ttwr=v;ssave();re()})}
+function ttwMenu(){const[f,r]=ttwPlayer();mod('🛞 Roues de contre-la-montre<br><small>Avant : <b>'+TTWF.find(x=>x[0]===f)[1]+'</b> · Arrière : <b>'+TTWR.find(x=>x[0]===r)[1]+'</b>. Visible pendant un contre-la-montre.</small>',
+ TTWF.map(([v,t])=>[(f===v?'✅ ':'⬜ ')+'Avant : '+t,()=>{SET.ttwf=v;ssave();ttwMenu()}]).concat(TTWR.map(([v,t])=>[(r===v?'✅ ':'⬜ ')+'Arrière : '+t,()=>{SET.ttwr=v;ssave();ttwMenu()}]),[['Fermer',()=>{}]]))}
+function ttwRider(id){const h=((id+7)*2654435761>>>0)%1000/1000,h2=((id+3)*40503>>>0)%1000/1000;return[h2<.55?'bat':'deep',h<.7?'disc':h<.9?'bat':'deep']}
+function ttWheels(bk,tw){for(const W of[bk.wf,bk.wr]){const u=W&&W.userData;if(!u||!u.tt)continue;let c=tw?(W===bk.wr?tw[1]:tw[0]):null;if(c&&!u.tt[c])c='deep';
+ if(c&&!u._sv)u._sv={r:u.rims.map(m=>m.visible),s:u.spokes.visible};
+ if(!c&&u._sv){u.rims.forEach((m,i)=>m.visible=u._sv.r[i]);u.spokes.visible=u._sv.s;u._sv=null}
+ for(const k in u.tt)u.tt[k].visible=c===k;if(c){u.rims.forEach(m=>m.visible=false);u.spokes.visible=c==='deep'}}}
+// visière de casque de chrono (30 nov. 2026) : calotte de sphère teintée devant les yeux, enfant de la coque aéro (visible avec elle)
+function ttVisor(parent,C,R,thE){const g=new T.SphereGeometry(R,sg(28),sg(10),Math.PI/2-.95,1.9,thE-.33,.62),m=new T.Mesh(g,new T.MeshPhysicalMaterial({color:0x3a6a9a,roughness:.05,metalness:.7,transparent:true,opacity:.78,side:T.DoubleSide,depthWrite:false,clearcoat:1}));
+ const Gv=new T.Group();m.position.copy(C);m.renderOrder=2;Gv.add(m);const e=new T.Mesh(new T.TorusGeometry(R,.0025,5,sg(28),1.9),stdM(0x111214,.5,.2));e.rotation.set(Math.PI/2,0,Math.PI/2-.95);e.position.copy(C).add(V(0,Math.cos(thE-.33)*R,0));e.scale.setScalar(Math.sin(thE-.33));Gv.add(e);parent.add(Gv);return Gv}
 const TTH={on:false,dbg:false};// état de la position de contre-la-montre du joueur (casque aéro, test)
 function ttHelm(on){TTH.on=on;try{const hd=RIDER.bones&&RIDER.bones[BI.head].children.find(o=>o.userData.shell);if(!hd)return;const a=KIT.helmT===1||on;
  if(hd.userData.real){hd.userData.shell.visible=!a;hd.userData.tail.visible=a}else if(hd.userData.tail){hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}catch(e){}}
@@ -4945,7 +4998,8 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  else{const tgt=Math.round((Rd.th-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;Rd.th+=(tgt-Rd.th)*Math.min(1,dt*3);Rd.coast=Math.min(1,Rd.coast+dt*2)}
  const th=Rd.th;bk.crank.rotation.x=th;
  Rd.sf+=((st.stand?1:0)-Rd.sf)*Math.min(1,dt*2.2);Rd.tf+=((st.tuck?1:0)-Rd.tf)*Math.min(1,dt*1.5);Rd.ttf=(Rd.ttf||0)+((st.tt?1:0)-(Rd.ttf||0))*Math.min(1,dt*1.6);const sf=Rd.sf,ttf=Rd.ttf*(1-sf),tf=Rd.tf*(1-sf)*(1-ttf);// ttf : position de contre-la-montre (avant-bras sur les coudières, mains sur les rallonges, dos plat, tête basse)
- if(bk.tt)bk.tt.visible=Rd.ttf>.02;
+ if(bk.tt)bk.tt.visible=Rd.ttf>.02;if(bk.rbar&&!bk._sp)bk.rbar.visible=Rd.ttf<.5;
+ {const tw=Rd.ttf>.5?(st.ttw||ttwPlayer()):null,kk=tw?tw.join():'';if(bk._twk!==kk){bk._twk=kk;ttWheels(bk,tw);if(Rd!==RIDER){const hd=Rd.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.simple&&hd.userData.tail){const a=!!tw;hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;if(hd.userData.visor)hd.userData.visor.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}}}// roues de chrono (30 nov. 2026)
  // danseuse (8 novembre 2026) : le vélo se balance du côté opposé à la pédale qui descend (on tire sur la cocotte du même côté),
  // le corps reste au-dessus et descend sur chaque pédale ; assis : petit roulis du bassin, appui plus marqué quand l'effort monte
  const pk=pedaling?1:0,pw=clamp((st.P||0)/(typeof FTP==='number'&&FTP>0?FTP:200),0,2),hard=sm(.8,1.3,pw)*(1-sf)*(1-tf)*(1-ttf),climb=clamp(((st.g||0)-.03)/.06,0,1)*(1-sf)*(1-tf)*(1-ttf);
@@ -4959,21 +5013,21 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  // bassin : assis sur la selle (un peu plus en avant quand on force, en arrière en montée) ; en danseuse au-dessus du pédalier,
  // il descend sur chaque coup de pédale (point bas vers 4 h 30) et se décale vers la jambe qui pousse
  const ph2=2*(th-2.4),sway=pk*(-sf*.035*Math.sin(th-.2)-(1-sf)*(.005+.006*hard)*Math.sin(th)),bob=pk*(-Math.cos(ph2)*.022*sf+Math.sin(2*th)*(.004+.003*hard)*(1-sf));
- const hip=_tmp.set(sway,lerp(1.035-.008*hard,1.075,sf)-tf*.02-ttf*.012+bob,lerp(-.175+.022*hard-.022*climb,-.03,sf)-tf*.02+ttf*.06+pk*sf*.012*Math.cos(ph2));if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));// assis : le bassin reste sur la selle qui penche
+ const hip=_tmp.set(sway,lerp(1.035-.008*hard,1.075,sf)-tf*.02-ttf*.012+bob,lerp(-.175+.022*hard-.022*climb,-.03,sf)-tf*.02+ttf*.085+pk*sf*.012*Math.cos(ph2));if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));// assis : le bassin reste sur la selle qui penche
  // dos : angle et position des épaules
- const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.17,ttf),.64,sf)+Math.sin(th*2)*(.012+.01*hard)*pk,d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
+ const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,sf)+Math.sin(th*2)*(.012+.01*hard)*pk,d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
  const rockA=-(sf*.1+.016+.03*hard)*Math.sin(th-.15)*pk;_lat.set(Math.cos(rockA),Math.sin(rockA)*.6,0).normalize();
  const segL=[0,.17,.34,.53,.61];for(let k=0;k<5;k++){const s2=Math.min(segL[k],.55),b=.045*Math.sin(Math.PI*Math.min(1,s2/.53));_spn[k].copy(hip).addScaledVector(d,s2).addScaledVector(nrm,b).addScaledVector(_lat,0)}
- _spn[4].copy(_spn[3]).add(V(0,(Rd.body&&Rd.body.geometry.userData.mh?.046:.07)*(1-.4*ttf),.03+.05*ttf));// vrai corps : tête 2,4 cm plus bas (cou moins long)
+ _spn[4].copy(_spn[3]).add(V(0,lerp(Rd.body&&Rd.body.geometry.userData.mh?.046:.07,-.03,ttf),lerp(.03,.13,ttf)));// chrono : tête avancée et basse entre les épaules (cou tendu vers l'avant)// vrai corps : tête 2,4 cm plus bas (cou moins long)
  setBone(BI.pelvis,_spn[0],_t1.copy(_spn[1]).sub(_spn[0]),_lat);setBone(BI.spine,_spn[1],_t1.copy(_spn[2]).sub(_spn[1]),_lat);setBone(BI.chest,_spn[2],_t1.copy(_spn[3]).sub(_spn[2]),_lat);
  // tête : regarde la route
- const look=V(st.steer*.4,lerp(lerp(.95,.75,tf)+(sf*.1),.55,ttf),lerp(lerp(.32,.62,tf),.84,ttf)).normalize();setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
+ const look=V(st.steer*.4,lerp(lerp(.95,.75,tf)+(sf*.1),.8,ttf),lerp(lerp(.32,.62,tf),.6,ttf)).normalize();setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
  // épaules (attachées au thorax)
  const cb=Rd.bones[BI.chest];_bm.makeRotationFromQuaternion(cb.quaternion);const cx=V().setFromMatrixColumn(_bm,0),cy=V().setFromMatrixColumn(_bm,1),cz=V().setFromMatrixColumn(_bm,2);
  // mains : cocottes (assis), cocottes bras tendus (danseuse), bas du cintre (aéro)
- const hood=V(.205,.872,.592),drop=V(.215,.735,.56),TTHD=V(.049,.968,.862),TTP=[-.1,-1,0];// TTHD : mains sur les rallonges, TTP : direction des coudes
+ const hood=V(.205,.872,.592),drop=V(.215,.735,.56),TTHD=V(.04,.925,.798),TTP=[-.25,-.9,.35];// TTHD : mains sur les rallonges, TTP : direction des coudes
  for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L';
-  _sh[k].copy(cb.position).addScaledVector(cx,s2*.19).addScaledVector(cy,.13).addScaledVector(cz,-.01);
+  _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttf)).addScaledVector(cy,.13).addScaledVector(cz,-.01);
   const hand=_hd[k].copy(hood).lerp(drop,tf).lerp(TTHD,ttf);hand.x*=s2;hand.applyMatrix4(_rollM);
   const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tf),.03,ttf),lerp(lerp(-.09,-.055,tf),-.07,ttf)));// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
   _pole.set(s2*lerp(lerp(.38,.6,sf),TTP[0],ttf),lerp(-.62,TTP[1],ttf),lerp(-.68,TTP[2],ttf));const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
@@ -8237,6 +8291,7 @@ function cmpBuildMeshes(){const TT=CMP.kind==='clm';if(CMP.M&&CMP.M.tt===TT)retu
  const head=[{g:new T.SphereGeometry(.118,8,6).scale(1,.82,1.28).translate(0,1.435,.405),c:0xffffff},{g:cSeg([0,1.40,.30],[0,1.46,.2],.12),c:0xffffff}],band=[{g:cSeg([0,1.045,-.0015],[0,1.148,.12],.307,.274),c:0xffffff}];
  // contre-la-montre (26 nov. 2026) : position aérodynamique des petits coureurs (dos plat, avant-bras sur les coudières, mains sur les rallonges, casque aéro)
  if(TT){frame.splice(frame.length-2,2);
+  {const dg=new T.CylinderGeometry(.33,.33,.03,16,1);dg.rotateZ(Math.PI/2);frame.push({g:dg.translate(0,.34,-.5),c:0x15161a});const fr=new T.TorusGeometry(.29,.042,4,16);fr.rotateY(Math.PI/2);frame.push({g:fr.translate(0,.34,.5),c:0x17181c});for(let k=0;k<3;k++){const b=new T.BoxGeometry(.012,.26,.05);b.translate(0,.13,0);b.rotateX(k/3*6.2832);frame.push({g:b.translate(0,.34,.5),c:0x17181c})}}// roues de chrono (30 nov. 2026)
   for(const s2 of[-1,1]){frame.push({g:cSeg([s2*.105,.91,.44],[s2*.105,.915,.6],.075,.022),c:dark},{g:cSeg([s2*.075,.92,.56],[s2*.05,.99,.9],.024),c:metal},{g:cSeg([s2*.05,.98,.8],[s2*.05,.995,.9],.045,.04),c:skin});
    body.push({g:cSeg([s2*.18,1.13,.30],[s2*.105,.935,.48],.08),c:0xffffff},{g:cSeg([s2*.105,.94,.48],[s2*.055,.985,.8],.065,.06),c:0xffffff})}
   body[0]={g:cSeg([0,.95,-.12],[0,1.15,.37],.30,.2),c:0xffffff};body[1]={g:new T.SphereGeometry(.13,8,6).scale(1,.75,1.1).translate(0,1.17,.3),c:0xffffff};body.splice(2,2);
@@ -8293,7 +8348,7 @@ function cmpDraw(dt){const M=CMP.M;if(!M)return;const dm=M.dm,q=M.q;let k=0,kr=0
   h.R.visible=true;h.R.position.set(r.x,r.y+.03,r.z);h.R.rotation.set(-Math.atan(r.g),Math.atan2(r.tx,r.tz),-clamp(Math.atan(r.v*r.v*(r.da||0)/9.81),-.45,.45));
   const sh=j<=2;if(h.sh!==sh){h.sh=sh;h.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
   const pedal=r.P>15&&r.v>.5,stand=r.st==='spr'||r.g>.07&&r.P>(r.ftp||200)*1.05;h.cad+=((stand?72:84+(r.P/Math.max(100,r.ftp||200)-.7)*12)-h.cad)*Math.min(1,dt*2);
-  const tt=CMP.kind==='clm'&&!stand&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,steer:0},h.inst)}
+  const tt=CMP.kind==='clm'&&!stand&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttw:ttwRider(r.id),steer:0},h.inst)}
   for(;j<HI.length;j++)HI[j].R.visible=false;if(hs)for(const[,r]of hs)r._hi=0}
  for(const m of[M.frame,M.body,M.head,M.band,M.legL,M.legR]){m.count=k;m.instanceMatrix.needsUpdate=true}for(const m of[M.frame,M.body,M.head,M.band])if(m.instanceColor)m.instanceColor.needsUpdate=true;
  for(const[m,c]of[[M.ref,kr],[M.rim,kc]]){m.count=c;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
@@ -8529,6 +8584,7 @@ function cmpOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='block';
   h+='<h3>Équipes et coureurs</h3><div class="cd">'+famSlider('cmo1','Équipes adverses',1,10,1,o.opp,'équipes')+famSlider('cmo2','Coureurs par équipe adverse',2,8,1,o.per,'coureurs')+famSlider('cmo3','Ton équipe (toi compris)',2,8,1,o.mine,'coureurs')+'<div id="cmtot" style="margin-top:6px"></div></div>';
   h+='<h3>Lueur des coureurs dangereux au général</h3><div class="chips" id="cmgl">'+[[0,'Aucune'],[1,'Discrète'],[2,'Marquée']].map(([v,t])=>'<button data-v="'+v+'"'+((SET.glow==null?1:SET.glow)===v?' class="on"':'')+'>'+t+'</button>').join('')+'<button data-p="1"'+(SET.glowP===0?'':' class="on"')+'>Pulsation '+(SET.glowP===0?'non':'oui')+'</button></div><small>Contour rouge fin et reflet rouge sur la route, visibles à moins de 150 m. Mêmes coureurs que le ⚠️ du classement.</small>';
   if(sel.k!=='clm'&&sel.k!=='ttt')h+='<h3>Départ</h3><div class="chips" id="cmnu">'+[[1000,'🏳️ Neutralisé 1 km (drapeau baissé ensuite)'],[0,'Départ lancé']].map(([v,t])=>'<button data-v="'+v+'"'+(sel.neu===v?' class="on"':'')+'>'+t+'</button>').join('')+'</div><small>Neutralisé : le peloton roule groupé à 28 km/h sur le premier kilomètre ; le chrono et la course démarrent au drapeau.</small>'}
+  if(sel.k==='clm'||sel.k==='ttt'||sel.k==='stage')h+=ttwHtml()
  h+='<h3>Gabarit des adversaires</h3><div class="chips" id="cmgb">'+[['me','⚖️ Comme moi (même poids, armes égales)'],['real','🚴 Réaliste (60–80 kg)']].map(([v,t])=>'<button data-v="'+v+'"'+((sel.opts.gab||'me')===v?' class="on"':'')+'>'+t+'</button>').join('')+'</div><small>« Comme moi » : même rapport watts/kg que toi et même poids que toi. « Réaliste » : poids de peloton, donc moins de watts que toi sur le plat.</small>';
  h+='<h3>Monde de la course</h3><div class="chips" id="cmwd">'+[['space','🚀 Space (le plus léger)'],['mont','🏔️ Montagne légère (vrai relief, neige, sans maisons)'],['real','🌍 Réaliste (photos, bâtiments, arbres : le plus lourd)']].map(([v,t])=>'<button data-v="'+v+'"'+((sel.world||'space')===v?' class="on"':'')+'>'+t+'</button>').join('')+'</div>'+(((sel.world==='mont'||sel.world==='real')&&CRS.cur&&CRS.cur.gen&&sel.k!=='stage')?'<small>⚠️ Le parcours actuel est imaginaire : il se roulera en Space. Génère un vrai parcours ci-dessous pour ce monde.</small>':'');
  if(sel.k!=='stage'){h+='<h3>Parcours</h3>'+(c?'<div class="cd"><b>'+esc(c.name)+'</b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+'+(lp?' · boucle':'')+'<div class="chips" style="margin-top:8px"><button id="cmch">⇄ Changer de parcours</button></div></div>':'<div class="cd">Aucun parcours : importe un GPX ou crée un parcours (Mes parcours).</div>')+(c?cmpPrevHtml(c):'');
@@ -8547,7 +8603,8 @@ function cmpOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='block';
    const x1=$('cmo1v');if(x1)x1.textContent=o.opp+' équipes';const x2=$('cmo2v');if(x2)x2.textContent=o.per+' coureurs';const x3=$('cmo3v');if(x3)x3.textContent=o.mine+' coureurs'};
   [['cmo1','opp'],['cmo2','per'],['cmo3','mine']].forEach(([id,k])=>{const el=$(id);if(el)el.oninput=()=>{o[k]=+el.value;upd()}});upd();
   e.querySelectorAll('#cmgl [data-v]').forEach(b=>b.onclick=()=>{SET.glow=+b.dataset.v;ssave();cmpOpen()});e.querySelectorAll('#cmgl [data-p]').forEach(b=>b.onclick=()=>{SET.glowP=SET.glowP===0?1:0;ssave();cmpOpen()});
-  e.querySelectorAll('#cmnu [data-v]').forEach(b=>b.onclick=()=>{sel.neu=+b.dataset.v;cmpOpen()})}
+  e.querySelectorAll('#cmnu [data-v]').forEach(b=>b.onclick=()=>{sel.neu=+b.dataset.v;cmpOpen()})
+  ttwBind(e,cmpOpen)}
 e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel.k=b.dataset.k;cmpOpen()});
  e.querySelectorAll('#cmdf [data-v]').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.v==='auto'?'auto':+b.dataset.v;cmpOpen()});e.querySelectorAll('#cmlp [data-v]').forEach(b=>b.onclick=()=>{sel.laps=+b.dataset.v;cmpOpen()});
  e.querySelectorAll('#cmns [data-v]').forEach(b=>b.onclick=()=>{sel.ns=+b.dataset.v;cmpOpen()});e.querySelectorAll('#cmsrc [data-v]').forEach(b=>b.onclick=()=>{sel.src=b.dataset.v;cmpOpen()});
@@ -15140,7 +15197,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:tuck&&!hm&&!ttp,tt:ttp,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3)});if(!(IN.on&&IN.wp))riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);// film d'ouverture : c'est lui qui anime le cycliste dans le paysage
  if(hm){FAN.rotation.z+=dt*22;if(now-(loop.mt||0)>100){loop.mt=now;mon(now)}}
  // caméra
- if(!dr&&riding)yaw*=Math.pow(.2,dt);
+ if(!dr&&riding&&!(CAM.view===7&&!VEL.on))yaw*=Math.pow(.2,dt);// caméra libre : l'orientation choisie reste (avant : elle revenait derrière le cycliste en quelques secondes)
  camUpdate(dt,R.position,tx,tz,hm);
  TU.uCam.value.copy(cam.position);
  // trajet prévu, carrefours, cyclistes, piétons, enregistrement
@@ -15248,6 +15305,7 @@ function drawMap(){const c=$('map');if(!c||!N)return;const W=c.width,g=c.getCont
  {const sb=document.createElement('button');const sl=()=>{sb.textContent='🌑 Ombres : '+(shadowOn()?'oui':'non')};sl();sb.onclick=()=>{shadowSet(!shadowOn());sl()};t.appendChild(sb)}
  {const fs=document.createElement('select');[[-1,'Auto'],[0,'Aucun'],[1,'Doux'],[2,'Max']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if((SET.fx==null?-1:SET.fx)===v)o.selected=true;fs.appendChild(o)});fs.onchange=()=>fxSet(+fs.value);const l2=document.createElement('label');l2.textContent='Effets ';l2.appendChild(fs);t.appendChild(l2)}sel.onchange=()=>{qualitySet(sel.value);for(const o of sel.options)o.textContent=QPRE[o.value].n+(o.value==='tab'?' (Redmi Pad)':'')+(o.value===QK?' (actuelle)':'')};
  {const eb=document.createElement('button');eb.textContent='🌳 Éléments affichés';eb.onclick=()=>{topShow(false);showMenu()};t.appendChild(eb)}
+ {const tb=document.createElement('button');tb.textContent='🛞 Roues de contre-la-montre';tb.onclick=()=>{topShow(false);ttwMenu()};t.appendChild(tb)}
  {const sb2=document.createElement('button');sb2.textContent='🔧 Dérailleur et pédales';sb2.onclick=()=>{topShow(false);sensOpen()};t.appendChild(sb2)}
  const vb2=document.createElement('button');vb2.textContent='🎥 Changer de vue';vb2.onclick=nextView;t.appendChild(vb2);
  const ts=document.createElement('select');ts.id='todsel';for(const[k,n]of TODS){const o=document.createElement('option');o.value=k;o.textContent=n;ts.appendChild(o)}ts.value=SET.tod||'real';
