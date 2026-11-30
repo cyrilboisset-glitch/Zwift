@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bs';const ERRL=[];
+const VCT_VER='30/11/2026 · bt';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -4997,13 +4997,23 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
   const b=cs>0?0:Math.PI,tgt=b+Math.round((Rd.th-b)/6.2832)*6.2832;Rd.th+=clamp((tgt-Rd.th)*Math.min(1,dt*5),-dt*9,dt*9);Rd.coast=Math.min(1,Rd.coast+dt*2)}
  else{const tgt=Math.round((Rd.th-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;Rd.th+=(tgt-Rd.th)*Math.min(1,dt*3);Rd.coast=Math.min(1,Rd.coast+dt*2)}
  const th=Rd.th;bk.crank.rotation.x=th;
- Rd.sf+=((st.stand?1:0)-Rd.sf)*Math.min(1,dt*2.2);Rd.tf+=((st.tuck?1:0)-Rd.tf)*Math.min(1,dt*1.5);Rd.ttf=(Rd.ttf||0)+((st.tt?1:0)-(Rd.ttf||0))*Math.min(1,dt*1.6);const sf=Rd.sf,ttf=Rd.ttf*(1-sf),tf=Rd.tf*(1-sf)*(1-ttf);// ttf : position de contre-la-montre (avant-bras sur les coudières, mains sur les rallonges, dos plat, tête basse)
- if(bk.tt)bk.tt.visible=Rd.ttf>.02;if(bk.rbar&&!bk._sp)bk.rbar.visible=Rd.ttf<.5;
- {const tw=Rd.ttf>.5?(st.ttw||ttwPlayer()):null,kk=tw?tw.join():'';if(bk._twk!==kk){bk._twk=kk;ttWheels(bk,tw);if(Rd!==RIDER){const hd=Rd.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.simple&&hd.userData.tail){const a=!!tw;hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;if(hd.userData.visor)hd.userData.visor.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}}}// roues de chrono (30 nov. 2026)
+ // assis ⇄ danseuse (30 nov. 2026, demande de Cyril : « transition entre position aéro et danseuse très détaillée ») : une seule progression Rd.up
+ // (0 assis → 1 debout ; ≈ 0,85 s pour se lever, 1 s depuis une position aéro, 0,95 s pour se rasseoir) découpée en gestes qui s'enchaînent :
+ // se lever : la tête se relève, la main droite puis la gauche quittent les rallonges / le bas du cintre (le coude décolle d'abord, la main décrit un arc)
+ // et vont aux cocottes (vélo de chrono : bouts des cornes), le buste se redresse, le bassin décolle de la selle au début d'un coup de pédale, puis le vélo
+ // se balance ; se rasseoir = l'ordre inverse (balancement arrêté, bassin reposé, buste abaissé, main gauche puis droite reposées, tête baissée).
+ Rd.tf+=((st.tuck?1:0)-Rd.tf)*Math.min(1,dt*1.5);Rd.ttf=(Rd.ttf||0)+((st.tt?1:0)-(Rd.ttf||0))*Math.min(1,dt*1.6);Rd.ttb=(Rd.ttb||0)+(((st.ttb!=null?st.ttb:st.tt)?1:0)-(Rd.ttb||0))*Math.min(1,dt*4);
+ let wantUp=!!st.stand;Rd.up=Rd.up||0;
+ if(wantUp&&Rd.up<=0&&pedaling){Rd.uw=(Rd.uw||0)+dt;const a0=((th%6.2832)+6.2832)%6.2832;if(!(a0<.7||a0>5.88||(a0>2.74&&a0<3.84))&&Rd.uw<.4)wantUp=false}else Rd.uw=0;// on se lève quand une pédale arrive en haut (prête à pousser), 0,4 s d'attente au plus
+ {const aer=Math.max(Rd.ttf,Rd.tf)>.3;Rd.up=clamp(Rd.up+(wantUp?dt/(aer?1:.85):-dt/.95),0,1)}
+ const U=Rd.up,uHd=sm(0,.35,U),uH=[sm(.14,.55,U),sm(0,.4,U)],uT=sm(.18,.72,U),uP=sm(.32,.88,U),uR=sm(.55,1,U);// tête, mains (gauche, droite), buste, bassin, balancement
+ Rd.sf=uP;const sf=uP,ttf=Rd.ttf*(1-uT),tf=Rd.tf*(1-uT)*(1-ttf),ttP=Rd.ttf*(1-uP),ttH=Rd.ttf*(1-uHd);// ttf : position de contre-la-montre (avant-bras sur les coudières, mains sur les rallonges, dos plat, tête basse)
+ const tbk=Math.max(Rd.ttf,Rd.ttb);if(bk.tt)bk.tt.visible=tbk>.02;if(bk.rbar&&!bk._sp)bk.rbar.visible=tbk<.5;// vélo de chrono pendant tout le contre-la-montre, même debout ou en côte
+ {const tw=tbk>.5?(st.ttw||ttwPlayer()):null,kk=tw?tw.join():'';if(bk._twk!==kk){bk._twk=kk;ttWheels(bk,tw);if(Rd!==RIDER){const hd=Rd.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.simple&&hd.userData.tail){const a=!!tw;hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;if(hd.userData.visor)hd.userData.visor.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}}}// roues de chrono (30 nov. 2026)
  // danseuse (8 novembre 2026) : le vélo se balance du côté opposé à la pédale qui descend (on tire sur la cocotte du même côté),
  // le corps reste au-dessus et descend sur chaque pédale ; assis : petit roulis du bassin, appui plus marqué quand l'effort monte
  const pk=pedaling?1:0,pw=clamp((st.P||0)/(typeof FTP==='number'&&FTP>0?FTP:200),0,2),hard=sm(.8,1.3,pw)*(1-sf)*(1-tf)*(1-ttf),climb=clamp(((st.g||0)-.03)/.06,0,1)*(1-sf)*(1-tf)*(1-ttf);
- const roll=-sf*.12*Math.sin(th-.25)*pk+Rd.bl;Rd.roll+=(roll-Rd.roll)*Math.min(1,dt*10);bk.G.rotation.z=Rd.roll;// + virage : le vélo penche plus que le corps
+ const roll=-uR*.12*Math.sin(th-.25)*pk+Rd.bl;Rd.roll+=(roll-Rd.roll)*Math.min(1,dt*10);bk.G.rotation.z=Rd.roll;// + virage : le vélo penche plus que le corps
  _rollM.makeRotationZ(Rd.roll);
  // pédales (repère vélo -> repère cycliste)
  const L=.1725,BB=BK.BB;
@@ -5012,28 +5022,30 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  bk.armR.userData.ped.rotation.x=-th;bk.armL.userData.ped.rotation.x=-th;
  // bassin : assis sur la selle (un peu plus en avant quand on force, en arrière en montée) ; en danseuse au-dessus du pédalier,
  // il descend sur chaque coup de pédale (point bas vers 4 h 30) et se décale vers la jambe qui pousse
- const ph2=2*(th-2.4),sway=pk*(-sf*.035*Math.sin(th-.2)-(1-sf)*(.005+.006*hard)*Math.sin(th)),bob=pk*(-Math.cos(ph2)*.022*sf+Math.sin(2*th)*(.004+.003*hard)*(1-sf));
- const hip=_tmp.set(sway,lerp(1.035-.008*hard,1.075,sf)-tf*.02-ttf*.012+bob,lerp(-.175+.022*hard-.022*climb,-.03,sf)-tf*.02+ttf*.085+pk*sf*.012*Math.cos(ph2));if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));// assis : le bassin reste sur la selle qui penche
+ const ph2=2*(th-2.4),sway=pk*(-uR*.035*Math.sin(th-.2)-(1-sf)*(.005+.006*hard)*Math.sin(th)),bob=pk*(-Math.cos(ph2)*.022*uR+Math.sin(2*th)*(.004+.003*hard)*(1-sf));
+ const hip=_tmp.set(sway,lerp(1.035-.008*hard,1.075,sf)-tf*.02-ttP*.012+bob,lerp(-.175+.022*hard-.022*climb,-.03,sf)-tf*.02+ttP*.085+pk*uR*.012*Math.cos(ph2));if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));// assis : le bassin reste sur la selle qui penche
  // dos : angle et position des épaules
- const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,sf)+Math.sin(th*2)*(.012+.01*hard)*pk,d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
- const rockA=-(sf*.1+.016+.03*hard)*Math.sin(th-.15)*pk;_lat.set(Math.cos(rockA),Math.sin(rockA)*.6,0).normalize();
+ const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,uT)+Math.sin(th*2)*(.012+.01*hard)*pk,d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
+ const rockA=-(uR*.1+.016+.03*hard)*Math.sin(th-.15)*pk;_lat.set(Math.cos(rockA),Math.sin(rockA)*.6,0).normalize();
  const segL=[0,.17,.34,.53,.61];for(let k=0;k<5;k++){const s2=Math.min(segL[k],.55),b=.045*Math.sin(Math.PI*Math.min(1,s2/.53));_spn[k].copy(hip).addScaledVector(d,s2).addScaledVector(nrm,b).addScaledVector(_lat,0)}
  _spn[4].copy(_spn[3]).add(V(0,lerp(Rd.body&&Rd.body.geometry.userData.mh?.046:.07,-.03,ttf),lerp(.03,.13,ttf)));// chrono : tête avancée et basse entre les épaules (cou tendu vers l'avant)// vrai corps : tête 2,4 cm plus bas (cou moins long)
  setBone(BI.pelvis,_spn[0],_t1.copy(_spn[1]).sub(_spn[0]),_lat);setBone(BI.spine,_spn[1],_t1.copy(_spn[2]).sub(_spn[1]),_lat);setBone(BI.chest,_spn[2],_t1.copy(_spn[3]).sub(_spn[2]),_lat);
  // tête : regarde la route
- const look=V(st.steer*.4,lerp(lerp(.95,.75,tf)+(sf*.1),.8,ttf),lerp(lerp(.32,.62,tf),.6,ttf)).normalize();setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
+ const tfH=Rd.tf*(1-uHd)*(1-ttH),look=V(st.steer*.4,lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH),lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
  // épaules (attachées au thorax)
  const cb=Rd.bones[BI.chest];_bm.makeRotationFromQuaternion(cb.quaternion);const cx=V().setFromMatrixColumn(_bm,0),cy=V().setFromMatrixColumn(_bm,1),cz=V().setFromMatrixColumn(_bm,2);
  // mains : cocottes (assis), cocottes bras tendus (danseuse), bas du cintre (aéro)
- const hood=V(.205,.872,.592),drop=V(.215,.735,.56),TTHD=V(.04,.925,.798),TTP=[-.25,-.9,.35];// TTHD : mains sur les rallonges, TTP : direction des coudes
- for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L';
-  _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttf)).addScaledVector(cy,.13).addScaledVector(cz,-.01);
-  const hand=_hd[k].copy(hood).lerp(drop,tf).lerp(TTHD,ttf);hand.x*=s2;hand.applyMatrix4(_rollM);
-  const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tf),.03,ttf),lerp(lerp(-.09,-.055,tf),-.07,ttf)));// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
-  _pole.set(s2*lerp(lerp(.38,.6,sf),TTP[0],ttf),lerp(-.62,TTP[1],ttf),lerp(-.68,TTP[2],ttf));const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
-  setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));setBone(BI['fa'+sd],el,_t1.copy(wrist).sub(el));setBone(BI['hd'+sd],wrist,_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tf),0)))}
+ const hood=V(.205,.872,.592),horn=V(.199,.824,.64),drop=V(.215,.735,.56),TTHD=V(.04,.925,.798),TTP=[-.25,-.9,.35];// TTHD : mains sur les rallonges, horn : bouts des cornes (vélo de chrono), TTP : direction des coudes
+ const grip=V().copy(hood).lerp(horn,Rd.ttb);
+ for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',u=uH[k],ue=sm(0,.6,u),uh=sm(.25,1,u);// chaque main : le coude décolle d'abord (ue), la main suit (uh)
+  const ttE=Rd.ttf*(1-ue),tth=Rd.ttf*(1-uh),tfh=Rd.tf*(1-uh)*(1-tth),arc=Math.min(1,Rd.ttf+Rd.tf)*Math.sin(Math.PI*uh);
+  _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttE)).addScaledVector(cy,.13).addScaledVector(cz,-.01);
+  const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;hand.x*=s2;hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
+  const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tfh),.03,tth)+.02*arc,lerp(lerp(-.09,-.055,tfh),-.07,tth)));// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
+  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
+  setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));setBone(BI['fa'+sd],el,_t1.copy(wrist).sub(el));setBone(BI['hd'+sd],wrist,_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh),0)))}
  // jambes : cheville au-dessus de la pédale, angle du pied qui varie (talon qui descend à 3 h)
- for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',a=th+(k?0:Math.PI),phi=.32+.14*Math.sin(a+2.1)+sf*.1;
+ for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',a=th+(k?0:Math.PI),phi=.32+.14*Math.sin(a+2.1)+uP*.1;
   const P=_ped[k];const ank=_ank[k].set(P.x,P.y+.12*Math.sin(phi)+.095*Math.cos(phi),P.z-.12*Math.cos(phi)+.095*Math.sin(phi));
   const H=_H.copy(hip).addScaledVector(_lat,s2*.09);_pole.set(s2*(.12+(Rd.ca&&(Rd.cs>0?k===1:k===0)?.9*Rd.ca:0)),.15,1);/* virage : genou intérieur ouvert */const K=ik2(H,ank,.435,.435,_pole,_kn);
   setBone(BI['th'+sd],H,_t1.copy(K).sub(H));setBone(BI['sh'+sd],K,_t1.copy(ank).sub(K));
@@ -8348,7 +8360,7 @@ function cmpDraw(dt){const M=CMP.M;if(!M)return;const dm=M.dm,q=M.q;let k=0,kr=0
   h.R.visible=true;h.R.position.set(r.x,r.y+.03,r.z);h.R.rotation.set(-Math.atan(r.g),Math.atan2(r.tx,r.tz),-clamp(Math.atan(r.v*r.v*(r.da||0)/9.81),-.45,.45));
   const sh=j<=2;if(h.sh!==sh){h.sh=sh;h.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
   const pedal=r.P>15&&r.v>.5,rlc=relanceTick(r,dt,r.P,r.v,r.g,r.ftp||200,1.4)&&!(CMP.neu&&CMP.neu.on),stand=r.st==='spr'||r.g>.07&&r.P>(r.ftp||200)*1.05||rlc;h.cad+=((stand?72:84+(r.P/Math.max(100,r.ftp||200)-.7)*12)-h.cad)*Math.min(1,dt*2);
-  const tt=CMP.kind==='clm'&&!stand&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttw:ttwRider(r.id),steer:0},h.inst)}
+  const ttb=CMP.kind==='clm',tt=ttb&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttb,ttw:ttwRider(r.id),steer:0},h.inst)}
   for(;j<HI.length;j++)HI[j].R.visible=false;if(hs)for(const[,r]of hs)r._hi=0}
  for(const m of[M.frame,M.body,M.head,M.band,M.legL,M.legR]){m.count=k;m.instanceMatrix.needsUpdate=true}for(const m of[M.frame,M.body,M.head,M.band])if(m.instanceColor)m.instanceColor.needsUpdate=true;
  for(const[m,c]of[[M.ref,kr],[M.rim,kc]]){m.count=c;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
@@ -15159,8 +15171,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  const tuck=v>13.2&&P<FTP*.45&&gP<-.015,sprinting=P>FTP*1.45&&v<16,surge=riding?standLogic(dt,P,gP,v):false,relance=relanceTick(PH,dt,riding?P:0,v,gP,FTP)&&riding&&!(CMP.on&&(CMP.hold||CMP.fin||CMP.neu&&CMP.neu.on));
  if(gP>.06&&(riding||mode==='explore')){standT+=dt;if(standT>75)standT=0}else standT=0;
  const stand=(sprinting||surge||relance||(gP>.075&&P>FTP*.95)||(standT>60))&&v>1.2;
- const ttp=!hm&&!stand&&gP<.06&&((CMP.on&&CMP.kind==='clm')||TTH.dbg);// position de contre-la-montre (26 nov. 2026) : debout ou raide côte, on se redresse
- if(ttp!==TTH.on)ttHelm(ttp);
+ const ttb=!hm&&((CMP.on&&CMP.kind==='clm')||TTH.dbg),ttp=ttb&&!stand&&gP<.06;// position de contre-la-montre (26 nov. 2026) : debout ou raide côte, on se redresse
+ if(ttb!==TTH.on)ttHelm(ttb);// casque de chrono pendant tout le contre-la-montre (debout aussi)
  RDRAFT=!hm?riderDraft():0;
  WX.head=hm?0:wxHead(pos.tx,pos.tz);
  if(riding&&LDG.on){v=0;ldgTick(now)}
@@ -15202,7 +15214,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  // pédalage
  const rc=cadReal(dt,riding,P),pedal=(riding?(rc?cad>5:P>5&&v>.3):hm?true:v>.3&&g>-.03)&&!(CRN.sp&&CRN.br&&riding);
  const cadT=hm?78:rc?cad:clamp(86+(P/FTP-.7)*14-Math.max(0,gP-.04)*220+(stand?-14:0),58,118);cadS+=(cadT-cadS)*Math.min(1,dt*(rc?7:2));
- Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:tuck&&!hm&&!ttp,tt:ttp,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3)});if(!(IN.on&&IN.wp))riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);// film d'ouverture : c'est lui qui anime le cycliste dans le paysage
+ Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:tuck&&!hm&&!ttb,tt:ttb&&gP<.06,ttb,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3)});if(!(IN.on&&IN.wp))riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);// film d'ouverture : c'est lui qui anime le cycliste dans le paysage
  if(hm){FAN.rotation.z+=dt*22;if(now-(loop.mt||0)>100){loop.mt=now;mon(now)}}
  // caméra
  if(!dr&&riding&&!(CAM.view===7&&!VEL.on))yaw*=Math.pow(.2,dt);// caméra libre : l'orientation choisie reste (avant : elle revenait derrière le cycliste en quelques secondes)
