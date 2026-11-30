@@ -1040,7 +1040,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
 <div style="color:#e9a178;font:600 14px 'Space Grotesk',system-ui;letter-spacing:.12em;text-transform:uppercase">Chargement</div></div>
 <script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},30000)</script><div id="lv"><i>📱</i><b>Touche l'écran</b><small>pour passer en plein écran, en paysage</small></div>
 <canvas id="c"></canvas>
-<div id="hud" class="p"><div class="m"><span data-f="spd"><b id="vs">0</b><i>km/h</i></span><span data-f="pw"><b id="vp">0</b><i>W</i></span><span data-f="p3"><b id="vp3">0</b><i>W 3 s</i></span><span data-f="wkg"><b id="vwk">0</b><i>W/kg</i></span><span data-f="cad"><b id="vc">0</b><i>tr/min</i></span><span data-f="gear"><b id="vgr">–</b><i>braquet</i></span><span data-f="grd"><b id="vg">0.0</b><i>%</i></span><span data-f="hr"><b id="vh">–</b><i>bpm</i></span><span data-f="np"><b id="vnp">0</b><i>NP</i></span></div><div class="n"><span data-f="dist"><span id="vd">0.0</span> km · </span><span data-f="avg">moy. <span id="vav">0,0</span> km/h · </span><span data-f="rest"><span id="vrl">reste</span> <span id="vr">0.0</span> <span id="vru">km</span> · </span><span data-f="alt"><span id="va">0</span> m · </span><span data-f="dp">D+ <span id="vdp">0</span> m · </span><span data-f="time"><span id="vt">0:00</span> · </span><span data-f="kcal"><span id="vk">0</span> kcal</span><span data-f="wind" id="vwd"></span><span id="vdrf" style="color:var(--ac);font-weight:700"></span></div><div id="zg" data-f="zone"><div class="zbar" id="zbar"><em id="zmk"></em></div><div class="zlab"><b id="zzn">Z1</b><span id="zzt">Récup</span><span id="zzp">0 % FTP</span><span id="zzm"></span></div></div></div>
+<div id="hud" class="p"><div class="m"><span data-f="spd"><b id="vs">0</b><i>km/h</i></span><span data-f="pw"><b id="vp">0</b><i>W</i></span><span data-f="p3"><b id="vp3">0</b><i>W 3 s</i></span><span data-f="wkg"><b id="vwk">0</b><i>W/kg</i></span><span data-f="cad"><b id="vc">0</b><i>tr/min</i></span><span data-f="gear"><b id="vgr">–</b><i>braquet</i><em id="vgsv" style="display:block;line-height:0;margin-top:2px"></em></span><span data-f="grd"><b id="vg">0.0</b><i>%</i></span><span data-f="hr"><b id="vh">–</b><i>bpm</i></span><span data-f="np"><b id="vnp">0</b><i>NP</i></span></div><div class="n"><span data-f="dist"><span id="vd">0.0</span> km · </span><span data-f="avg">moy. <span id="vav">0,0</span> km/h · </span><span data-f="rest"><span id="vrl">reste</span> <span id="vr">0.0</span> <span id="vru">km</span> · </span><span data-f="alt"><span id="va">0</span> m · </span><span data-f="dp">D+ <span id="vdp">0</span> m · </span><span data-f="time"><span id="vt">0:00</span> · </span><span data-f="kcal"><span id="vk">0</span> kcal</span><span data-f="wind" id="vwd"></span><span id="vdrf" style="color:var(--ac);font-weight:700"></span></div><div id="zg" data-f="zone"><div class="zbar" id="zbar"><em id="zmk"></em></div><div class="zlab"><b id="zzn">Z1</b><span id="zzt">Récup</span><span id="zzp">0 % FTP</span><span id="zzm"></span></div></div></div>
 <div id="toast" class="p"></div>
 <button id="mn" class="p">☰</button>
 <div id="top" class="p">
@@ -1134,7 +1134,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bn';const ERRL=[];
+const VCT_VER='30/11/2026 · bo';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5056,15 +5056,16 @@ async function connectHR(){if(!navigator.bluetooth)return noBT();
 // Dérailleur : protocole du dépôt Wheeltop (Nordic UART, trames FE|xor|clé|cmd|len|payload|CRC16) ; LECTURE SEULE : prise de contact (getKey), lecture des données (startRead / read) puis écoute des
 // notifications 0x98 (vitesse arrière engagée) et 0x88 (plateau avant). Aucune commande de changement de vitesse ni de réglage n'est jamais envoyée.
 // Pédales : service Cycling Power 0x1818 (mesure 0x2A63, vecteur 0x2A64 si présent), tout est enregistré pour analyse (assis / debout).
-const GEAR={on:false,idx:null,total:0,moving:false,ch:null,key:null,w:null,wait:null,log:[],cs:0,cap:0,pen:0,msg:'Non connecté',t:0,tipT:0,capS:0,bigS:0,dev:null,tries:0};
+const GEAR={on:false,idx:null,total:0,moving:false,ch:null,key:null,w:null,wait:null,log:[],msg:'Non connecté',t:0,dev:null,tries:0,sk:''};
 const PEDS={on:false,dev:null,rows:[],lab:'Assis',info:{},msg:'Non connectées',n:0,last:null,t0:0,pcr:null,pct:null};
 const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',NUSW='6e400002-b5a3-f393-e0a9-e50e24dcca9e',NUSN='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const EDS_PW=[0x79,0x4f,0x54,0x6d,0x4b,0x35,0x30,0x7a];
 const slp=ms=>new Promise(r=>setTimeout(r,ms));
 function grCfg(){const nums=(s,d)=>{const a=String(s==null?d:s).split(/[^0-9.]+/).map(Number).filter(x=>x>0);return a.length?a:String(d).split(',').map(Number)};
- return{cogs:nums(SET.gcog,'11,12,13,14,15,17,19,21,24,28,32').sort((a,b)=>a-b),rings:nums(SET.gring,'50,34').sort((a,b)=>b-a),circ:clamp(+SET.gcirc||2.105,1.8,2.4)}}
+ return{cogs:nums(SET.gcog,'11,12,13,14,15,17,19,21,24,28,32').sort((a,b)=>a-b),rings:nums(SET.gring,'50,34').sort((a,b)=>b-a)}}
 // pignon (dents) de la vitesse engagée : l'indice 1 du dérailleur = le plus petit pignon ; si le nombre de vitesses lu diffère de la liste saisie, on répartit les dents entre le plus petit et le plus grand
-function grCog(){const C=grCfg(),n=C.cogs.length,t=GEAR.total||n;if(GEAR.idx==null||GEAR.idx<1||GEAR.idx>t)return 0;if(t===n)return C.cogs[GEAR.idx-1];const p=(GEAR.idx-1)/Math.max(1,t-1)*(n-1),i=Math.floor(p),f=p-i;return C.cogs[i]*Math.pow(C.cogs[Math.min(n-1,i+1)]/C.cogs[i],f)}
+function grIdx(){const t=GEAR.total||grCfg().cogs.length;return GEAR.idx==null?null:SET.ginv?t-GEAR.idx+1:GEAR.idx}
+function grCog(){const C=grCfg(),n=C.cogs.length,t=GEAR.total||n,ix=grIdx();if(ix==null||ix<1||ix>t)return 0;if(t===n)return C.cogs[ix-1];const p=(ix-1)/Math.max(1,t-1)*(n-1),i=Math.floor(p),f=p-i;return C.cogs[i]*Math.pow(C.cogs[Math.min(n-1,i+1)]/C.cogs[i],f)}
 function grRing(){const C=grCfg();return GEAR.ch==null?0:C.rings[Math.min(C.rings.length-1,GEAR.ch-1)]}
 function grRatio(){const c=grCog(),r=grRing();return c&&r?r/c:0}
 function grTxt(){const c=grCog(),r=grRing();return r&&c?r+'×'+Math.round(c):GEAR.on?(c?'?×'+Math.round(c):'…'):'–'}
@@ -5094,17 +5095,7 @@ async function grConnect(){if(!navigator.bluetooth)return noBT();
  }catch(e){GEAR.on=false;GEAR.msg='Échec : '+e.message;grLog('échec : '+e.message)}sensRender()}
 async function grRetry(d){for(let k=0;k<3&&!GEAR.on;k++){await slp(2500);try{await grLink(d);say('✅ Dérailleur reconnecté');sensRender();return}catch(e){grLog('reconnexion '+(k+1)+' : '+e.message)}}}
 function grOff(){GEAR.manual=true;try{GEAR.dev&&GEAR.dev.gatt.connected&&GEAR.dev.gatt.disconnect()}catch(e){}GEAR.on=false;GEAR.msg='Déconnecté';sensRender()}
-// effet du braquet sur le jeu (option « Vitesse bornée par le braquet », SET.gcap, à 0 pour la retirer) :
-//  1) quand on pédale vraiment (puissance > 40 W, cadence > 30), la chaîne entraîne la roue : la vitesse ne peut pas dépasser braquet × cadence × circonférence (3 % de marge) ; en roue libre, aucune limite ;
-//  2) « force » (HYPOTHÈSE, choix de l'appli) : en pente (> 4 %) à moins de 55 tr/min, la puissance utile baisse jusqu'à −10 % à 35 tr/min.
-// Rien ne change tant que le dérailleur n'est pas connecté et que le plateau et la vitesse ne sont pas connus.
-function gearEff(dt,P,gP){GEAR.pen=0;if(SET.gcap===0||!GEAR.on||GEAR.moving||!grRatio()||!CADOK)return 1;GEAR.cs+=(cad-GEAR.cs)*Math.min(1,dt*3);
- if(gP>.04&&P>100&&GEAR.cs>0&&GEAR.cs<55)GEAR.pen=clamp((55-GEAR.cs)/20,0,1)*.1;gearTips(dt,P,gP);return 1-GEAR.pen}
-function gearLimit(v,dt,P){GEAR.cap=0;if(SET.gcap===0||!GEAR.on||GEAR.moving||!CADOK)return v;const r=grRatio();if(!r)return v;
- if(P>40&&GEAR.cs>30){const vg=r*GEAR.cs/60*grCfg().circ*1.03;if(v>vg){v-=(v-vg)*Math.min(1,dt*4);GEAR.cap=1}}return v}
-function gearTips(dt,P,gP){const now=performance.now();GEAR.capS=GEAR.cap?GEAR.capS+dt:0;GEAR.bigS=(GEAR.ch===1&&gP>.07&&GEAR.cs<70&&P>80)?GEAR.bigS+dt:0;if(now-GEAR.tipT<60000)return;
- if(GEAR.bigS>6){GEAR.tipT=now;GEAR.bigS=0;say('⚙️ '+(gP*100).toFixed(0)+' % devant à '+Math.round(GEAR.cs)+' tr/min : passe sur le petit plateau ('+grCfg().rings[1]+')')}
- else if(GEAR.capS>5){GEAR.tipT=now;GEAR.capS=0;say('⚙️ Tu tournes dans le vide ('+grTxt()+') : passe un pignon plus petit'+(GEAR.ch===2?' ou le grand plateau':''))}}
+// Le braquet n'est qu'une INFORMATION VISUELLE (30 nov. 2026, demande de Cyril) : aucun calcul de vitesse, de puissance ni de conseil n'en dépend.
 // ---------- pédales (Cycling Power Service) ----------
 function pedParse(d){const f=d.getUint16(0,true),o={f,pw:d.getInt16(2,true)},L=d.byteLength;let i=4;
  if(f&1&&i<L){o.bal=d.getUint8(i)/2;i+=1}if(f&4&&i+2<=L){o.torq=d.getUint16(i,true)/32;i+=2}if(f&16&&i+6<=L){o.wr=d.getUint32(i,true);o.wt=d.getUint16(i+4,true);i+=6}
@@ -5136,7 +5127,7 @@ function sensSummary(){const by={};for(const r of PEDS.rows)if(r.k==='M'&&r.o){(
  const ms=(a)=>{const v2=a.filter(x=>x!=null&&isFinite(x));if(!v2.length)return'–';const m=v2.reduce((s,x)=>s+x,0)/v2.length,sd=Math.sqrt(v2.reduce((s,x)=>s+(x-m)*(x-m),0)/v2.length);return m.toFixed(1)+' ± '+sd.toFixed(1)};
  return Object.keys(by).map(l=>{const a=by[l];return l+' ('+a.length+' mesures) : puissance '+ms(a.map(r=>r.o.pw))+' · équilibre '+ms(a.map(r=>r.o.bal))+' · cadence pédales '+ms(a.map(r=>r.o.cad))+' · cadence trainer '+ms(a.map(r=>r.tc))+' · force max '+ms(a.map(r=>r.o.fmax))+' · force min '+ms(a.map(r=>r.o.fmin))+' · couple max '+ms(a.map(r=>r.o.tmax))+' · angle max '+ms(a.map(r=>r.o.amax))+' · angle min '+ms(a.map(r=>r.o.amin))+' · point mort haut '+ms(a.map(r=>r.o.top))+' · point mort bas '+ms(a.map(r=>r.o.bot))}).join('\n')||'(aucune mesure)'}
 function sensReport(){const C=grCfg(),L=['# Relevé capteurs VCT '+VCT_VER+' · '+new Date().toLocaleString('fr-FR'),'',
- '## Dérailleur : '+GEAR.msg+' · vitesse n°'+GEAR.idx+'/'+GEAR.total+' · plateau '+GEAR.ch+' · '+grTxt()+' · cassette '+C.cogs.join('-')+' · plateaux '+C.rings.join('/')+' · circonférence '+C.circ+' m',
+ '## Dérailleur : '+GEAR.msg+' · vitesse n°'+GEAR.idx+'/'+GEAR.total+' · plateau '+GEAR.ch+' · '+grTxt()+' · cassette '+C.cogs.join('-')+' · plateaux '+C.rings.join('/')+' ',
  '## Pédales : '+PEDS.msg+' · '+JSON.stringify(PEDS.info),'','## Résumé par position',sensSummary(),'','## Mesures pédales (t ms ; type M=mesure V=vecteur ; position ; W trainer ; cadence trainer ; braquet ; octets ; champs)'];
  for(const r of PEDS.rows)L.push([r.t,r.k,r.lab,r.tp,r.tc,r.g,r.hex,r.o?JSON.stringify(r.o):''].join(' ; '));L.push('','## Journal du dérailleur');GEAR.log.forEach(x=>L.push(x));return L.join('\n')}
 function sensCopy(){const t=sensReport();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say('📋 Relevé copié ('+Math.round(t.length/1024)+' Ko)'),()=>sensSave());else sensSave()}
@@ -5149,21 +5140,29 @@ function sensRender(){const o=sensEl();if(o.style.display==='none')return;const 
  o.innerHTML='<div style="max-width:760px;margin:0 auto"><div style="display:flex;align-items:center"><b style="font-size:20px;flex:1">🔧 Dérailleur et pédales</b><button id="sx" '+b+'>✕ Fermer</button></div>'+
  '<h3 style="margin:14px 0 4px">⚙️ Dérailleur Wheeltop EDS TX</h3><div id="sg" style="line-height:1.5"></div>'+
  '<button id="sgc" '+(GEAR.on?b:on)+'>'+(GEAR.on?'Déconnecter':'Connecter le dérailleur')+'</button>'+
- '<div style="margin:8px 0;line-height:1.7">Cassette (dents) <input id="sgcog" value="'+C.cogs.join(', ')+'" style="width:230px;font:inherit"><br>Plateaux (grand, petit) <input id="sgring" value="'+C.rings.join(', ')+'" style="width:110px;font:inherit"> · Circonférence de roue (m) <input id="sgc2" value="'+C.circ+'" style="width:70px;font:inherit"> <button id="sgs" '+b+'>Enregistrer</button></div>'+
- '<button id="sgl" '+(SET.gcap===0?b:on)+'>'+(SET.gcap===0?'⬜':'✅')+' Vitesse bornée par le braquet</button><div style="opacity:.75;font-size:13px;margin:2px 0 8px">Quand tu pédales, la vitesse ne peut pas dépasser braquet × cadence × roue (en roue libre, aucune limite) ; en pente à faible cadence, ta puissance utile baisse jusqu\'à −10 %. Aussi dans ☰ pour la retirer en course. Sans dérailleur connecté, rien ne change.</div>'+
+ '<div style="margin:8px 0;line-height:1.7">Cassette (dents) <input id="sgcog" value="'+C.cogs.join(', ')+'" style="width:230px;font:inherit"><br>Plateaux (grand, petit) <input id="sgring" value="'+C.rings.join(', ')+'" style="width:110px;font:inherit"> <button id="sgs" '+b+'>Enregistrer</button></div>'+
+ '<label style="display:block;margin:6px 0"><input type="checkbox" id="sgi"'+(SET.ginv?' checked':'')+'> Inverser la numérotation du dérailleur (si le braquet affiché est à l\'envers)</label><div style="opacity:.75;font-size:13px;margin:2px 0 8px">Le braquet est affiché sur le HUD à titre d\'information seulement : il ne change ni la vitesse, ni la puissance, ni les conseils.</div>'+
  '<h3 style="margin:16px 0 4px">🦶 Pédales (Cycling Power, Bluetooth)</h3><div id="sp" style="line-height:1.5"></div>'+
  '<button id="spc" '+(PEDS.on?b:on)+'>'+(PEDS.on?'Déconnecter':'Connecter les pédales')+'</button><div style="margin:6px 0">Position enregistrée : <span id="spl"></span></div>'+
  '<div id="splb"></div><button id="spy" '+b+'>📋 Copier le relevé</button><button id="spf" '+b+'>⬇ Enregistrer .txt</button><button id="spz" '+b+'>🗑 Effacer</button>'+
  '<div style="opacity:.75;font-size:13px;margin:8px 0">Protocole : roule 1 minute <b>assis</b>, 1 minute <b>debout</b> (danseuse), puis un <b>sprint</b>, en changeant la position ci-dessus à chaque fois, puis envoie le relevé. Ferme l\'appli Magene avant : les pédales n\'acceptent souvent qu\'une connexion.</div></div>';
- $('sx').onclick=sensClose;$('sgc').onclick=()=>GEAR.on?grOff():grConnect();$('spc').onclick=()=>PEDS.on?pedOff():pedConnect();$('sgl').onclick=()=>{SET.gcap=SET.gcap===0?1:0;ssave();sensRender()};
- $('sgs').onclick=()=>{SET.gcog=$('sgcog').value;SET.gring=$('sgring').value;SET.gcirc=+$('sgc2').value.replace(',','.')||2.105;ssave();say('Braquets enregistrés : '+grCfg().rings.join('/')+' · '+grCfg().cogs.join('-'));sensRender()};
+ $('sx').onclick=sensClose;$('sgc').onclick=()=>GEAR.on?grOff():grConnect();$('spc').onclick=()=>PEDS.on?pedOff():pedConnect();$('sgi').onchange=()=>{SET.ginv=$('sgi').checked?1:0;ssave();sensRender()};
+ $('sgs').onclick=()=>{SET.gcog=$('sgcog').value;SET.gring=$('sgring').value;ssave();say('Braquets enregistrés : '+grCfg().rings.join('/')+' · '+grCfg().cogs.join('-'));sensRender()};
  $('spy').onclick=sensCopy;$('spf').onclick=sensSave;$('spz').onclick=()=>{PEDS.rows=[];PEDS.n=0;say('Relevé effacé')};
  const lb=$('splb');['Assis','Debout','Sprint','Repos'].forEach(l=>{const e=document.createElement('button');e.textContent=(PEDS.lab===l?'● ':'')+l;e.setAttribute('style',PEDS.lab===l?on.slice(7,-1):b.slice(7,-1));e.onclick=()=>{PEDS.lab=l;sensRender()};lb.appendChild(e)});sensLive()}
 function sensLive(){const g=$('sg');if(!g)return;const C=grCfg(),r=grRatio();
- g.innerHTML='État : <b>'+GEAR.msg+'</b>'+(GEAR.on?'<br>Braquet : <b>'+grTxt()+'</b>'+(r?' (rapport '+r.toFixed(2)+')':'')+' · vitesse n°'+(GEAR.idx==null?'?':GEAR.total?GEAR.total-GEAR.idx+1:GEAR.idx)+(GEAR.total?'/'+GEAR.total:'')+' · '+(GEAR.ch===1?'grand':GEAR.ch===2?'petit':'?')+' plateau'+(r&&CADOK?'<br>Vitesse max à ta cadence ('+Math.round(cad)+' tr/min) : <b>'+(r*cad/60*C.circ*3.6).toFixed(0)+' km/h</b>'+(GEAR.cap?' ⛔ limite atteinte':''):''):'');
+ g.innerHTML='État : <b>'+GEAR.msg+'</b>'+(GEAR.on?'<br>Braquet : <b>'+grTxt()+'</b>'+(r?' (rapport '+r.toFixed(2)+')':'')+' · vitesse n°'+(GEAR.idx==null?'?':GEAR.total?GEAR.total-grIdx()+1:grIdx())+(GEAR.total?'/'+GEAR.total:'')+' · '+(GEAR.ch===1?'grand':GEAR.ch===2?'petit':'?')+' plateau':'');
  const p=$('sp');if(p){const l=PEDS.last;p.innerHTML='État : <b>'+PEDS.msg+'</b>'+(PEDS.on?'<br>Infos : <small>'+esc(JSON.stringify(PEDS.info))+'</small><br>Mesures reçues : <b>'+PEDS.n+'</b>'+(l?' · '+l.pw+' W'+(l.bal!=null?' · équilibre '+l.bal+' %':'')+(l.cad!=null?' · '+Math.round(l.cad)+' tr/min':'')+(l.amax!=null?' · angles '+l.amin+'°–'+l.amax+'°':''):'<br><small>aucune mesure : pédale quelques tours</small>'):'')}
  const s=$('spl');if(s)s.textContent=PEDS.lab}
-setInterval(()=>{const e=$('vgr');if(e)e.textContent=GEAR.on?grTxt():'–'},300);
+// schéma de la chaîne : plateaux et cassette (barres proportionnelles au nombre de dents), chaîne sur le plateau et le pignon engagés, dérailleur sous le pignon ; information visuelle seulement
+function gearSvg(){const C=grCfg(),n=GEAR.total||C.cogs.length,ix=grIdx(),R=C.rings,k=GEAR.ch;if(!GEAR.on||!ix||!k)return'';
+ const B=34,X0=6,hr=t=>6+t/R[0]*22,hc=t=>4+t/C.cogs[C.cogs.length-1]*18,cx=i=>46+i*6.4;let o='';
+ R.forEach((t,i)=>{o+='<rect x="'+(X0+i*11)+'" y="'+(B-hr(t))+'" width="8" height="'+hr(t)+'" rx="2" fill="'+(k===i+1?'#f0cf73':'#8d98aa')+'"/>'});
+ for(let i=1;i<=n;i++){const cg=n===C.cogs.length?C.cogs[i-1]:C.cogs[0]*Math.pow(C.cogs[C.cogs.length-1]/C.cogs[0],(i-1)/Math.max(1,n-1));o+='<rect x="'+(cx(i-1)-2.4)+'" y="'+(B-hc(cg))+'" width="4.8" height="'+hc(cg)+'" rx="1.5" fill="'+(i===ix?'#f0cf73':'#8d98aa')+'"/>'}
+ const rt=R[k-1],cg=grCog(),rx=X0+(k-1)*11+4,cxx=cx(ix-1);
+ o+='<path d="M'+rx+' '+(B-hr(rt))+' L'+cxx+' '+(B-hc(cg))+' M'+rx+' '+B+' L'+cxx+' '+B+'" stroke="#f0cf73" stroke-width="1.8" fill="none" stroke-dasharray="2.4 1.4"/><circle cx="'+cxx+'" cy="'+(B+5)+'" r="3.2" fill="#f0cf73"/>';
+ return'<svg viewBox="0 0 '+(cx(n)+2)+' 42" width="'+Math.round((cx(n)+2)*1.0)+'" height="42" style="vertical-align:middle">'+o+'</svg>'}
+setInterval(()=>{const e=$('vgr');if(!e)return;const key=GEAR.on?grTxt()+'|'+GEAR.total+'|'+SET.ginv+'|'+SET.gcog+'|'+SET.gring:'–';if(GEAR.sk===key)return;GEAR.sk=key;e.textContent=GEAR.on?grTxt():'–';const g=$('vgsv');if(g)g.innerHTML=gearSvg()},300);
 // ====================== test du matériel (13 novembre 2026, demande de Cyril) ======================
 // ≈ 3 min, à faire en pédalant : connexion, données reçues, prise de contrôle, ERG à 50 et 75 % de la FTP, pente 0 puis 6 %, cardio, écran allumé ;
 // bilan vert / orange / rouge et rapport texte à copier (gardé dans localStorage.v3hwt). Résistance remise à zéro à la fin ou à l'arrêt.
@@ -8501,7 +8500,7 @@ function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
  // contre-la-montre : départs toutes les minutes, toi en dernier ; les autres ont déjà roulé (calcul rapide)
  const cgap=clamp(Math.floor(1800/Math.max(1,R.length)),20,60);if(o.kind==='clm'){R.forEach((r,i)=>{r.cda*=.84;r.t0=-(R.length-i)*cgap;r.lat=r.tlat=1.3;const pc=cPacing(0,CMP.L,r.fe*r.form,r.wp,r.m,r.cda,true,r.fe);r.tP=pc.P;r.tEst=pc.t;r.split=[];r.cp=[]});
   if(o.ttt)cmpTttSetup(R);else for(const r of R){let t=r.t0;while(t<0){const dt2=Math.min(1,-t);CMP.T=t+dt2;cmpRider(r,dt2,true);t+=dt2}}CMP.T=0}
- {const nl=o.kind==='race'?Math.min(o.neu||0,CMP.L*.15):0;CMP.neu=nl>=300?{on:true,len:nl,v:7.8,a:0}:null}
+ {const nl=o.kind==='race'?Math.min(o.neu||0,CMP.L*.15):0;CMP.neu=nl>=300?{on:true,len:nl,v:7.8,vc:0,a:0}:null}
  {const lst=R.filter(r=>r.dayTag&&(r.role==='lead'||r.role==='grim')).slice(0,2);lst.forEach((r,i)=>setTimeout(()=>{if(CMP.on)cRadio(dsF(r.dayTag==='sans'?'jour_sans':'jour_bon',{name:r.full,team:cTeamName(r.team)}))},(o.kind==='clm'?9000:16000)+i*14000))}
  cmpBuildMeshes();if(!CMP.M.G.parent)WORLD.add(CMP.M.G);cmpHiBuild();
  cmpArches();try{shaderWarm()}catch(e){}
@@ -8579,10 +8578,11 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
    const vt=vref+clamp((ctx.fmed-r.d)*(r.wbal>.3*r.wp?.012:.005),-1.1,3.5);P=Math.min(cap,powFor(Math.max(1,vt),g,r.m,r.cda,0));if(ctx.grpOf.get(r)===ctx.pack)cmpPull(r,dt,ctx,45)}
   if(!r.st||r.st==='drop')r.st='pack'}
  if(CMP.ab&&CMP.ab.r===r&&r.fin==null&&!(CMP.neu&&CMP.neu.on))P=cmpAbP(r,P,dt,g,fe,cap);
- if(CMP.neu&&CMP.neu.on&&r.fin==null)P=Math.min(P,powFor(CMP.neu.v,g,r.m,r.cda,red)*1.02);
- const vmx=dt>0?cmpVmax(r):99;if(r.v>vmx)P=0;// virage trop rapide : roue libre, puis freinage avant l'entrée
+ if(CMP.neu&&CMP.neu.on&&r.fin==null)P=clamp(powFor(cmpNv(),g,r.m,r.cda,red),0,cap);
+ const vmx=dt>0&&!(CMP.neu&&CMP.neu.on&&r.fin==null)?cmpVmax(r):99;if(r.v>vmx)P=0;// virage trop rapide : roue libre, puis freinage avant l'entrée
  if(dt>0){const a=Math.atan(g),cda=r.cda*(1-red),F=.975*P*(1+(g>.02?red*clamp((g-.02)/.04,0,1)*.45:0))/Math.max(r.v,1.2)-r.m*9.81*Math.sin(a)-.004*r.m*9.81*Math.cos(a)-.6*cda*r.v*r.v;
-  r.v=clamp(r.v+F/(r.m+1.5)*dt,0,CMP.neu&&CMP.neu.on&&r.fin==null?CMP.neu.v:24);if(r.tr===1&&r.ti===0&&CMP.ord==='train'&&r.d>CMP.me.d+1.8*(CMP.trN||1)+3&&r.v>CMP.me.v)r.v=Math.max(CMP.me.v,r.v-3*dt);if(r.v>vmx){r.v=Math.max(vmx,r.v-5.5*dt);r.cb=1}else r.cb=0
+  r.v=clamp(r.v+F/(r.m+1.5)*dt,0,24);if(CMP.neu&&CMP.neu.on&&r.fin==null)r.v=cmpNv();// km fictif : tout le peloton roule exactement à la vitesse commune, comme toi
+  if(r.tr===1&&r.ti===0&&CMP.ord==='train'&&r.d>CMP.me.d+1.8*(CMP.trN||1)+3&&r.v>CMP.me.v)r.v=Math.max(CMP.me.v,r.v-3*dt);if(r.v>vmx){r.v=Math.max(vmx,r.v-5.5*dt);r.cb=1}else r.cb=0
   if(!solo&&list){const L2=cmpLead(r,list,idx);if(L2&&L2.gap<.8&&r.v>L2.o.v)r.v=L2.o.v}
   r.P=P;r.kjr+=P*dt/1000;r.fk=cmpFk(r.kj0+r.kjr);r.fe=r.ftp*r.fk*(r.day||1)*(1+(CMP.upP||0)/100);wbalStep(r,P,r.fe*cmpTerr(r,g),dt);const d0=r.d;r.d+=r.v*dt;
   if(r.fin==null&&r.d>=CMP.L&&d0<CMP.L)r.fin=CMP.T-(r.d-CMP.L)/Math.max(r.v,.5);
@@ -8692,7 +8692,8 @@ function cmpTick(dt,P,now){const me=CMP.me;if(!me)return;
  if(!(CMP.neu&&CMP.neu.on))cmpCoach(now,P);cmpHud();if(now-(CMP.ckT||0)>8000){CMP.ckT=now;cmpCkSave()}
  if(me.fin==null&&me.d>=CMP.L){me.fin=CMP.T;cmpFinish()}}
 // premier kilomètre fictif : peloton groupé à 28 km/h, chrono et course à partir du drapeau baissé
-function cmpNeu(dt){const N=CMP.neu;if(!N||!N.on)return;const me=CMP.me,ds=CMP.R.map(r=>r.d).sort((a,b)=>a-b),med=ds.length?ds[ds.length>>1]:0,front=Math.max(med,me.d);
+const cmpNv=()=>{const N=CMP.neu;return N.vc==null?N.v:N.vc};// vitesse commune du km fictif (monte de 0 à 28 km/h en ~6 s, la même pour tout le monde)
+function cmpNeu(dt){const N=CMP.neu;if(!N||!N.on)return;if(N.vc==null)N.vc=N.v;if(!CMP.hold)N.vc=Math.min(N.v,N.vc+1.3*dt);const me=CMP.me,ds=CMP.R.map(r=>r.d).sort((a,b)=>a-b),med=ds.length?ds[ds.length>>1]:0,front=Math.max(med,me.d);
  N.k=clamp(1-(N.len-front)/150,0,1);// remontée de la résistance sur les 150 derniers mètres avant le drapeau
  if(!N.a&&N.len-front<300){N.a=1;cRadio(dsF('neu_300'))}
  if(front>=N.len){N.on=false;CMP.T=0;cmpMarksReset();CMP.evT=0;CMP.ev={};Object.assign(CMP.coach,{t:-1e9,ann:-1e9,over:-1e9});for(const r of CMP.R){r.st='pack'}cRadio(dsF('neu_flag'))}}
@@ -15012,11 +15013,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  if(riding&&LDG.on){v=0;ldgTick(now)}
  else if(riding&&CMP.on&&CMP.hold){v=0}
  else if(riding){const m=Math.max(40,(+$('kg').value||80)-EQ.mass),a=Math.atan(gP),cda=EQ.cda*(tuck?.82:stand?1.12:1)*(ttp&&!tuck?.84:1)*(1-RDRAFT),va=v+WX.head,// vitesse de l'air (vent de face > 0)
-  F=EQ.eff*P*gearEff(dt,P,gP)*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-.004*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
+  F=EQ.eff*P*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-.004*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
   gW=clamp(.5*1.2*.32*cda*(va*Math.abs(va)-v*v)/(m*9.81),-.08,.08);// le vent envoyé au home trainer sous forme de pente équivalente
-  v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}v=gearLimit(v,dt,P);if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
+  v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
   const ah=riderAhead();if(ah&&ah.d<.6&&(RLAT>1||CMP.ab&&CMP.ab.r===ah.o&&CMP.ab.mode==='wheel')&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
-  if(CMP.on&&CMP.neu&&CMP.neu.on)v=CMP.neu.v;// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
+  if(CMP.on&&CMP.neu&&CMP.neu.on)v=cmpNv();// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
    const cap=[0,.08,.12][SET.brk|0]||0,tg=cap*clamp((BRK.a-.4)/2.6,0,1)*(v>6?1:0),rt=cap/.5*dt;BRK.s+=clamp(tg-BRK.s,-rt,rt);if(!cap)BRK.s=0;
@@ -15159,7 +15160,6 @@ function drawMap(){const c=$('map');if(!c||!N)return;const W=c.width,g=c.getCont
  {const sb=document.createElement('button');const sl=()=>{sb.textContent='🌑 Ombres : '+(shadowOn()?'oui':'non')};sl();sb.onclick=()=>{shadowSet(!shadowOn());sl()};t.appendChild(sb)}
  {const fs=document.createElement('select');[[-1,'Auto'],[0,'Aucun'],[1,'Doux'],[2,'Max']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if((SET.fx==null?-1:SET.fx)===v)o.selected=true;fs.appendChild(o)});fs.onchange=()=>fxSet(+fs.value);const l2=document.createElement('label');l2.textContent='Effets ';l2.appendChild(fs);t.appendChild(l2)}sel.onchange=()=>{qualitySet(sel.value);for(const o of sel.options)o.textContent=QPRE[o.value].n+(o.value==='tab'?' (Redmi Pad)':'')+(o.value===QK?' (actuelle)':'')};
  {const eb=document.createElement('button');eb.textContent='🌳 Éléments affichés';eb.onclick=()=>{topShow(false);showMenu()};t.appendChild(eb)}
- {const gb=document.createElement('button');const gl=()=>{gb.textContent='⚙️ Vitesse bornée par le braquet : '+(SET.gcap===0?'non':'oui')};gl();gb.onclick=()=>{SET.gcap=SET.gcap===0?1:0;ssave();gl();say('Vitesse bornée par le braquet : '+(SET.gcap===0?'désactivée':'activée'))};t.appendChild(gb)}
  {const sb2=document.createElement('button');sb2.textContent='🔧 Dérailleur et pédales';sb2.onclick=()=>{topShow(false);sensOpen()};t.appendChild(sb2)}
  const vb2=document.createElement('button');vb2.textContent='🎥 Changer de vue';vb2.onclick=nextView;t.appendChild(vb2);
  const ts=document.createElement('select');ts.id='todsel';for(const[k,n]of TODS){const o=document.createElement('option');o.value=k;o.textContent=n;ts.appendChild(o)}ts.value=SET.tod||'real';
