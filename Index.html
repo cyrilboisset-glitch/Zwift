@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bt';const ERRL=[];
+const VCT_VER='30/11/2026 · bu';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -4498,9 +4498,43 @@ function helmMat(base,aero){const m=base;m.extensions={derivatives:true};const o
    .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 n=normalize(vHL-uHC);float t=vHT.x;
  if(t<.1)diffuseColor.rgb=vec3(.035);// bas de coque noir
- ${aero?'':'float vd=ventD(n);if(vHT.x>.2&&vd<.022)diffuseColor.rgb=mix(diffuseColor.rgb*.82,diffuseColor.rgb,smoothstep(.0,.022,vd));'}
- float acc=smoothstep(.012,.0,abs(n.y-.12-.28*max(0.,-n.z)))*step(n.z,-.15);diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,acc);}`)};
+ ${aero?`{float s=abs(sin(vHT.y)),cb=cos(vHT.y);
+  float fl=smoothstep(.005,0.,abs(t-(.19+.1*max(0.,-cb))))*smoothstep(.3,.6,s)*step(-.97,cb);// filet de couleur qui file vers la pointe
+  float wg=smoothstep(.012,0.,t-.16)*smoothstep(.55,.75,s)*smoothstep(-.55,-.25,cb);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045),wg);// protège-oreilles noirs
+  diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,fl);
+  vec2 q=vec2(abs(n.x),n.y);float iv=step(.82,n.z)*step(abs(q.x-.17),.075)*step(abs(q.y-.33),.03);// deux prises d'air au-dessus du front
+  float ir=step(.82,n.z)*step(abs(q.x-.17),.085)*step(abs(q.y-.33),.04)*(1.-iv);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),iv);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1),ir);
+  float ex=step(.92,-n.z*.95-n.y*.3)*step(abs(n.x),.07)*step(.4,t);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03),ex*.9);}`:`float vd=ventD(n);if(vHT.x>.2&&vd<.022)diffuseColor.rgb=mix(diffuseColor.rgb*.82,diffuseColor.rgb,smoothstep(.0,.022,vd));
+ float acc=smoothstep(.012,.0,abs(n.y-.12-.28*max(0.,-n.z)))*step(n.z,-.15);diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,acc);`}}`)};
  m.userData.hc=1;return m}
+// casque de chrono v2 (30 nov. 2026, demande de Cyril : « améliore le visuel du casque aéro ») : goutte d'eau continue du front à la pointe
+// (l'arrière du crâne est étiré le long de l'axe de la queue, A, au lieu d'une bosse ajoutée : plus de pli entre le dôme et la queue),
+// queue qui s'affine en largeur, bord qui descend sur les oreilles (protège-oreilles), bord inférieur qui remonte jusqu'à la pointe.
+const AERO_A=V(0,-Math.sin(.5),-Math.cos(.5)),aeroEar=th=>.86*Math.exp(-Math.pow((Math.abs(th)-1.62)/.62,2)),aeroRim=th=>phMin(th)-aeroEar(th);
+function helmAeroGeo(off,NT,NV,L){const C=MHHD.C,p=[],at=[],ix=[],A=AERO_A;L=L==null?.205:L;
+ for(let i=0;i<=NT;i++){const th=i/NT*6.2832,p0=aeroRim(th);
+  for(let j=0;j<=NV;j++){const t=j/NV,ph=p0+(1.5707-p0)*Math.pow(t,.9),r=skullS(th,ph)+off;
+   const dx=Math.sin(th)*Math.cos(ph),dy=Math.sin(ph),dz=Math.cos(th)*Math.cos(ph),w=Math.max(0,dx*A.x+dy*A.y+dz*A.z),sw=Math.pow(w,2.4);
+   let x=dx*r,y=dy*r,z=dz*r;x+=A.x*L*sw;y+=A.y*L*sw;z+=A.z*L*sw;x*=1-.32*sw;y+=.012*sw*(1-sw)*4;// queue plus étroite, profil du dessus tendu
+   p.push(C[0]+x,C[1]+y,C[2]+z);at.push(t,th)}}
+ for(let i=0;i<NT;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+1,c2=a+NV+1,d=c2+1;ix.push(a,c2,b,b,c2,d)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('aHT',new T.Float32BufferAttribute(at,2));g.setIndex(ix);g.computeVertexNormals();return g}
+// visière enveloppante : bande sous le bord avant du casque, d'un protège-oreille à l'autre, qui passe devant le nez (enveloppe lissée du visage + 1,8 cm)
+function aeroVisor(parent,km){const C=MHHD.C,NT=sg(36),NR=sg(9),TH=1.18,p=[],uv=[],ix=[],bot=[];
+ const env=(th,ph)=>{let m=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)m=Math.max(m,skullS(th+a*.11,ph+b*.11));return m+.018};
+ for(let i=0;i<=NT;i++){const th=-TH+2*TH*i/NT,p0=aeroRim(th),span=.1+.62*Math.pow(Math.cos(th/TH*Math.PI/2),.8),rt=skullS(th,p0)+.017;
+  for(let k=0;k<=NR;k++){const f=k/NR,ph=p0+.012-span*f,r=lerp(rt,Math.max(rt,env(th,ph)),sm(0,.35,f));
+   const P=V(C[0]+Math.sin(th)*Math.cos(ph)*r,C[1]+Math.sin(ph)*r,C[2]+Math.cos(th)*Math.cos(ph)*r);p.push(P.x,P.y,P.z);uv.push(i/NT,f);if(k===NR)bot.push(P)}}
+ for(let i=0;i<NT;i++)for(let k=0;k<NR;k++){const a=i*(NR+1)+k,b=a+1,c=a+NR+1,d=c+1;ix.push(a,c,b,b,c,d)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+ const cv=document.createElement('canvas');cv.width=8;cv.height=64;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#0c1622');gr.addColorStop(.3,'#16283c');gr.addColorStop(1,'#3e6f9e');x.fillStyle=gr;x.fillRect(0,0,8,64);// plus sombre en haut (dégradé de teinte)
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+ const m=new T.MeshPhysicalMaterial({map:tx,roughness:.04,metalness:.55,transparent:true,opacity:.84,side:T.DoubleSide,depthWrite:false,clearcoat:1,clearcoatRoughness:.02,iridescence:.85,iridescenceIOR:1.35,iridescenceThicknessRange:[250,650]});
+ const Gv=new T.Group(),vm=new T.Mesh(g,m);vm.renderOrder=2;Gv.add(vm);
+ Gv.add(curveTube(bot,.0021,stdM(0x0d0e10,.5,.2),sg(40)));// liseré noir du bas de la visière
+ for(const sd of[-1,1]){const th=sd*TH,ph=aeroRim(th)-.05,r=skullS(th,ph)+.02,P=V(C[0]+Math.sin(th)*Math.cos(ph)*r,C[1]+Math.sin(ph)*r,C[2]+Math.cos(th)*Math.cos(ph)*r);
+  const mg=new T.Mesh(new T.CylinderGeometry(.008,.008,.005,sg(14)),stdM(0x15161a,.35,.6));mg.position.copy(P);mg.lookAt(V(C[0],C[1],C[2]));mg.rotateX(Math.PI/2);Gv.add(mg)}// aimants de fixation
+ parent.add(Gv);return Gv}
 function helmetMH(km){const H=new T.Group(),C=MHHD.C,NT=sg(96),NV=sg(30);
  const shM=helmMat(new T.MeshPhysicalMaterial({roughness:.25,metalness:0,clearcoat:1,clearcoatRoughness:.05}),false);shM.color=km.helm.color;// même couleur que le vestiaire
  const fix=m=>{const o=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{o(sh,r);sh.uniforms.uHC={value:new T.Vector3(C[0],C[1],C[2])}};return m};fix(shM);
@@ -4512,13 +4546,14 @@ function helmetMH(km){const H=new T.Group(),C=MHHD.C,NT=sg(96),NV=sg(30);
  H.add(shell);
  // version aéro (chrono) : coque lisse prolongée en queue
  const aM=fix(helmMat(new T.MeshPhysicalMaterial({roughness:.2,metalness:0,clearcoat:1,clearcoatRoughness:.04}),true));aM.color=km.helm.color;
- const tail=new T.Mesh(helmShellGeo(.02,true,NT,NV),aM);tail.visible=false;H.add(tail);
- {const Cc=V(C[0],C[1],C[2]),E=V(0,MHHD.eyeL[1],MHHD.eyeL[2]),d=E.clone().sub(Cc),R=d.length()+.05;ttVisor(tail,Cc,R,Math.acos(clamp(d.y/d.length(),-1,1)))}
+ const tail=new T.Mesh(helmAeroGeo(.019,NT,NV),aM);tail.visible=false;H.add(tail);
+ tail.add(new T.Mesh(helmAeroGeo(.009,NT,NV,.19),stdM(0x141518,.92,0,{side:T.BackSide})));// intérieur sombre (vu par-dessous la queue)
+ aeroVisor(tail,km);
  // berceau et molette de serrage à l'arrière
  const sp=(th,ph,off)=>{const r=skullS(th,ph)+off;return V(C[0]+Math.sin(th)*Math.cos(ph)*r,C[1]+Math.sin(ph)*r,C[2]+Math.cos(th)*Math.cos(ph)*r)};
- {const pts=[];for(let k=0;k<=16;k++){const th=Math.PI*(.55+k/16*.9);pts.push(sp(th,phMin(th)-.09,.004))}H.add(curveTube(pts,.0028,blkM,40))}
+ const road=[];{const pts=[];for(let k=0;k<=16;k++){const th=Math.PI*(.55+k/16*.9);pts.push(sp(th,phMin(th)-.09,.004))}const cr=curveTube(pts,.0028,blkM,40);H.add(cr);road.push(cr)}
  {const d=new T.Mesh(new T.CylinderGeometry(.013,.014,.009,24),stdM(0x18191c,.45,.2));const q=sp(Math.PI,phMin(Math.PI)-.12,.012);d.position.copy(q);d.rotation.x=Math.PI/2;H.add(d);
-  const ring=new T.Mesh(new T.TorusGeometry(.0105,.0016,6,24),KM.helmA);ring.position.copy(q).add(V(0,0,-.005));H.add(ring)}
+  const ring=new T.Mesh(new T.TorusGeometry(.0105,.0016,6,24),KM.helmA);ring.position.copy(q).add(V(0,0,-.005));H.add(ring);road.push(d,ring)}
  // sangles en Y et boucle sous le menton
  const strapM=stdM(0x16171a,.7,0);for(const s of[-1,1]){const th1=s*.9,th2=s*2.25,fa=sp(th1,phMin(th1),.006),ra=sp(th2,phMin(th2),.006);
   const J=V(s*.071,MHHD.eyeL[1]-.045,MHHD.eyeL[2]-.06),Bk=V(s*.012,MHHD.mouth[1]-.07,MHHD.mouth[2]-.045);
@@ -4526,7 +4561,7 @@ function helmetMH(km){const H=new T.Group(),C=MHHD.C,NT=sg(96),NV=sg(30);
   H.add(curveTube([J,V(s*.06,J.y-.035,J.z+.005),V(s*.035,Bk.y+.004,Bk.z+.01),Bk],.0026,strapM,20));
   const sl=new T.Mesh(new T.BoxGeometry(.006,.012,.004),strapM);sl.position.copy(J);H.add(sl)}
  {const b=new T.Mesh(new T.BoxGeometry(.03,.009,.016),stdM(0x0f1012,.4,.2));b.position.set(0,MHHD.mouth[1]-.072,MHHD.mouth[2]-.045);H.add(b)}
- H.userData.shell=shell;H.userData.tail=tail;return H}
+ H.userData.shell=shell;H.userData.tail=tail;H.userData.road=road;return H}// road : berceau et molette du casque de route, cachés sous le casque aéro
 // couleurs du visage, des mains et de la peau du corps selon le vestiaire
 function faceApply(){const hd=RIDER.head,F=hd&&hd.userData.face;if(!F)return;
  const sk=(FACEO.skin[KIT.fsk]||FACEO.skin[1])[1],hr=(FACEO.hair[KIT.fhr]||FACEO.hair[0])[1],ey=(FACEO.eye[KIT.fey]||FACEO.eye[0])[1],bd=KIT.fbd==null?1:KIT.fbd|0,key=sk+hr+ey+bd;
@@ -4536,7 +4571,7 @@ function faceApply(){const hd=RIDER.head,F=hd&&hd.userData.face;if(!F)return;
   KM.skin.color.set(sk);if(KM.lid)KM.lid.color.set(sk);KM.skinD.color.set(sk).multiplyScalar(.62).lerp(new T.Color(0x8a3a2a),.15);KM.skinE.color.set(sk).lerp(new T.Color(0xc0604e),.18);
   RMH.uSkin.value.set(sk);const bg=RIDER.body&&RIDER.body.geometry,ix=bg&&bg.userData.skinIdx;if(ix){const c=bg.attributes.color,s=new T.Color(sk);for(const i of ix)c.setXYZ(i,s.r,s.g,s.b);c.needsUpdate=true}}
  KM.glove.color.set(KIT.glove||'#15161a');
- const gl=hd.userData.gls;if(gl){const m=KIT.gls|0,b=gl.userData.base||[0,0];gl.visible=m!==2;gl.userData.arms.visible=m===0;if(m===1){gl.position.set(0,.142+b[0]+.01,.02+b[1]-.005);gl.rotation.x=-.85}else{gl.position.set(0,.12+b[0],.012+b[1]);gl.rotation.x=0}}}
+ const gl=hd.userData.gls;if(gl){const m=KIT.gls|0,b=gl.userData.base||[0,0];let ao=KIT.helmT===1;try{ao=ao||TTH.on}catch(e){}gl.visible=m!==2&&!ao;gl.userData.arms.visible=m===0;if(m===1){gl.position.set(0,.142+b[0]+.01,.02+b[1]-.005);gl.rotation.x=-.85}else{gl.position.set(0,.12+b[0],.012+b[1]);gl.rotation.x=0}}}
 // expressions : respiration bouche ouverte, grimace à l'effort, clignements, regard, sueur et rougeur
 const FST={br:0,blink:2,bl:0,sw:0,fl:0,sac:0,sx:0,sy:0,jaw:0,gr:0};
 function faceTick(dt,P,stand){const F=RIDER.head&&RIDER.head.userData.face;if(!F||!F.mesh.morphTargetInfluences)return;const e=(P||0)/FTP,s=FST;
@@ -4967,7 +5002,7 @@ function ttVisor(parent,C,R,thE){const g=new T.SphereGeometry(R,sg(28),sg(10),Ma
  const Gv=new T.Group();m.position.copy(C);m.renderOrder=2;Gv.add(m);const e=new T.Mesh(new T.TorusGeometry(R,.0025,5,sg(28),1.9),stdM(0x111214,.5,.2));e.rotation.set(Math.PI/2,0,Math.PI/2-.95);e.position.copy(C).add(V(0,Math.cos(thE-.33)*R,0));e.scale.setScalar(Math.sin(thE-.33));Gv.add(e);parent.add(Gv);return Gv}
 const TTH={on:false,dbg:false};// état de la position de contre-la-montre du joueur (casque aéro, test)
 function ttHelm(on){TTH.on=on;try{const hd=RIDER.bones&&RIDER.bones[BI.head].children.find(o=>o.userData.shell);if(!hd)return;const a=KIT.helmT===1||on;
- if(hd.userData.real){hd.userData.shell.visible=!a;hd.userData.tail.visible=a}else if(hd.userData.tail){hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}catch(e){}}
+ if(hd.userData.real){hd.userData.shell.visible=!a;hd.userData.tail.visible=a;(hd.userData.road||[]).forEach(o=>o.visible=!a);const gl=RIDER.head&&RIDER.head.userData.gls;if(gl)gl.visible=!a&&(KIT.gls|0)!==2}/* sous la visière, pas de lunettes */else if(hd.userData.tail){hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}catch(e){}}
 function makeRiderInst(o){o=o||{};const R=new T.Group();R.rotation.order='YXZ';
  const bike=o.simple?npcBike(o.frame||0x15171b):buildBike(true);if(SPACE.on&&!ADV)o.simple?spaceNpcBike(bike):spaceBike(bike);R.add(bike.G);bike.tt=ttBars(!o.simple);bike.G.add(bike.tt);
  const bones=BN.map(n=>{const b=new T.Bone();b.name=n;return b});const root=bones[0];for(let k=1;k<bones.length;k++)root.add(bones[k]);
@@ -5813,7 +5848,7 @@ function applyKit(){const k=KITS.find(x=>x.id===KIT.kit&&kitOK(x))||KITS[0];
  const f=FINS[KIT.fin]||FINS[0];frameMat.color.set(f[4]||KIT.frame);frameMat.roughness=f[1];frameMat.metalness=f[2];frameMat.clearcoat=f[3];frameMat.map=f[0]==='Galaxie'?galaxyTex():null;frameMat.needsUpdate=true;
  const FN=(FINS[KIT.fin]||[])[0],NO=FN==='Noir et or';accMat.color.set(NO?'#d4af37':KIT.acc);accMat.metalness=NO?.95:.2;accMat.roughness=NO?.24:.35;KM.tape.color.set(KIT.tape);KM.sad.color.set(KIT.sad);KM.bot.color.set(FN==='Galaxie'||NO?'#151619':KIT.acc);
  LBLM.forEach(m=>m.color.set(NO?'#ecc96a':'#ffffff'));
- const hd=RIDER.bones&&RIDER.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.real){const a=KIT.helmT===1||TTH.on;hd.userData.shell.visible=!a;hd.userData.tail.visible=a}else if(hd&&hd.userData.tail){const a=KIT.helmT===1||TTH.on;hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}
+ const hd=RIDER.bones&&RIDER.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.real){const a=KIT.helmT===1||TTH.on;hd.userData.shell.visible=!a;hd.userData.tail.visible=a;(hd.userData.road||[]).forEach(o=>o.visible=!a)}else if(hd&&hd.userData.tail){const a=KIT.helmT===1||TTH.on;hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}
  const bk=RIDER.bike;if(bk){for(const W of[bk.wf,bk.wr]){const u=W.userData,sel=W===bk.wf&&KIT.rim===4?3:KIT.rim|0;if(u.rims)u.rims.forEach((m,i)=>m.visible=i===sel||(sel===4&&i===3));if(u.tan)u.tan.visible=KIT.tire===1;if(u.spokes&&u.spokes.isMesh)u.spokes.visible=sel!==4}
   if(bk.decal){if(bk.decal.map)bk.decal.map.dispose();const gx=FN==='Galaxie'||NO;bk.decal.map=decalTex('V C T',gx?'transparent':KIT.frame,NO?'#e2bd55':gx?'#f2f4ff':KIT.acc);bk.decal.alphaTest=.5;bk.decal.needsUpdate=true}}
  faceApply()}
