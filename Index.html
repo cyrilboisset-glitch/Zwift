@@ -1134,7 +1134,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bo';const ERRL=[];
+const VCT_VER='30/11/2026 · bp';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5157,9 +5157,9 @@ function sensLive(){const g=$('sg');if(!g)return;const C=grCfg(),r=grRatio();
 // schéma de la chaîne : plateaux et cassette (barres proportionnelles au nombre de dents), chaîne sur le plateau et le pignon engagés, dérailleur sous le pignon ; information visuelle seulement
 function gearSvg(){const C=grCfg(),n=GEAR.total||C.cogs.length,ix=grIdx(),R=C.rings,k=GEAR.ch;if(!GEAR.on||!ix||!k)return'';
  const B=34,X0=6,hr=t=>6+t/R[0]*22,hc=t=>4+t/C.cogs[C.cogs.length-1]*18,cx=i=>46+i*6.4;let o='';
- R.forEach((t,i)=>{o+='<rect x="'+(X0+i*11)+'" y="'+(B-hr(t))+'" width="8" height="'+hr(t)+'" rx="2" fill="'+(k===i+1?'#f0cf73':'#8d98aa')+'"/>'});
- for(let i=1;i<=n;i++){const cg=n===C.cogs.length?C.cogs[i-1]:C.cogs[0]*Math.pow(C.cogs[C.cogs.length-1]/C.cogs[0],(i-1)/Math.max(1,n-1));o+='<rect x="'+(cx(i-1)-2.4)+'" y="'+(B-hc(cg))+'" width="4.8" height="'+hc(cg)+'" rx="1.5" fill="'+(i===ix?'#f0cf73':'#8d98aa')+'"/>'}
- const rt=R[k-1],cg=grCog(),rx=X0+(k-1)*11+4,cxx=cx(ix-1);
+ R.forEach((t,i)=>{o+='<rect x="'+(X0+(R.length-1-i)*11)+'" y="'+(B-hr(t))+'" width="8" height="'+hr(t)+'" rx="2" fill="'+(k===i+1?'#f0cf73':'#8d98aa')+'"/>'});
+ for(let i=1;i<=n;i++){const cg=n===C.cogs.length?C.cogs[i-1]:C.cogs[0]*Math.pow(C.cogs[C.cogs.length-1]/C.cogs[0],(i-1)/Math.max(1,n-1));o+='<rect x="'+(cx(n-i)-2.4)+'" y="'+(B-hc(cg))+'" width="4.8" height="'+hc(cg)+'" rx="1.5" fill="'+(i===ix?'#f0cf73':'#8d98aa')+'"/>'}
+ const rt=R[k-1],cg=grCog(),rx=X0+(R.length-k)*11+4,cxx=cx(n-ix);
  o+='<path d="M'+rx+' '+(B-hr(rt))+' L'+cxx+' '+(B-hc(cg))+' M'+rx+' '+B+' L'+cxx+' '+B+'" stroke="#f0cf73" stroke-width="1.8" fill="none" stroke-dasharray="2.4 1.4"/><circle cx="'+cxx+'" cy="'+(B+5)+'" r="3.2" fill="#f0cf73"/>';
  return'<svg viewBox="0 0 '+(cx(n)+2)+' 42" width="'+Math.round((cx(n)+2)*1.0)+'" height="42" style="vertical-align:middle">'+o+'</svg>'}
 setInterval(()=>{const e=$('vgr');if(!e)return;const key=GEAR.on?grTxt()+'|'+GEAR.total+'|'+SET.ginv+'|'+SET.gcog+'|'+SET.gring:'–';if(GEAR.sk===key)return;GEAR.sk=key;e.textContent=GEAR.on?grTxt():'–';const g=$('vgsv');if(g)g.innerHTML=gearSvg()},300);
