@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bu';const ERRL=[];
+const VCT_VER='30/11/2026 · bv';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8813,11 +8813,35 @@ function cmpTttP(r,dt,list,idx,g,fe,cap){const me=CMP.me,B=CLANES[3],Lf=CLANES[1
  else if(far){P=Math.min(cap,fe*tg*(r.wbal>.25*r.wp?1.15:.95))}// décroché : il revient seul, à bloc tant qu'il lui reste de la réserve
  else{// tête du train
   r.pull=(r.pull||0)+dt;P=Math.min(cap,fe*(g>.03?1.02:g<-.03?.6:1.25));
+  if(r.d<TTA_D&&SET.tttAuto!==0){P=Math.min(cap,fe*TTA_K);r.pull=0}// mise en train : tout le monde à la même puissance cible, sans relais
   {let td=1e9,tv=0;for(const o of list)if(o!==r&&o.team===r.team&&o.ok&&o.fin==null&&o.d<td){td=o.d;tv=o.v}if(td<1e9&&r.d-td>22&&r.d-td<220)P=Math.min(P,powFor(tv+.4,g,r.m,r.cda,0))}// le train s'étire : le premier ralentit pour attendre le dernier
   if(r.team===0&&me.fin==null&&me!==r){const lag=r.d-me.d;if(lag>4&&lag<45)P=Math.min(P,powFor(Math.max(1,me.v+.5),g,r.m,r.cda,0))}// l'équipe attend un coéquipier un peu décroché
   const sec=r.wbal>.5*r.wp?r.pt:r.wbal>.25*r.wp?16:8;
-  if(r.pull>sec&&rem>900&&g<.03){let n=0;for(const o of list)if(o.team===r.team&&o.ok&&o.fin==null)n++;if(n>=3||(n===2&&r.wbal<.2*r.wp)){r.sw=1;r.swT=0}}}
+  if(r.pull>sec&&rem>900&&g<.03&&r.d>=TTA_D){let n=0;for(const o of list)if(o.team===r.team&&o.ok&&o.fin==null)n++;if(n>=3||(n===2&&r.wbal<.2*r.wp)){r.sw=1;r.swT=0}}}
  _TTR.P=P;return _TTR}
+// ERG automatique en contre-la-montre par équipes (30 nov. 2026, demande de Cyril) : 500 premiers mètres = puissance cible fixe pour toute l'équipe (0,9 × la puissance critique, TTA_K)
+// pour que le train se stabilise, sans relais ; ensuite le home trainer suit la puissance du plan : en tête 125 % (102 % en côte, 60 % en descente, borné par la réserve),
+// dans la roue la puissance qui tient la roue du coéquipier de devant ; les relais se font tout seuls (le coéquipier te double à la fin de ton relais).
+const TTA_D=500,TTA_K=.9;
+function cmpTttTarget(){const me=CMP.me,tt=CMP.tt,g=cGrade(me.d+30),rem=CMP.L-me.d;
+ if(me.d<TTA_D)return{w:Math.round(me.fe*TTA_K),ph:'stab'};
+ const mates=CMP.R.filter(r=>r.team===0&&r.fin==null&&r.ok);
+ if(tt&&tt.front){let w=Math.min(me.fe*(g>.03?1.02:g<-.03?.6:1.25),me.fe+Math.max(0,me.wbal)/30);
+  const bk=mates.filter(r=>r.d<me.d).sort((a,b)=>b.d-a.d)[0];if(bk&&me.d-bk.d>22&&me.d-bk.d<220)w=Math.min(w,powFor(bk.v+.4,g,me.m,me.cda,0));// le train s'étire : on attend le dernier
+  return{w:Math.round(w),ph:'pull'}}
+ const fr=mates.filter(r=>r.d>me.d+.2&&!r.sw).sort((a,b)=>a.d-b.d)[0];
+ if(fr){const gap=fr.d-me.d,w=powFor(Math.max(0,fr.v+1.4*(gap-1.15)),g,me.m,me.cda,RDRAFT||0);return{w:Math.round(clamp(w,.45*me.fe,1.15*me.fe)),ph:'wheel'}}
+ return{w:Math.round(.9*me.fe),ph:'wheel'}}
+function cmpTttAuto(dt){const E=CMP.ea||(CMP.ea={on:0,w:0,ts:0,ph:''}),me=CMP.me;
+ const ok=CMP.on&&CMP.ttt&&!CMP.hold&&!CMP.rec&&me&&me.fin==null&&CMP.T>0&&SET.tttAuto!==0;
+ if(!ok){if(E.on){E.on=0;lastG=9;lastSim=0}return 0}
+ const t=cmpTttTarget(),now=performance.now();
+ if(!E.on){E.on=1;E.w=0;E.ts=0;cRadio('<b>ERG automatique</b> : les <b>500 premiers mètres</b> à <b>'+t.w+' W</b> pour stabiliser le train, puis les relais se feront tout seuls. Pédale, le home trainer tient la puissance.')}
+ if(E.ph==='stab'&&t.ph!=='stab')cRadio('<b>Train stabilisé</b> : les relais commencent. Tu pars à '+t.w+' W.');
+ E.ph=t.ph;
+ if(conn&&(Math.abs(t.w-E.w)>=3&&now-E.ts>1000||now-E.ts>8000)){E.w=t.w;E.ts=now;erg(t.w)}
+ else if(!conn)E.w=t.w;
+ return t.w}
 // directeur sportif du contre-la-montre par équipes : relais, écarts, temps de passage de l'équipe
 function cmpTttIntro(){const tt=CMP.tt,t0=tt.teams[0],n=t0.n;return dsP(['<b>Contre-la-montre par équipes</b>, '+cKm(CMP.L)+'. ','<b>Chrono par équipes</b> sur '+cKm(CMP.L)+'. '])+(Object.keys(tt.teams).length-1)+' équipes sont parties avant vous. Le temps de l\'équipe est celui du <b>'+t0.K+'<sup>e</sup> coureur</b> : ne perds personne. '+(n>1?'Tu pars en tête : <b>relais toutes les 30 s</b>, le bouton 🔁 te permet de passer la main. ':'')+'Position aéro, <b>dos plat</b>, et on roule !'}
 function cmpTttNear(){const me=CMP.me;return CMP.R.filter(r=>r.team===0&&r.fin==null&&r.d<me.d&&me.d-r.d<16).sort((a,b)=>b.d-a.d)[0]}
@@ -8830,7 +8854,7 @@ function cmpTttTick(){const me=CMP.me,T=CMP.T,E=CMP.ev,tt=CMP.tt,rem=CMP.L-me.d;
  tt.pm=front?(tt.pm||0)+1:0;const sec=tt.pt||30,final=rem<900,near=cmpTttNear(),g=cGrade(me.d+30),Pf=Math.round(Math.min(me.fe*(g>.03?1.02:g<-.03?.6:1.25),me.fe+Math.max(0,me.wbal)/30)),low=me.wbal<.3*me.wp;
  if(front&&!was&&T>12&&mates.length&&!final)cRadio(dsP(['<b>À toi de mener !</b> ','<b>Tu passes devant</b>, ','<b>Ton relais</b> : '])+Pf+' W pendant '+sec+' s, puis tu laisses passer.');
  else if(front&&was&&tt.pm===sec-8&&near&&!final)cRadio('Encore <b>8 secondes</b>, prépare ton relais.');
- if(front&&near&&!near.pass&&!final&&T>8&&T-(E.rl||-1e9)>10&&(tt.pm>=sec||low&&tt.pm>6)){E.rl=T;near.pass=1;near.passT=0;tt.pm=0;cRadio(low?'<b>Tu es dans le rouge</b> : relais tout de suite, '+near.name+' passe devant. <b>Dans sa roue</b> !':dsP(['<b>Relais !</b> ','<b>C\'est bon, décale-toi</b> : ','<b>Fin de ton relais</b> : '])+near.name+' passe devant, <b>mets-toi dans sa roue</b>.')}
+ if(front&&near&&!near.pass&&!final&&T>8&&(me.d>=TTA_D||SET.tttAuto===0)&&T-(E.rl||-1e9)>10&&(tt.pm>=sec||low&&tt.pm>6)){E.rl=T;near.pass=1;near.passT=0;tt.pm=0;cRadio(low?'<b>Tu es dans le rouge</b> : relais tout de suite, '+near.name+' passe devant. <b>Dans sa roue</b> !':dsP(['<b>Relais !</b> ','<b>C\'est bon, décale-toi</b> : ','<b>Fin de ton relais</b> : '])+near.name+' passe devant, <b>mets-toi dans sa roue</b>.')}
  else if(!front&&was&&T>12&&!(E.bl&&T-E.bl<12)){E.bl=T;cRadio(dsP(['Bien mené. <b>Dans la roue</b>, récupère.','<b>Récupère</b> au chaud, ne bouge pas.','Tu souffles : <b>reste collé</b>, ton tour revient bientôt.']))}
  if(!front){const m1=mates.filter(r=>r.d>me.d).sort((a,b)=>a.d-b.d)[0],gp=m1?m1.d-me.d:0;
   if(gp>80&&T-(E.lg||-1e9)>45){E.lg=T;cRadio('<b>Tu es décroché de '+Math.round(gp)+' m</b> : l\'équipe continue, à toi de limiter l\'écart (cible '+Math.round(me.fe)+' W).')}
@@ -9063,7 +9087,7 @@ function cmpCoach(now,P){const C=CMP.coach,me=CMP.me,T=CMP.T;if(me.fin!=null)ret
 // ---- panneau de course ----
 // ---- classement de l'étape à droite : place, écart, place au général, danger, coupe, leader ----
 function cmpBoard(force){const e=cEl('cmk');if(!CMP.on||CMP.hold&&CMP.cd>5){e.style.display='none';return}const now=performance.now();if(!force&&now-(cmpBoard.t||0)<700)return;cmpBoard.t=now;
- if(CMP.kind!=='race'){const h0='<div class="ob"><button class="ds" data-ds="1">📻 DS</button><button class="ds" data-vox="1">🎤 Parler</button>'+(CMP.ttt?'<button class="ds" data-rel="1">🔁 Relais : passer la main</button>':'')+'<button class="ds" data-up="1">⬆ Adversaires +'+(CMP.upP||0)+' % → +1</button></div>';if(e._h!==h0){e._h=h0;e.innerHTML=h0;cmpBtn(e)}e.style.display='block';return}
+ if(CMP.kind!=='race'){const h0='<div class="ob"><button class="ds" data-ds="1">📻 DS</button><button class="ds" data-vox="1">🎤 Parler</button>'+(CMP.ttt?'<button class="ds" data-rel="1">🔁 Relais : passer la main</button><button class="ds" data-tau="1">'+(SET.tttAuto===0?'⚙ ERG auto : non':'⚙ ERG auto : oui')+'</button>':'')+'<button class="ds" data-up="1">⬆ Adversaires +'+(CMP.upP||0)+' % → +1</button></div>';if(e._h!==h0){e._h=h0;e.innerHTML=h0;cmpBtn(e)}e.style.display='block';return}
  const me=CMP.me,S=CMP.stageK?cmpLoad():null,gcOn=S&&Object.keys(S.gc||{}).length>0,all=[me,...CMP.R].sort((a,b)=>(a.fin!=null&&b.fin!=null?a.fin-b.fin:b.d-a.d)),lead=all[0],vr=Math.max(6,lead.v||8);
  const gapS=r=>r===lead?0:cmpGap(lead,r),gcT=r=>(S&&S.gc[r.id]!=null?S.gc[r.id]:null);
  const live=r=>gcT(r)==null?null:gcT(r)+gapS(r)-(CMP.bon[r.id]||0);
@@ -9254,7 +9278,7 @@ function cmpRecUI(force){const e=cEl('cmrec'),res=$('cmp'),hid=!res||res.style.d
  if(!force&&e._ok)return;e._ok=1;e.style.cssText='position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:35;background:rgba(15,14,13,.9);border:1px solid #0d9488;border-radius:14px;padding:9px 14px;color:#f4efe6;font:600 14px Arial;text-align:center;display:block';
  e.innerHTML='<div>🟢 <b>Récup</b> · résistance coupée · pédale en souplesse</div><div style="margin-top:7px;display:flex;gap:8px;justify-content:center"><button id="cmrr" style="border:0;border-radius:9px;padding:8px 12px;background:#27241f;color:#f0cf73;font:700 13px Arial">📋 Résultats</button><button id="cmrt" style="border:0;border-radius:9px;padding:8px 12px;background:#0d9488;color:#fff;font:700 13px Arial">🏁 Terminer</button></div>';
  $('cmrr').onpointerdown=$('cmrt').onpointerdown=ev=>ev.stopPropagation();$('cmrr').onclick=()=>{e._ok=0;e.style.display='none';cmpResShow(CMP.res)};$('cmrt').onclick=()=>{e.style.display='none';nav('home')}}
-function cmpBtn(e){e.querySelectorAll('[data-o]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpOrder(b.dataset.o)});e.querySelectorAll('[data-ds]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpDsNow()});e.querySelectorAll('[data-vox]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();voxTalk()});e.querySelectorAll('[data-up]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpUp(1)});e.querySelectorAll('[data-rel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpTttRelay()})}
+function cmpBtn(e){e.querySelectorAll('[data-tau]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();SET.tttAuto=SET.tttAuto===0?1:0;ssave();say(SET.tttAuto===0?'ERG auto coupé : tu pilotes la puissance toi-même.':'ERG auto activé.');e._h=null});e.querySelectorAll('[data-o]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpOrder(b.dataset.o)});e.querySelectorAll('[data-ds]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpDsNow()});e.querySelectorAll('[data-vox]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();voxTalk()});e.querySelectorAll('[data-up]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpUp(1)});e.querySelectorAll('[data-rel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cmpTttRelay()})}
 // force des adversaires : on peut seulement la monter, 1 % à la fois, pendant la course (CMP.upP, en %)
 function cmpUp(n){if(!CMP.on)return;n=Math.max(1,Math.min(10,Math.round(n)||1));CMP.upP=Math.min(60,(CMP.upP||0)+n);cmpBoard(true);cRadio('Adversaires <b>+'+CMP.upP+' %</b> : <b>'+dsP(['ils vont plus vite, accroche-toi','ça va durcir','le peloton monte en puissance'])+'</b>. On ne redescend pas.')}
 // ---- bouton DS : point de situation à la demande ----
@@ -15184,6 +15208,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  RIDER.bike.wr.visible=!hm;
  GU.uTime.value=now/1000;
  let P=conn?pw:+$('dem').value;
+ {const ta=cmpTttAuto(dt);if(ta>0&&!conn)P=ta}
  if(!hm){zoneHud(now,mode!=='explore');const na=mode!=='ride'||VEL.on;if(na!==loop.na){loop.na=na;document.body.classList.toggle('noavg',na)}}
  if(mode==='wk'&&wk){
   if(wk.over)P=0;else{
@@ -15219,7 +15244,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   const ah=riderAhead();if(ah&&ah.d<.6&&(RLAT>1||CMP.ab&&CMP.ab.r===ah.o&&CMP.ab.mode==='wheel')&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
   if(CMP.on&&CMP.neu&&CMP.neu.on)v=cmpNv();// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
-  if(mode==='ride'){if(v>.1)tt+=dt;if(conn){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
+  if(mode==='ride'){if(v>.1)tt+=dt;if(conn&&!(CMP.ea&&CMP.ea.on)){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
    const cap=[0,.08,.12][SET.brk|0]||0,tg=cap*clamp((BRK.a-.4)/2.6,0,1)*(v>6?1:0),rt=cap/.5*dt;BRK.s+=clamp(tg-BRK.s,-rt,rt);if(!cap)BRK.s=0;
    const kn=CMP.on&&CMP.neu&&CMP.neu.on?(CMP.neu.k||0):1,gs=CMP.on&&CMP.fin?-.05:(g+gW+BRK.s)*kn,drs=CMP.on&&CMP.fin?0:RDRAFT*kn,fast=BRK.s>.002||tg>0;/* km fictif : home trainer relâché (relief ignoré), la résistance remonte sur les 150 derniers mètres */if(now-lastSim>(fast||kn<1?120:1500)&&(Math.abs(gs-lastG)>(fast?.004:.002)||Math.abs(drs-lastDr)>.06)){sim(gs,drs);lastG=gs;lastDr=drs;lastSim=now}}}
  }else if(mode==='explore'){let ds=0;if(play)ds+=$('sp').value/3.6*dt;if(keys.ArrowUp)ds+=(keys.Shift?400:40)*dt;if(keys.ArrowDown&&!loop.ud){loop.ud=1;uTurn()}if(!keys.ArrowDown)loop.ud=0;
