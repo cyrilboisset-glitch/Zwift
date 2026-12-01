@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bx';const ERRL=[];
+const VCT_VER='01/12/2026 · by';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8752,7 +8752,7 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
   {const me=CMP.me,db=me.d-r.d;if(me.fin==null&&db>-1.5&&db<14&&Math.abs(r.tlat-me.lat)<.95&&!(r.team===0&&(CMP.ord==='prot'||CMP.ord==='lead'||CMP.ord==='train'))){let best=-1,bc=1e9;for(let li=0;li<5;li++){const x=CLANES[li];if(Math.abs(x-me.lat)<.95)continue;const c=Math.abs(li-r.lane)+(list.some(o=>o!==r&&Math.abs(o.tlat-x)<.5&&o.d-r.d>-3&&o.d-r.d<3)?3:0);if(c<bc){bc=c;best=li}}if(best>=0){r.lane=best;r.tlat=CLANES[best]}}}
   const L=cmpLead(r,list,idx);red=cmpDraft(r,list,idx);
   const vref=ctx.vref,mate=r.team===0&&CMP.me.fin==null,me=CMP.me,rem=CMP.L-r.d;
-  const follow=(capx)=>{let vt=L.o.v+.5*(L.gap-1.3);if(r.st==='pack'||!r.st)vt=Math.min(vt,ctx.vref+4);return clamp(powFor(vt,g,r.m,r.cda,red),0,capx)};
+  const follow=(capx)=>{let vt=L.o.v+.5*(L.gap-1.95);if(r.st==='pack'||!r.st)vt=Math.min(vt,ctx.vref+4);return clamp(powFor(vt,g,r.m,r.cda,red),0,capx)};
   if(r.sprEnd&&r.st==='spr'&&CMP.T>r.sprEnd){r.st='pack';r.sprEnd=0}
   if(r.team===0&&r.st==='spent'&&CMP.ord==='train'&&CMP.me.fin==null){if(CMP.T>(r.spUntil||0))r.st='pack';else{r.tlat=CLANES[0];P=Math.min(cap,.5*fe)}}
   else if(mate&&CMP.ord==='train'&&r.tr===1&&r.wbal>.04*r.wp){// train : le premier mène à bloc, quand il est rincé il se rabat et le suivant prend le relais
@@ -8780,7 +8780,7 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
  if(dt>0){const a=Math.atan(g),cda=r.cda*(1-red),F=.975*P*(1+(g>.02?red*clamp((g-.02)/.04,0,1)*.45:0))/Math.max(r.v,1.2)-r.m*9.81*Math.sin(a)-.004*r.m*9.81*Math.cos(a)-.6*cda*r.v*r.v;
   r.v=clamp(r.v+F/(r.m+1.5)*dt,0,24);if(CMP.neu&&CMP.neu.on&&r.fin==null)r.v=cmpNv();// km fictif : tout le peloton roule exactement à la vitesse commune, comme toi
   if(r.tr===1&&r.ti===0&&CMP.ord==='train'&&r.d>CMP.me.d+1.8*(CMP.trN||1)+3&&r.v>CMP.me.v)r.v=Math.max(CMP.me.v,r.v-3*dt);if(r.v>vmx){r.v=Math.max(vmx,r.v-5.5*dt);r.cb=1}else r.cb=0
-  if(!solo&&list){const L2=cmpLead(r,list,idx);if(L2&&L2.gap<.8&&r.v>L2.o.v)r.v=L2.o.v}
+  if(!solo&&list){const L2=cmpLead(r,list,idx);if(L2&&L2.gap<1.9&&r.v>L2.o.v)r.v=L2.o.v}
   r.P=P;r.kjr+=P*dt/1000;r.fk=cmpFk(r.kj0+r.kjr);r.fe=r.ftp*r.fk*(r.day||1)*(1+(CMP.upP||0)/100);wbalStep(r,P,r.fe*cmpTerr(r,g),dt);const d0=r.d;r.d+=r.v*dt;
   if(r.fin==null&&r.d>=CMP.L&&d0<CMP.L)r.fin=CMP.T-(r.d-CMP.L)/Math.max(r.v,.5);
   // temps intermédiaires (contre-la-montre) et sommets (classement de la montagne)
@@ -8814,7 +8814,7 @@ function cmpTttP(r,dt,list,idx,g,fe,cap){const me=CMP.me,B=CLANES[3],Lf=CLANES[1
   let td=1e9,tv=0;for(const o of list)if(o!==r&&o.team===r.team&&o.ok&&o.fin==null&&o.d<td){td=o.d;tv=o.v}
   r.tlat=Lf;P=td===1e9?Math.min(cap,.3*fe):clamp(powFor(Math.max(.5,tv-.9),g,r.m,r.cda,0),0,cap);r.swT=(r.swT||0)+dt;if(r.d<td-1.6||td===1e9||r.swT>16||rem<900){r.sw=0;r.swT=0;r.pull=0;r.tlat=B}_TTR.P=P;return _TTR}
  r.tlat=B;
- if(L){const vt=L.o.v+1.4*(L.gap-1.15);P=clamp(powFor(Math.max(0,vt),g,r.m,r.cda,red),0,cap);r.pull=0}
+ if(L){const vt=L.o.v+1.4*(L.gap-1.95);P=clamp(powFor(Math.max(0,vt),g,r.m,r.cda,red),0,cap);r.pull=0}
  else if(far){P=Math.min(cap,fe*tg*(r.wbal>.25*r.wp?1.15:.95))}// décroché : il revient seul, à bloc tant qu'il lui reste de la réserve
  else{// tête du train
   r.pull=(r.pull||0)+dt;P=Math.min(cap,fe*(g>.03?1.02:g<-.03?.6:1.25));
@@ -8835,7 +8835,7 @@ function cmpTttTarget(){const me=CMP.me,tt=CMP.tt,g=cGrade(me.d+30),rem=CMP.L-me
   const bk=mates.filter(r=>r.d<me.d).sort((a,b)=>b.d-a.d)[0];if(bk&&me.d-bk.d>22&&me.d-bk.d<220)w=Math.min(w,powFor(bk.v+.4,g,me.m,me.cda,0));// le train s'étire : on attend le dernier
   return{w:Math.round(w),ph:'pull'}}
  const fr=mates.filter(r=>r.d>me.d+.2&&!r.sw).sort((a,b)=>a.d-b.d)[0];
- if(fr){const gap=fr.d-me.d,w=powFor(Math.max(0,fr.v+1.4*(gap-1.15)),g,me.m,me.cda,RDRAFT||0);return{w:Math.round(clamp(w,.45*me.fe,1.15*me.fe)),ph:'wheel'}}
+ if(fr){const gap=fr.d-me.d,w=powFor(Math.max(0,fr.v+1.4*(gap-1.95)),g,me.m,me.cda,RDRAFT||0);return{w:Math.round(clamp(w,.45*me.fe,1.15*me.fe)),ph:'wheel'}}
  return{w:Math.round(.9*me.fe),ph:'wheel'}}
 function cmpTttAuto(dt){const E=CMP.ea||(CMP.ea={on:0,w:0,ts:0,ph:''}),me=CMP.me;
  const ok=CMP.on&&CMP.ttt&&!CMP.hold&&!CMP.rec&&me&&me.fin==null&&CMP.T>0&&SET.tttAuto!==0;
@@ -8900,6 +8900,18 @@ function cmpStep(dt,list){cmpTrain(dt);const{G,pack}=CMP.kind==='race'?cmpGroups
  if(CMP.kind==='race'&&!(CMP.neu&&CMP.neu.on))cmpAttacks(dt,G,pack,ctx);
  for(let i=0;i<list.length;i++){const r=list[i];if(r===me)continue;cmpRider(r,dt,false,list,i,ctx)}
  return{G,pack}}
+/* corps pleins : deux coureurs ne peuvent jamais se superposer (vélo ≈ 1,8 m de long, corps ≈ 0,5 m de large) */
+const CBL=1.9,CBW=.62;
+function cmpBodyLead(){const me=CMP.me;let b=null;if(!me||!CMP.R)return null;for(const o of CMP.R){if(!o.ok)continue;const g=o.d-me.d;if(g>0&&g<CBL+.15&&Math.abs(o.lat-me.lat)<CBW&&(!b||g<b.d-me.d))b=o}return b}
+function cmpSep(list){if(CMP.kind==='clm'&&!CMP.ttt)return;const me=CMP.me;
+ for(let it=0;it<2;it++)for(let i=0;i<list.length;i++){const A=list[i];if(A.ok===false)continue;
+  for(let j=i+1;j<list.length;j++){const B=list[j];if(A.d-B.d>=CBL)break;if(B.ok===false)continue;
+   if((A.t0!=null&&B.t0!=null&&A.t0!==B.t0)||(A.t0!=null&&B.t0==null&&A.t0>CMP.T)||(B.t0!=null&&A.t0==null&&B.t0>CMP.T))continue;// pas encore partis (contre-la-montre)
+   if(Math.abs(A.lat-B.lat)>=CBW)continue;
+   if(B===me){const gp=A.d-B.d;if(v>A.v||gp<1.3)v=Math.min(v,A.v*(gp<1.3?.97:1));continue}// toi derrière : ta vitesse ne dépasse pas celle du coureur devant
+   // le coureur de derrière recule jusqu'à une longueur de vélo et ne va pas plus vite que celui de devant
+   B.d=A.d-CBL;if(B.v>A.v)B.v=A.v;
+   if(A===me&&B.d>me.d-CBL)B.d=me.d-CBL}}}
 function cmpTick(dt,P,now){const me=CMP.me;if(!me)return;
  // compte à rebours (après l'écran de chargement)
  if(CMP.hold){if(CMP.cd<0){CMP.cd=CMP.kind==='clm'?10:5}CMP.cd-=dt;const n=Math.ceil(CMP.cd),cd=cEl('cmcd');cd.style.display='flex';
@@ -8907,7 +8919,7 @@ function cmpTick(dt,P,now){const me=CMP.me;if(!me)return;
   if(CMP.cd<=0){CMP.hold=false;setTimeout(()=>cd.style.display='none',700)}cmpUpdateMe(P,0);cmpDraw(dt);cmpHud();return}
  if(CMP.fin){cmpUpdateMe(P,0);cmpDraw(dt);cmpRecUI();return}
  CMP.T+=dt;cmpUpdateMe(P,dt);cmpStatTick(dt,P);cmpNeu(dt);cmpAbTick(dt);
- const list=[me,...CMP.R].sort((a,b)=>b.d-a.d);const{G,pack}=cmpStep(dt,list);cmpMarks();
+ const list=[me,...CMP.R].sort((a,b)=>b.d-a.d);const{G,pack}=cmpStep(dt,list);cmpSep(list);cmpMarks();
  cmpDraw(dt);
  CMP.evT+=dt;if(CMP.evT>1){CMP.evT=0;if(!(CMP.neu&&CMP.neu.on))cmpEvents(G,pack,list)}
  if(!(CMP.neu&&CMP.neu.on))cmpCoach(now,P);cmpHud();if(now-(CMP.ckT||0)>8000){CMP.ckT=now;cmpCkSave()}
@@ -15247,6 +15259,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   gW=clamp(.5*1.2*.32*cda*(va*Math.abs(va)-v*v)/(m*9.81),-.08,.08);// le vent envoyé au home trainer sous forme de pente équivalente
   v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
   const ah=riderAhead();if(ah&&ah.d<.6&&(RLAT>1||CMP.ab&&CMP.ab.r===ah.o&&CMP.ab.mode==='wheel')&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
+ if(CMP.on){const L=cmpBodyLead();if(L&&v>L.v)v=L.v}// corps pleins : on ne passe pas dans un autre coureur
   if(CMP.on&&CMP.neu&&CMP.neu.on)v=cmpNv();// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn&&!(CMP.ea&&CMP.ea.on)){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
