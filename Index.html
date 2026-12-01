@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='30/11/2026 · bv';const ERRL=[];
+const VCT_VER='30/11/2026 · bw';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5479,7 +5479,7 @@ function startW0(w){wk={n:w.n,ramp:!!w.ramp,bl:w.b().map(x=>x.slice()),plan:w.pl
  $('ixv').textContent=wk.ramp?'—':'100%';$('pz').textContent='⏸';$('home').style.opacity=0;let n=3;const c=$('cd');c.style.display='flex';
  const tick=()=>{if(!n){c.style.display='none';$('home').style.opacity='';nav('wk');return}c.innerHTML='<span>'+n+'</span>';n--;setTimeout(tick,1000)};tick()}
 function mod(h,b){$('rt').innerHTML=h;$('res').scrollTop=0;const r=$('rb');r.innerHTML='';b.forEach(([l,f])=>{const e=document.createElement('button');e.textContent=l;e.onclick=()=>{$('res').style.display='none';f()};r.append(e)});$('res').style.display='block'}
-function endWk(){if(wk.over)return;wk.over=1;doneWk();if(conn)sim(0);celebrate(false);if(wk.plan!=null){tplanDone(wk.plan,REC.pts);wk.plan=null}mod('Séance terminée ✓<br><small>'+wk.n+' · '+fmt(wt)+'</small>',[['Accueil',()=>nav('home')]])}
+function endWk(){if(wk.over)return;wk.over=1;if(wk.after){const f=wk.after;wk.after=null;try{if(conn)sim(0);recStop();sesStop(wk.n);velStop();wk=null;say('Échauffement terminé : départ du contre-la-montre')}catch(e){console.warn('warm',e)}setTimeout(f,700);return}doneWk();if(conn)sim(0);celebrate(false);if(wk.plan!=null){tplanDone(wk.plan,REC.pts);wk.plan=null}mod('Séance terminée ✓<br><small>'+wk.n+' · '+fmt(wt)+'</small>',[['Accueil',()=>nav('home')]])}
 function endRamp(){if(wk.over)return;wk.over=1;doneWk();if(stepI>=0&&sT>55)best=Math.max(best,sA/sT);if(conn)sim(0);
  if(best<50)return mod('Test trop court : pas de résultat.',[['Accueil',()=>nav('home')]]);
  const f=Math.round(.75*best);mod('FTP estimée<br><b>'+f+' W</b><br><small>75 % de ta meilleure minute ('+Math.round(best)+' W)</small>',[['Utiliser cette FTP',()=>{FTP=f;$('ftp').value=f;save();ftpLog(f,1);nav('home')}],['Fermer',()=>nav('home')]])}
@@ -8659,9 +8659,13 @@ e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel.k=b.dataset.k;cmpOp
  e.querySelectorAll('.lst input').forEach(b=>b.onchange=()=>{const id=b.dataset.id;sel.pick=sel.pick.filter(x=>x!==id);if(b.checked)sel.pick.push(id)});
  on('cmch',()=>{e.style.display='none';crsMenu()});on('cmrs',()=>cmpResShow(null,'start'));on('cmgc',()=>cmpResShow(null,true));
  on('cmhi',cmpHistShow);on('cmab',()=>mod('Abandonner la course par étapes ?<br><small>Les classements seront effacés.</small>',[['Abandonner',()=>{try{localStorage.removeItem('v3comp')}catch(x){}cmpOpen()}],['Annuler',()=>{}]]));
- on('cmgo',()=>{if(sel.k==='stage')return cmpStageNew(sel);if(!COURSE)return say('Choisis d\'abord un parcours.');e.style.display='none';cmpStart({kind:sel.k==='ttt'?'clm':sel.k,ttt:sel.k==='ttt',diff:cmpDiffVal(sel.diff),world:sel.world||'space',opts:sel.opts,neu:sel.neu==null?1000:sel.neu,laps:sel.k==='race'&&lp?sel.laps:1,seed:(Date.now()%100000)+7})})}
+ on('cmgo',()=>{if(sel.k==='stage')return cmpStageNew(sel);if(!COURSE)return say('Choisis d\'abord un parcours.');e.style.display='none';const co={kind:sel.k==='ttt'?'clm':sel.k,ttt:sel.k==='ttt',diff:cmpDiffVal(sel.diff),world:sel.world||'space',opts:sel.opts,neu:sel.neu==null?1000:sel.neu,laps:sel.k==='race'&&lp?sel.laps:1,seed:(Date.now()%100000)+7};if(co.kind==='clm')cmpWarmAsk(co);else cmpStart(co)})}
 
 // ---- départ / arrêt ----
+/* échauffement de contre-la-montre : 10 min en ERG, seul sur le vélodrome, puis départ automatique */
+const CMP_WARM=[[150,.50,.65],[120,.75,.75],[60,.55,.55],[90,.92,.92],[60,.50,.50],[30,1.1,1.1],[30,.50,.50],[30,1.2,1.2],[30,.45,.45]];
+function cmpWarmAsk(co){mod('Échauffement avant le contre-la-montre ?<br><small>10 min en ERG sur le vélodrome, seul : montée progressive, un palier tempo, un palier au seuil puis deux courtes ouvertures, et départ automatique. Résistance pilotée par le home trainer.</small>',[['🔥 Échauffement 10 min',()=>cmpWarm(co)],['Partir directement',()=>cmpStart(co)],['Annuler',()=>{}]])}
+function cmpWarm(co){const w={n:'Échauffement contre-la-montre',ramp:false,b:()=>CMP_WARM};velStart(()=>{startW0(w);if(wk)wk.after=()=>cmpStart(co)})}
 function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
  if(!CMP.prev)CMP.prev={w:WORLDK,a:SET.spAmb,crs:o.prevCrs||null};
  {const gen=!!(CRS.cur&&CRS.cur.gen),wantM=o.world==='mont'&&!gen,wantR=o.world==='real'&&!gen;if((o.world==='mont'||o.world==='real')&&gen)say('Parcours imaginaire : course en Space.');
@@ -8679,6 +8683,7 @@ function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
  if(o.kind==='race'){R.forEach((r,i)=>{r.d=-2-Math.floor((i+1)/5)*2.2;r.tlat=r.lat=CLANES[(i+1)%5]})}
  CMP.R=R;// jours sans / grands jours (version q) : forme du jour de chaque adversaire, tirée avec la graine et le numéro d'étape
  {const rr=rng(((CMP.seed*31+((o.stageK&&o.stageK.i)||0)*7919+13)|0)>>>0);for(const r of R){const u=rr();r.day=u<.09?.88+rr()*.06:u>.9?1.03+rr()*.03:1+(rr()-.5)*.03;r.dayTag=r.day<.95?'sans':r.day>1.025?'bon':''}}
+ if(o.ttt){/* course de leader : chaque équipe roule sur la puissance de son leader ; la tienne sur la tienne */const ref={},dy={};R.forEach(r=>{if(r.team!==0&&(r.role==='lead'||ref[r.team]==null)){ref[r.team]=r.ftp;dy[r.team]=r.day||1}});R.forEach(r=>{const b=r.team===0?FTP:(ref[r.team]||r.ftp),k=.985+((r.id*7)%4)*.005;r.ftp=b*k;r.day=r.team===0?1:(dy[r.team]||1);r.dayTag='';if(r.team===0)r.wp=CWP})}
  {const F=cmpFatLoad();CMP.fat=F;cmpFatRestore(CMP.me,F,FTP);for(const r of R){cmpFatRestore(r,F,r.ftp);r.fk=cmpFk(r.kj0);r.fe=r.ftp*r.fk*(r.day||1)}CMP.me.fk=cmpFk(CMP.me.kj0);CMP.me.fe=FTP*CMP.me.fk}
  cmpProfile();CMP.sprints=[];if(o.kind==='race'&&CMP.L>=6000){CMP.sprints.push({d:Math.round(CMP.L*.38/100)*100,i:0});if(CMP.L>=12000)CMP.sprints.push({d:Math.round(CMP.L*.68/100)*100,i:1})}
  // montées du parcours (distance le long des routes du parcours)
