@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='02/12/2026 · cb';const ERRL=[];
+const VCT_VER='02/12/2026 · cc';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2860,7 +2860,11 @@ function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux
  {const al=sm(1300,1750,h)*(1-sm(1850,2100,h))*(1-forest);if(al>0)c=c.map((v,k)=>v*(1-al*.45)+[150,138,72][k]*al*.45);
   const rkB=sm(.5,.85,sl)*sm(1050,1500,h);if(rkB>0){const st=.5+.5*Math.sin(h/7+(fbm(x/140,z/140,2)-.5)*9),rc=[112+30*st,104+26*st,94+22*st];c=c.map((v,k)=>v*(1-rkB*.85)+rc[k]*rkB*.85)}
   const sc=sm(.28,.5,sl)*(1-sm(.6,.8,sl))*sm(1500,1750,h)*(1-sm(1950,2300,h))*(fbm(x/60,z/60,2)>.42?1:.45);if(sc>0)c=c.map((v,k)=>v*(1-sc*.55)+[142,130,116][k]*sc*.55)}
- const lit=clamp(.5+(-gx*.6+gz*.45)*1.6,0,1),sh=.74+.5*lit,m=(.9+.1*vn(x/60,z/60)+.08*vn(x/17,z/17))*sh;
+ // (02/12/2026, 2e passe) ombre d'ambiance « cuite » : courbure du relief sur ±70 m (creux, ravins = plus sombres ; crêtes et arêtes = plus claires, roche dégagée sur les crêtes raides)
+ const e2=110,cv=clamp((ground(x+e2,z)+ground(x-e2,z)+ground(x,z+e2)+ground(x,z-e2)-4*h)/(e2*e2)*260,-1,1);// >0 creux, <0 crête
+ {const ar=sm(.35,.8,sl)*sm(1000,1400,h)*clamp(-cv*1.6,0,1);if(ar>0)c=c.map((v,k)=>v*(1-ar*.5)+[150,142,130][k]*ar*.5);// arêtes rocheuses claires
+  const vf=clamp(cv,0,1)*(1-sm(1900,2200,h));if(vf>0)c=c.map((v,k)=>v*(1-vf*.3)+[30,52,28][k]*vf*.3)}// fonds de combe plus verts et sombres
+ const lit=clamp(.5+(-gx*.6+gz*.45)*1.6,0,1),sh=(.74+.5*lit)*(1-.16*clamp(cv,0,1)+.08*clamp(-cv,0,1)),m=(.9+.1*vn(x/60,z/60)+.08*vn(x/17,z/17))*sh;
  let r=c[0]*m*(.94+.12*lit),g=c[1]*m,b=c[2]*m*(1.08-.14*lit);// ombre un peu bleutée, soleil un peu chaud
  const L=(r+g+b)/3,vib=1.28;r=L+(r-L)*vib;g=L+(g-L)*vib;b=L+(b-L)*vib;// plus de vibrance
  const ct=1.14;r=128+(r-128)*ct;g=128+(g-128)*ct;b=128+(b-128)*ct;// plus de contraste
