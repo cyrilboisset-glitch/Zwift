@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='02/12/2026 · cc';const ERRL=[];
+const VCT_VER='02/12/2026 · cd';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -4080,7 +4080,7 @@ function villageGroup(v){const E=NET.E[v.e],G=new T.Group(),len=SD[v.i1]-SD[v.i0
  if(v.sg1&&!SPACE.on){G.add(signGroup(v,v.i1,true,1));G.add(signGroup(v,v.i1,false,-1))}
  if(len>=200||v.syn)sprintArches(v,G);// arches lumineuses de départ et d'arrivée du sprint
  return G}
-function disposeGroup(G){WORLD.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
+function disposeGroup(G){WORLD.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose()/* (02/12/2026) la matière n'est plus libérée : three.js détruisait alors son shader (programme GPU) et le recompilait à la reconstruction suivante des arches (blocage de 100 ms et plus sur la tablette) ; le programme reste en mémoire et la matière est ramassée normalement */}})}
 function furnInvalidateEdge(e){for(let c=0;c<CHUNKS.length;c++)if(CHUNKS[c].e===e&&ROAD.fur[c])ROAD.fur[c].ver=0}
 function setVILF(v,val){if(!VILF)VILF=new Uint8Array(N);if(v.syn)return;MAPV++;for(let i=v.i0;i<=v.i1;i++)VILF[i]=val}
 let vilT=0,vilBusy=false,synDone=new Set();
@@ -6742,7 +6742,7 @@ function ldgTick(now){const el=$('ldg');if(!el)return ldgHide();const el2=(now-L
  el.querySelector('.st').innerHTML=(ADV?[[dem,'Altitudes du parcours'],[ph,'Volcan'],[dat,'Dinosaures et décors'],[job>.9?1:0,'Route']]:SPACE.on?[[dem,'Altitudes du parcours'],[ph,'Nébuleuse'],[dat,'Astéroïdes'],[job>.9?1:0,'Route néon']]:[[dem,'Relief'],[ph,'Photos aériennes'],[dat,'Bâtiments et routes'],[job>.9?1:0,'Paysage']]).map(([v,t])=>'<span class="'+(v>=1?'ok':'')+'">'+(v>=1?'✓ ':'⏳ ')+t+'</span>').join('');
  if(now-LDG.tt>4500){LDG.tt=now;LDG.tip=(LDG.tip+1)%TIPS.length;el.querySelector('.tip').textContent='💡 '+TIPS[LDG.tip]}
  if(pr>.97){if(!LDG.done)LDG.done=now;else if(now-LDG.done>600)ldgHide()}else LDG.done=0;if(el2>30)ldgHide()}
-function ldgHide(){setTimeout(shaderWarm,200);LDG.on=false;const el=$('ldg');if(!el)return;el.classList.remove('on');setTimeout(()=>{if(!LDG.on)el.style.display='none'},460)}
+function ldgHide(){setTimeout(shaderWarm,200);setTimeout(shaderWarm,4500);LDG.on=false;const el=$('ldg');if(!el)return;el.classList.remove('on');setTimeout(()=>{if(!LDG.on)el.style.display='none'},460)}
 // changer de monde : sans recharger (worldSwitch)
 function worldSet(w){if(w===WORLDK)return;if(CRS.cur&&CRS.cur.gen&&(w==='real'||w==='mont'))return say('✨ Parcours imaginaire : il n\'existe pas sur une vraie carte. Choisis Aventure, Space ou Néon.');worldSwitch(w);say({real:'🌍 Mode réaliste',mont:'🏔️ Montagne stylisée',adv:'🦖 Monde Aventure',space:'🚀 Mode Space',tron:'🟦 Mode Néon'}[w]+' : monde en préparation…');homeRender()}
 function homeRender(){homeHeader();const sm=$('s-main'),c=CRS.cur,w=weekStats(),wp=Math.min(100,w.km/(GS.goal.km||1)*100);
