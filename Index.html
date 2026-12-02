@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='01/12/2026 · by';const ERRL=[];
+const VCT_VER='02/12/2026 · bz';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5023,8 +5023,28 @@ function ik2(H,A,L1,L2,pole,K){const d=_t1.copy(A).sub(H),dl=Math.min(d.length()
  if(A.distanceTo(H)>L1+L2){A.copy(H).addScaledVector(d,L1+L2-1e-4)}return K}
 let _RD=RIDER;function setBone(i,p,dir,ref){const b=_RD.bones[i];b.position.copy(p);basisQ(dir,ref||XREF,b.quaternion)}
 const _spn=[V(),V(),V(),V(),V()],_ped=[V(),V()],_ank=[V(),V()],_kn=V(),_sh=[V(),V()],_wr=[V(),V()],_el=V(),_hd=[V(),V()],_lat=V(),_tmp=V(),_rollM=new T.Matrix4();
+/* victoire : le coureur célèbre autrement à chaque fois (1 jeu de 12 gestes tirés sans répétition tant que tous n'ont pas servi) */
+const VIC={on:false,k:-1,t:0,dur:7.5},_cvp=V(),_cvq=V();
+const VICN=['Bras levés en V','Poing levé','Bras en croix (l\'avion)','Il applaudit','Poings au ciel','Mains sur la tête','Baiser à la foule','Grand salut de la main','Main sur le cœur','Il pointe la caméra','Danse du boxeur','Salut militaire'];
+const VICP=[// décalage de la main par rapport à l'épaule (x : vers l'extérieur, y : haut, z : avant), null = la main reste au guidon ; k : 0 gauche, 1 droite
+ (k,t)=>[.30,.40+.02*Math.sin(t*6+k),.10],
+ (k,t)=>k===1?[.10,.48+.03*Math.sin(t*8),.05]:null,
+ (k,t)=>[.50,.02+.06*Math.sin(t*3),0],
+ (k,t)=>[-.17+.12*(.5+.5*Math.cos(t*10)),-.02,.38],
+ (k,t)=>[.14,.47+.05*Math.sin(t*7+k*Math.PI),0],
+ (k,t)=>[-.12,.36,.12],
+ (k,t)=>{if(k!==1)return null;const ph=t%2.4,p=sm(.9,1.3,ph)*(1-sm(2.1,2.4,ph));return[-.14+.32*p,.2+.1*p,.30+.15*p]},
+ (k,t)=>k===1?[.22+.08*Math.sin(t*9),.46,.08]:null,
+ (k,t)=>[-.10,-.14,.22+.02*Math.sin(t*5)],
+ (k,t)=>k===1?[.02,.12,.50]:null,
+ (k,t)=>[.10,.15,.22+.22*Math.max(0,Math.sin(t*8+k*Math.PI))],
+ (k,t)=>k===1?[-.11,.30,.22]:null];
+function vicArm(Rd,k,s2,sh,hand,wrist){if(Rd!==RIDER||VIC.k<0)return 0;const o=VICP[VIC.k](k,VIC.t);if(!o)return 0;const w=Rd.vc;_cvp.set(sh.x+s2*o[0],sh.y+o[1],sh.z+o[2]);hand.lerp(_cvp,w);_cvq.copy(sh).sub(hand).normalize().multiplyScalar(.1);_cvp.copy(hand).add(_cvq);wrist.lerp(_cvp,w);return w}
+function vicStart(){let u=[];try{u=JSON.parse(localStorage.v3vic||'[]')}catch(e){}if(!Array.isArray(u))u=[];if(u.length>=VICP.length)u=u.slice(-1);const free=VICP.map((_,i)=>i).filter(i=>!u.includes(i)),k=free[Math.floor(Math.random()*free.length)];u.push(k);try{localStorage.v3vic=JSON.stringify(u)}catch(e){}Object.assign(VIC,{on:true,k,t:0});say('🏆 '+VICN[k]+' !')}
+function cmpWon(){const me=CMP.me;if(CMP.ttt||!me||me.fin==null)return false;return CMP.R.every(r=>r.fin==null||(r.fin-(r.t0||0))>me.fin-.001)}
 function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, lean}
  Rd=Rd||RIDER;_RD=Rd;const bk=Rd.bike;if(!Rd.R)return;
+ if(Rd===RIDER&&VIC.on){VIC.t+=dt;if(VIC.t>VIC.dur)VIC.on=false}Rd.vc=(Rd.vc||0)+(((Rd===RIDER&&VIC.on)?1:0)-(Rd.vc||0))*Math.min(1,dt*3);
  // phase du pédalier (angle 0 = manivelle droite en haut, croissant = sens de marche)
  const cs=st.cside||0,pedaling=!st.coast&&st.cad>5&&!cs;if(cs)Rd.cs=cs;Rd.ca=(Rd.ca||0)+((cs?1:0)-(Rd.ca||0))*Math.min(1,dt*3);Rd.bl=(Rd.bl||0)+((st.blean||0)-(Rd.bl||0))*Math.min(1,dt*8);
  if(pedaling){Rd.th+=st.cad/60*6.2832*dt;Rd.coast=Math.max(0,Rd.coast-dt*3)}
@@ -5060,13 +5080,13 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  const ph2=2*(th-2.4),sway=pk*(-uR*.035*Math.sin(th-.2)-(1-sf)*(.005+.006*hard)*Math.sin(th)),bob=pk*(-Math.cos(ph2)*.022*uR+Math.sin(2*th)*(.004+.003*hard)*(1-sf));
  const hip=_tmp.set(sway,lerp(1.035-.008*hard,1.075,sf)-tf*.02-ttP*.012+bob,lerp(-.175+.022*hard-.022*climb,-.03,sf)-tf*.02+ttP*.085+pk*uR*.012*Math.cos(ph2));if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));// assis : le bassin reste sur la selle qui penche
  // dos : angle et position des épaules
- const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,uT)+Math.sin(th*2)*(.012+.01*hard)*pk,d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
+ const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,uT)+(Rd.vc||0)*.55+Math.sin(th*2)*(.012+.01*hard)*pk,d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
  const rockA=-(uR*.1+.016+.03*hard)*Math.sin(th-.15)*pk;_lat.set(Math.cos(rockA),Math.sin(rockA)*.6,0).normalize();
  const segL=[0,.17,.34,.53,.61];for(let k=0;k<5;k++){const s2=Math.min(segL[k],.55),b=.045*Math.sin(Math.PI*Math.min(1,s2/.53));_spn[k].copy(hip).addScaledVector(d,s2).addScaledVector(nrm,b).addScaledVector(_lat,0)}
  _spn[4].copy(_spn[3]).add(V(0,lerp(Rd.body&&Rd.body.geometry.userData.mh?.046:.07,-.03,ttf),lerp(.03,.13,ttf)));// chrono : tête avancée et basse entre les épaules (cou tendu vers l'avant)// vrai corps : tête 2,4 cm plus bas (cou moins long)
  setBone(BI.pelvis,_spn[0],_t1.copy(_spn[1]).sub(_spn[0]),_lat);setBone(BI.spine,_spn[1],_t1.copy(_spn[2]).sub(_spn[1]),_lat);setBone(BI.chest,_spn[2],_t1.copy(_spn[3]).sub(_spn[2]),_lat);
  // tête : regarde la route
- const tfH=Rd.tf*(1-uHd)*(1-ttH),look=V(st.steer*.4,lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH),lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
+ const tfH=Rd.tf*(1-uHd)*(1-ttH),look=V(st.steer*.4,lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH)+(Rd.vc||0)*.5,lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
  // épaules (attachées au thorax)
  const cb=Rd.bones[BI.chest];_bm.makeRotationFromQuaternion(cb.quaternion);const cx=V().setFromMatrixColumn(_bm,0),cy=V().setFromMatrixColumn(_bm,1),cz=V().setFromMatrixColumn(_bm,2);
  // mains : cocottes (assis), cocottes bras tendus (danseuse), bas du cintre (aéro)
@@ -5077,7 +5097,8 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
   _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttE)).addScaledVector(cy,.13).addScaledVector(cz,-.01);
   const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;hand.x*=s2;hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
   const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tfh),.03,tth)+.02*arc,lerp(lerp(-.09,-.055,tfh),-.07,tth)));// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
-  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
+  const vw=Rd.vc>.01?vicArm(Rd,k,s2,_sh[k],hand,wrist):0;
+  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));if(vw>0)_pole.lerp(_cvp.set(s2*.7,-.25,-.1),vw);const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
   setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));setBone(BI['fa'+sd],el,_t1.copy(wrist).sub(el));setBone(BI['hd'+sd],wrist,_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh),0)))}
  // jambes : cheville au-dessus de la pédale, angle du pied qui varie (talon qui descend à 3 h)
  for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',a=th+(k?0:Math.PI),phi=.32+.14*Math.sin(a+2.1)+uP*.1;
@@ -8666,7 +8687,7 @@ e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel.k=b.dataset.k;cmpOp
 const CMP_WARM=[[150,.50,.65],[120,.75,.75],[60,.55,.55],[90,.92,.92],[60,.50,.50],[30,1.1,1.1],[30,.50,.50],[30,1.2,1.2],[30,.45,.45]];
 function cmpWarmAsk(co){mod('Échauffement avant le contre-la-montre ?<br><small>10 min en ERG sur le vélodrome, seul : montée progressive, un palier tempo, un palier au seuil puis deux courtes ouvertures, et départ automatique. Résistance pilotée par le home trainer.</small>',[['🔥 Échauffement 10 min',()=>cmpWarm(co)],['Partir directement',()=>cmpStart(co)],['Annuler',()=>{}]])}
 function cmpWarm(co){const w={n:'Échauffement contre-la-montre',ramp:false,b:()=>CMP_WARM};velStart(()=>{startW0(w);if(wk)wk.after=()=>cmpStart(co)})}
-function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');
+function cmpStart(o){if(!COURSE)return say('Choisis d\'abord un parcours.');VIC.on=false;
  if(!CMP.prev)CMP.prev={w:WORLDK,a:SET.spAmb,crs:o.prevCrs||null};
  {const gen=!!(CRS.cur&&CRS.cur.gen),wantM=o.world==='mont'&&!gen,wantR=o.world==='real'&&!gen;if((o.world==='mont'||o.world==='real')&&gen)say('Parcours imaginaire : course en Space.');
   if(wantM){if(WORLDK!=='mont')worldSwitch('mont');CMPLT=['farm','wild','peds','grass']}
@@ -8713,7 +8734,7 @@ function cmpArches(){if(CMP.G){disposeGroup(CMP.G);CMP.G=null}const G=new T.Grou
 function cmpFatNote(){const F=CMP.fat;if(!F)return '';const h=(Date.now()-F.t)/3600000,me=CMP.me,op=CMP.R.reduce((a,r)=>a+r.fk,0)/CMP.R.length;
  if(h>=60||(me.fk>.995&&op>.995&&me.wbal>.97*me.wp))return 'Tout le monde a récupéré. ';
  return 'Course enchaînée '+(h<1?Math.round(h*60)+' min':nf(h,1)+' h')+' après la précédente : '+(op<.995?'les adversaires sont à '+Math.round(op*100)+' % de leur forme':'les adversaires ont récupéré leur fond')+', toi à '+Math.round(me.fk*100)+' %'+(me.wbal<.9*me.wp?', réserve à '+Math.round(100*me.wbal/me.wp)+' %':'')+'. '}
-function cmpStop(){if(!CMP.on)return;CMP.ab=null;{const e0=$('cmsh');if(e0)e0.style.display='none'}if(!CMP.fsaved&&CMP.T>60)cmpFatSave();{const S0=CMP.stageK?cmpLoad():null;if(S0&&!S0.over&&CMP.upP){S0.upP=CMP.upP;cmpSave(S0)}}CMP.on=false;CMP.hold=false;voxOff();crStop();CMPLT=null;cmpHiFree();['cmh','cmr','cmcd','cmk','cme'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});
+function cmpStop(){if(!CMP.on)return;VIC.on=false;CMP.ab=null;{const e0=$('cmsh');if(e0)e0.style.display='none'}if(!CMP.fsaved&&CMP.T>60)cmpFatSave();{const S0=CMP.stageK?cmpLoad():null;if(S0&&!S0.over&&CMP.upP){S0.upP=CMP.upP;cmpSave(S0)}}CMP.on=false;CMP.hold=false;voxOff();crStop();CMPLT=null;cmpHiFree();['cmh','cmr','cmcd','cmk','cme'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});
  if(CMP.M&&CMP.M.G.parent)CMP.M.G.parent.remove(CMP.M.G);if(CMP.G){disposeGroup(CMP.G);CMP.G=null}CMP.R=[];
  const p=CMP.prev;CMP.prev=null;if(CMP.next){CMP.next=false;CMP.prevKeep=p;return}if(p){setTimeout(()=>{try{if(p.crs&&CRS.cur&&p.crs!==CRS.cur.id&&CRS.list.some(q=>q.id===p.crs))crsSwitch(p.crs);
    const gen=CRS.cur&&CRS.cur.gen;if(p.w!==WORLDK&&!(gen&&(p.w==='real'||p.w==='mont'))){SET.spAmb=p.a;worldSwitch(p.w)}else if(WORLDK==='space'&&p.a&&p.a!==SET.spAmb)spAmbSet(p.a);homeRender()}catch(e){console.warn('cmpStop',e)}},400)}}
@@ -9393,7 +9414,7 @@ function cmpHud(force){const e=$('cmh');if(!e||!CMP.me)return;const now=performa
 function cmpOrder(o,quiet){CMP.ord=o;CMP.tr=null;CMP.trN=0;for(const r of CMP.R){if(r.team===0){r.tr=0;if(r.st==='spent')r.st='pack'}}cmpHud(true);if(quiet)return;cRadio({prot:'Les gars, <b>protégez le leader</b> : vous vous mettez devant lui et vous ne le lâchez pas !',roul:'<b>Tout le monde en tête</b>, on roule, allure soutenue, on fait le tempo !',chas:'<b>On chasse !</b> Tous devant, à bloc, on ne laisse rien partir !',lead:'<b>Train de sprint</b> : on emmène le leader, on lance dans les derniers mètres !',train:'<b>Train !</b> Le premier prend la tête et mène à bloc, quand il est rincé il saute et le suivant prend le relais, jusqu\'au dernier !',free:'Chacun pour soi, <b>roulez à votre rythme</b>.'}[o])}
 
 // ---- arrivée et classements ----
-function cmpFinish(){const me=CMP.me;CMP.fin=true;CMP.ab=null;{const e0=$('cmsh');if(e0)e0.style.display='none'}me.ok=false;CMP.rec=1;sfx('fanfare');setTimeout(()=>{if(CMP.on&&CMP.fin)cRadio('<b>Récup</b> : la ligne est franchie, <b>la résistance est coupée</b>. '+dsP(['Pédale en souplesse, la route continue.','Relâche, roule tranquille, hydrate-toi.','Respire, laisse redescendre le cardio.']))},9000);
+function cmpFinish(){const me=CMP.me;CMP.fin=true;try{if(cmpWon())vicStart()}catch(e){console.warn('vic',e)}CMP.ab=null;{const e0=$('cmsh');if(e0)e0.style.display='none'}me.ok=false;CMP.rec=1;sfx('fanfare');setTimeout(()=>{if(CMP.on&&CMP.fin)cRadio('<b>Récup</b> : la ligne est franchie, <b>la résistance est coupée</b>. '+dsP(['Pédale en souplesse, la route continue.','Relâche, roule tranquille, hydrate-toi.','Respire, laisse redescendre le cardio.']))},9000);
  // les coureurs encore en course : calcul rapide jusqu'à l'arrivée (par tranches, sans bloquer l'affichage)
  cRadio(dsF('fin_ligne'));
  job((function*(){let t0=performance.now(),n=0;CMP.ord='free';while(CMP.R.some(r=>r.fin==null)&&n<48000){const list=CMP.R.filter(r=>r.fin==null).sort((a,b)=>b.d-a.d);
