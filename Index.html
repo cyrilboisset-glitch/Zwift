@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='03/12/2026 · cg';const ERRL=[];
+const VCT_VER='03/12/2026 · ch';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2416,7 +2416,7 @@ function crsDelete(id){CRS.list=CRS.list.filter(c=>c.id!==id);try{localStorage.v
 // mes parcours : choisir, rouler, supprimer
 // ---- Mes parcours : créer un vrai parcours (3 déc. 2026, demande de Cyril : le même choix de parcours réels que dans Courses) ----
 // type (plat / vallonné / montagne / contre-la-montre), lieux célèbres, lieu de mon choix ou paysages mythiques ; distance et dénivelé au curseur ; aperçu avec carte et profil, « autre parcours » autant de fois qu'on veut
-function crsRealOpen(){const e=cEl('cmp');e.style.display='block';
+function crsRealOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='block';
  const G={s:'fam',t:'m',km:0,dp:0,place:null,pr:null,pq:'',used:new Set(),n:0,cand:null};const dflt=()=>{const d=FAMT[G.t].d;G.km=d[0];G.dp=d[1]};dflt();
  const ino='padding:8px;border-radius:10px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6';
  const drop=c=>{if(!c)return;try{CRS.list=CRS.list.filter(q=>q.id!==c.id);localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){}};
