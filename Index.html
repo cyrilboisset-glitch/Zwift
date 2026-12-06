@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='05/12/2026 · ck';const ERRL=[];
+const VCT_VER='06/12/2026 · cl';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1151,7 +1151,7 @@ addEventListener('unhandledrejection',e=>{const r=e.reason;errNote('promesse : '
 // sont rangées sous « p:<id>:<clé> ». Le changement de compte se fait AU DÉBUT du chargement suivant (sessionStorage.v3pnext), avant toute lecture :
 // ce que l'ancienne page écrit en partant (sortie en cours…) reste ainsi dans le bon compte. Historique complet des sorties : une base IndexedDB par compte.
 // Partagé entre les comptes : la liste des comptes, la qualité graphique, le dernier home trainer, le diagnostic, le fond de carte, le film d'ouverture.
-const PROF=(()=>{const SH=new Set(['v3prof','v3q2','v3tr','v3diag','v3mrb','v3mrv','v3hwt','v3intro','v3cast','v3castrelay']),P={list:[],cur:''};
+const PROF=(()=>{const SH=new Set(['v3prof','v3q2','v3tr','v3diag','v3mrb','v3mrv','v3hwt','v3intro','v3cast','v3castrelay','v3abk']),P={list:[],cur:''};
  const own=k=>!SH.has(k)&&!/^p:/.test(k);
  try{Object.assign(P,JSON.parse(localStorage.v3prof||'{}'))}catch(e){}
  if(!Array.isArray(P.list)||!P.list.length){P.list=[{id:'p1',name:'Compte 1',col:0,t:Date.now()}];P.cur='p1'}
@@ -6049,7 +6049,7 @@ function roulRender(){const box=document.querySelector('#s-roul .cards');box.inn
 // Trois façons : exporter / partager un fichier, importer un fichier, ou envoyer directement à l'autre appareil quand le cast est connecté (canal de données WebRTC).
 // Restauration : « Remplacer » (l'appareil devient la copie de la sauvegarde ; une sauvegarde de sécurité de l'état d'avant est téléchargée) ou « Ajouter » (parcours et sorties qui manquent, clés absentes ; rien n'est écrasé).
 // L'application des clés se fait au prochain démarrage (clé v3bkpend, lue tout en haut du script) : la page qui s'arrête ne peut pas écraser la restauration.
-const BKX=new Set(['v3cast','v3castrelay','v3diag','v3hwt','v3intro','v3mrb','v3mrv','v3q2','v3tr','v3rec','v3bkpend']);// propres à l'appareil
+const BKX=new Set(['v3cast','v3castrelay','v3diag','v3hwt','v3intro','v3mrb','v3mrv','v3q2','v3tr','v3rec','v3bkpend','v3abk']);// propres à l'appareil
 const BKG=[['prog','📈 Progression : niveau, points, FTP, poids, vestiaire, plans, comptes',true],['crs','🗺️ Parcours : GPX importés, tracés, parcours imaginaires',true],['hist','📜 Historique complet des sorties (trace détaillée de chaque sortie)',true],['cmp','🏆 Courses : classements, fatigue, historique de compétition',true],['set','🎛️ Préférences et réglages (voix, HUD, effets…)',false],['str','🟧 Lien Strava (contient tes jetons : sensible)',false]];
 function bkInner(k){const m=k.match(/^p:[^:]+:(.*)$/);return m?m[1]:k}
 function bkGroup(k){const i=bkInner(k);if(i==='v3crs'||i==='v3cur')return'crs';if(/^v3(comp|cmph|cmpf|cmpa|cmpr)$/.test(i))return'cmp';if(/^v3(set|dst|dsv|dsfx)$/.test(i))return'set';if(i==='velo3d-strava')return'str';return'prog'}
@@ -6073,6 +6073,7 @@ function bkSelHTML(){return BKG.map(([k,n,d])=>'<label style="display:flex;gap:8
 function bkSelRead(){const s={};document.querySelectorAll('#castd [data-bk]').forEach(e=>{s[e.dataset.bk]=e.checked});return s}
 // ---- application ----
 async function bkApply(o,mode){
+ try{await abSnap('avant une restauration')}catch(e){}
  try{if(mode==='replace'){const all={};BKG.forEach(([k])=>all[k]=true);const keep=await bkCollect(all);await bkDownload(keep,'avant-restauration')}}catch(e){console.warn('sauvegarde de sécurité',e)}
  const groups=new Set(o.sel||[]),rm=[],set={};
  if(mode==='replace'){for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKX.has(k)||BKX.has(bkInner(k)))continue;if(groups.has(bkGroup(k)))rm.push(k)}for(const k in o.ls)set[k]=o.ls[k]}
@@ -6107,8 +6108,51 @@ function bkPanel(){castDlg('<h2 style="margin:4px 0 8px">💾 Sauvegarde et tran
   +'<div style="background:#1c1a17;border:1px solid #3a342c;border-radius:12px;padding:10px 12px;margin:8px 0"><b>Quoi copier ?</b>'+bkSelHTML()+'</div>'
   +'<button id="bk1" style="'+castBtnOn+'">📲 Envoyer à l\'autre appareil <small>(cast connecté'+(CAST.ch&&CAST.ch.readyState==='open'?' ✓':' ✗')+')</small></button>'
   +'<button id="bk2" style="'+castBtn+'">⬇ Enregistrer un fichier de sauvegarde (.vct)</button><button id="bk3" style="'+castBtn+'">📤 Partager le fichier (messagerie, Drive, Quick Share…)</button><button id="bk4" style="'+castBtn+'">📥 Importer / restaurer un fichier .vct</button>'
-  +'<div id="bkst" style="min-height:22px;color:#e9a178;margin:6px 0"></div><p style="font-size:12.5px;opacity:.7">Sur l\'appareil qui reçoit, un choix s\'affiche : <b>Remplacer</b> (l\'appareil devient la copie ; l\'état d\'avant est téléchargé par sécurité) ou <b>Ajouter</b> (rien n\'est écrasé). L\'appli redémarre ensuite. Les préférences et le lien Strava ne sont copiés que si tu les coches.</p><button id="bkx" style="'+castBtn+'">✕ Fermer</button>',()=>{
-  $('bkx').onclick=castDlgClose;$('bk1').onclick=bkSend;$('bk2').onclick=()=>bkExport(false);$('bk3').onclick=()=>bkExport(true);$('bk4').onclick=bkPick})}
+  +'<div id="bkst" style="min-height:22px;color:#e9a178;margin:6px 0"></div><p style="font-size:12.5px;opacity:.7">Sur l\'appareil qui reçoit, un choix s\'affiche : <b>Remplacer</b> (l\'appareil devient la copie ; l\'état d\'avant est téléchargé par sécurité) ou <b>Ajouter</b> (rien n\'est écrasé). L\'appli redémarre ensuite. Les préférences et le lien Strava ne sont copiés que si tu les coches.</p><div id="abk" style="background:#1c1a17;border:1px solid #3a342c;border-radius:12px;padding:10px 12px;margin:8px 0"><b>🛟 Sauvegarde automatique</b></div><button id="bkx" style="'+castBtn+'">✕ Fermer</button>',()=>{
+  abRender();$('bkx').onclick=castDlgClose;$('bk1').onclick=bkSend;$('bk2').onclick=()=>bkExport(false);$('bk3').onclick=()=>bkExport(true);$('bk4').onclick=bkPick})}
+// ====================== sauvegarde automatique (6 déc. 2026, demande de Cyril : « que l'appli ait une sauvegarde automatique ») ======================
+// 1) COPIES INTERNES : tout le stockage local (tous les comptes : progression, parcours, courses, préférences ; sans le lien Strava), compressé, gardé dans la base
+//    IndexedDB « vct-autobk » (les AB.n dernières) ; prise au lancement si la dernière a plus de 12 h, après chaque sortie enregistrée et avant une restauration.
+//    Protège d'une fausse manœuvre (restauration, compte supprimé, bug) ; PAS d'un effacement des données de Chrome (elles partent avec).
+// 2) FICHIER .vct COMPLET (avec l'historique détaillé des sorties) enregistré dans Téléchargements après une sortie, selon le réglage (jamais / chaque sortie /
+//    1 par jour / 1 par semaine, défaut 1 par jour) : survit à l'effacement des données de Chrome et à la désinstallation.
+// 3) navigator.storage.persist() : demande à Chrome de ne pas effacer le stockage de l'appli quand la mémoire manque.
+// Réglage et dates dans localStorage.v3abk (propre à l'appareil : BKX, partagé entre comptes : PROF).
+const AB={n:7,busy:false,tm:0};
+const AB_SEL={prog:true,crs:true,cmp:true,set:true};
+function abSt(){let o={};try{o=JSON.parse(localStorage.v3abk||'{}')}catch(e){}return Object.assign({m:2,f:0,fn:0,fe:'',s:0},o)}
+function abSet(p){const o=Object.assign(abSt(),p);try{localStorage.v3abk=JSON.stringify(o)}catch(e){}return o}
+function abDb(){return new Promise((ok,ko)=>{const q=indexedDB.open('vct-autobk',1);q.onupgradeneeded=()=>q.result.createObjectStore('s',{keyPath:'t'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+async function abTx(md,f){const db=await abDb();return new Promise((ok,ko)=>{const tx=db.transaction('s',md),r=f(tx.objectStore('s'));tx.oncomplete=()=>{db.close();ok(r&&r.result)};tx.onerror=()=>{db.close();ko(tx.error)}})}
+async function abSnap(why){if(AB.busy)return false;AB.busy=true;try{const o=await bkCollect(AB_SEL);o.auto=why;const z=await bkGz(new TextEncoder().encode(JSON.stringify(o)));
+  await abTx('readwrite',st=>st.put({t:o.t,why,ver:o.ver,info:bkInfo(o),sz:z.length,z}));
+  const ks=await abTx('readonly',st=>st.getAllKeys());ks.sort((a,b)=>a-b);if(ks.length>AB.n)await abTx('readwrite',st=>{for(const k of ks.slice(0,ks.length-AB.n))st.delete(k)});
+  abSet({s:o.t});return true}catch(e){console.warn('sauvegarde automatique',e);return false}finally{AB.busy=false}}
+function abDue(){const s=abSt(),d=Date.now()-s.f;return s.m===1||(s.m===2&&d>20*3600e3)||(s.m===3&&d>6.5*864e5)}
+async function abFile(){const all={};BKG.forEach(([k])=>all[k]=k!=='str');const o=await bkCollect(all);o.auto='fichier';const n=await bkDownload(o,'auto');abSet({f:Date.now(),fn:n,fe:''});return n}
+function abIdle(){return mode==='home'&&!(typeof CMP!=='undefined'&&CMP.on)&&!(typeof VEL!=='undefined'&&VEL.on)}
+// après une sortie enregistrée (rideStore) : copie interne + fichier si c'est le moment ; reporté tant qu'on roule (pas de blocage ni de téléchargement en pleine sortie)
+function abAfterRide(){clearTimeout(AB.tm);AB.tm=setTimeout(async function go(){if(!abIdle()){AB.tm=setTimeout(go,60000);return}
+  await abSnap('après une sortie');if(abDue()){try{const n=await abFile();say('💾 Sauvegarde automatique enregistrée dans Téléchargements ('+Math.round(n/1024)+' Ko)')}catch(e){abSet({fe:String(e.message||e)})}}},4000)}
+// au lancement : protection du stockage, copie interne si la dernière a plus de 12 h
+function abBoot(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+ setTimeout(function go(){if(!abIdle()){setTimeout(go,60000);return}if(Date.now()-abSt().s>12*3600e3)abSnap('au lancement')},25000)}
+async function abRestore(t){try{const r=await abTx('readonly',st=>st.get(t));if(!r)return;const o=JSON.parse(new TextDecoder().decode(await bkGz(new Uint8Array(r.z),true)));castDlgClose();bkAsk(o,'automatique du '+new Date(r.t).toLocaleString('fr-FR'))}catch(e){mod('⚠️ Copie illisible<br><small>'+esc(e.message)+'</small>',[['OK',()=>{}]])}}
+function abAgo(t){if(!t)return'jamais';const d=(Date.now()-t)/1000;return d<90?'à l\'instant':d<5400?'il y a '+Math.round(d/60)+' min':d<129600?'il y a '+Math.round(d/3600)+' h':'il y a '+Math.round(d/86400)+' jours'}
+async function abRender(){const e=$('abk');if(!e)return;const s=abSt();let L=[];try{L=await abTx('readonly',st=>st.getAll())}catch(x){}L.sort((a,b)=>b.t-a.t);
+ let per=null;try{if(navigator.storage&&navigator.storage.persisted)per=await navigator.storage.persisted()}catch(x){}
+ const chip=(v,t)=>'<button data-abm="'+v+'" style="display:inline-block;margin:3px 4px 3px 0;padding:7px 11px;border-radius:999px;font-size:13.5px;'+(s.m===v?'border:0;background:#f0cf73;color:#1c1a17;font-weight:700':'border:1px solid #3a342c;background:#27241f;color:#f4efe6')+'">'+t+'</button>';
+ e.innerHTML='<b>🛟 Sauvegarde automatique</b>'
+  +'<div style="margin:8px 0 2px">📁 <b>Fichier complet</b> dans Téléchargements (avec l\'historique des sorties), après une sortie :</div>'
+  +chip(0,'Jamais')+chip(1,'Après chaque sortie')+chip(2,'1 par jour')+chip(3,'1 par semaine')
+  +'<div style="font-size:13px;opacity:.85;margin:4px 0">Dernier fichier : '+abAgo(s.f)+(s.f?' ('+Math.round(s.fn/1024)+' Ko, '+new Date(s.f).toLocaleString('fr-FR')+')':'')+(s.fe?' · ⚠️ '+esc(s.fe):'')+'</div>'
+  +'<div style="margin:10px 0 4px">📸 <b>Copies internes</b> (les '+AB.n+' dernières, au lancement et après chaque sortie) :</div>'
+  +(L.length?L.map(r=>'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #3a342c;padding:6px 0"><div style="flex:1;font-size:13px"><b>'+new Date(r.t).toLocaleString('fr-FR')+'</b> · '+esc(r.why||'')+' · '+Math.round((r.sz||0)/1024)+' Ko<br><small style="opacity:.75">'+(r.info||'').replace(/<br>.*$/,'').replace(/^\d+ catégories? · /,'').replace(/ · \d+ sorties détaillées/,'')+'</small></div><button data-abr="'+r.t+'" style="padding:7px 10px;border-radius:10px;border:1px solid #3a342c;background:#27241f;color:#f4efe6">♻️ Restaurer</button></div>').join(''):'<div style="font-size:13px;opacity:.7">Aucune copie pour l\'instant.</div>')
+  +'<button id="abnow" style="'+castBtn+'padding:9px 12px">📸 Faire une copie maintenant</button>'
+  +'<div style="font-size:12.5px;opacity:.7">Les copies internes restent dans l\'appli : elles protègent d\'une fausse manœuvre, pas d\'un effacement des données de Chrome. Pour ça, garde les fichiers .vct (Téléchargements) ou copie-les ailleurs (Drive…). '+(per===true?'🔒 Stockage protégé par Chrome.':per===false?'⚠️ Stockage non protégé : Chrome peut l\'effacer si l\'appareil manque de place.':'')+'</div>';
+ e.querySelectorAll('[data-abm]').forEach(b=>b.onclick=()=>{abSet({m:+b.dataset.abm});abRender()});
+ e.querySelectorAll('[data-abr]').forEach(b=>b.onclick=()=>abRestore(+b.dataset.abr));
+ $('abnow').onclick=async()=>{$('abnow').textContent='Copie en cours…';await abSnap('à la main');abRender()}}
 // ====================== cast téléphone ⇄ tablette, v2 (27 nov. 2026, demande de Cyril : « affichage identique et interactif, tout piloter depuis la tablette, un code unique et permanent ») ======================
 // Le TÉLÉPHONE fait tout tourner (3D, simulation, interface). La TABLETTE est un écran à distance :
 //  • la 3D arrive en vidéo (WebRTC, canvas.captureStream) ;
@@ -10369,7 +10413,7 @@ async function strUpload(fit,name,desc,onStep){const tok=await strAccess();const
 const RDB={p:null};
 function rdb(){return RDB.p||(RDB.p=new Promise((ok,ko)=>{try{const q=indexedDB.open(PROF.db(),1);q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'t0'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}}))}
 async function rdbDo(mode,f){const db=await rdb();return new Promise((ok,ko)=>{const tx=db.transaction('r',mode),r=f(tx.objectStore('r'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error)})}
-function rideStore(R,n){if(!R||!R.pts||R.pts.length<10)return;rdbDo('readwrite',st=>st.put({t0:R.t0,mode:R.mode,asc:Math.round(R.asc||0),wkn:R.wkn||'',n:n||R.n||'',
+function rideStore(R,n){if(!R||!R.pts||R.pts.length<10)return;setTimeout(abAfterRide,0);rdbDo('readwrite',st=>st.put({t0:R.t0,mode:R.mode,asc:Math.round(R.asc||0),wkn:R.wkn||'',n:n||R.n||'',
  bl:R.bl||null,course:R.course||null,p:R.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+(+q.alt).toFixed(1),+(+q.dist).toFixed(1),+(+q.spd).toFixed(2),q.pw,q.hr,q.cad])})).catch(e=>say('Historique : sortie non gardée ('+e.message+')'))}
 async function rideGet(t0){const J=await rdbDo('readonly',st=>st.get(t0));if(!J)return null;
  return{t0:J.t0,mode:J.mode,asc:J.asc,wkn:J.wkn,n:J.n,bl:J.bl||null,course:J.course||null,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8]}))}}
@@ -11051,7 +11095,7 @@ const _PS2={},_PS3={};
  // dernier parcours choisi (ou ancien GPX) ; sinon le monde attend qu'un parcours soit choisi
  let okC=false;try{for(const k of['v3gpxe','v3gpxn','v3gpx'])delete localStorage[k];if(CRS.cur)okC=setCourse(NET.E.map(E=>[E.id,1]),CRS.cur.name)}catch(e){console.warn('parcours',e)}
  if(!okC)ldSet('crs','Aucun parcours : Rouler → Importer un GPX',0);
- afterAcc(recOfferSaved);netCheck();{const b=$('boot');if(b){if(IN.on)b.remove();else{b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),600)}}}try{if(localStorage.v3diag==='1')diagStart()}catch(e){}requestAnimationFrame(loop);try{introGo()}catch(e){console.warn('film',e)}try{setTimeout(castAuto,3500)}catch(e){}if(PROF.switched)setTimeout(()=>say('Compte : '+PROF.me().name),1500);if(PROF.err)setTimeout(()=>say(PROF.err),1500)}
+ afterAcc(recOfferSaved);abBoot();netCheck();{const b=$('boot');if(b){if(IN.on)b.remove();else{b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),600)}}}try{if(localStorage.v3diag==='1')diagStart()}catch(e){}requestAnimationFrame(loop);try{introGo()}catch(e){console.warn('film',e)}try{setTimeout(castAuto,3500)}catch(e){}if(PROF.switched)setTimeout(()=>say('Compte : '+PROF.me().name),1500);if(PROF.err)setTimeout(()=>say(PROF.err),1500)}
 // accès Internet et Bluetooth : un aperçu de fichier (appli Claude, gestionnaire de fichiers…) bloque souvent les deux
 async function netCheck(){let net=false;try{await fetchT('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/0/0/0.png',{},12000);net=true}catch(e){}
  const bt=!!navigator.bluetooth;if(net&&bt)return;
