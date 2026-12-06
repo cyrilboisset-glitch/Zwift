@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='06/12/2026 · cn';const ERRL=[];
+const VCT_VER='06/12/2026 · co';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2863,6 +2863,8 @@ function setupRegions(){for(const M of[MOS_MID,MOS_FAR,MOS_RING])if(M&&M.tex)M.t
  REG.mid={x0:Math.ceil(m.x0/MT)*MT,x1:Math.floor(m.x1/MT)*MT,z0:Math.ceil(m.z0/MT)*MT,z1:Math.floor(m.z1/MT)*MT}}
 // couleur de sol procédurale (secours sans photo)
 const PAL_F=[[118,150,72],[134,160,80],[160,168,92],[176,166,112],[150,126,88],[98,132,62],[184,178,120],[126,142,70]];
+// part de forêt peinte sur le sol de la Montagne (0 à 1) : pentes, grandes taches, rien au-dessus de 1 700–2 000 m ; les arbres 3D suivent la même carte (genCell)
+function montForest(x,z,h,sl){return clamp(sm(.1,.25,sl+(fbm(x/400,z/400,3)-.5)*.2)+(fbm(x/250,z/250,3)>.64?.9:0),0,1)*(1-sm(1700,2000,h))}
 function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux bords fondus et déformés (plus d'angles), plus de contraste et de vibrance
  const e=20,gx=(ground(x+e,z)-ground(x-e,z))/(2*e),gz=(ground(x,z+e)-ground(x,z-e))/(2*e),h=ground(x,z),sl=Math.hypot(gx,gz);
  const wx=x+(fbm(x/260+3.1,z/260,2)-.5)*150,wz=z+(fbm(x/260,z/260+7.7,2)-.5)*150;// bords des taches déformés
@@ -2870,7 +2872,7 @@ function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux
  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const px=xi+i+ih3(xi+i,zi+j,3)*.9,pz=zi+j+ih3(xi+i,zi+j,4)*.9,d=Math.sqrt((px-cx)**2+(pz-cz)**2),w=Math.exp(-d*d*9);// mélange doux entre taches voisines
   const q=PAL_F[(ih3(xi+i,zi+j,5)*PAL_F.length)|0];cr+=q[0]*w;cg+=q[1]*w;cb+=q[2]*w;wt+=w}
  let c=[cr/wt,cg/wt,cb/wt];{const t=sm(850,1000,h);c=[c[0]*(1-t)+108*t,c[1]*(1-t)+128*t,c[2]*(1-t)+66*t]}
- const forest=clamp(sm(.1,.25,sl+(fbm(x/400,z/400,3)-.5)*.2)+(fbm(x/250,z/250,3)>.64?.9:0),0,1)*(1-sm(1700,2000,h));
+ const forest=montForest(x,z,h,sl);
  const au=sm(.55,.66,fbm(x/90,z/90,2)),fc=[40+46*au,64+20*au,34+10*au];c=c.map((v,k)=>v*(1-forest)+fc[k]*forest);
  if(h>1900){const t=sm(1900,2300,h);c=c.map((v,k)=>v*(1-t)+[132,128,110][k]*t)}
  {const sn=1750+(fbm(x/300,z/300,3)-.5)*280;if(h>sn-260){const steep=sm(.55,.95,sl),t=sm(sn-90,sn+130,h)*(1-steep);c=c.map((v,k)=>v*(1-t)+[238,242,250][k]*t);
@@ -3405,15 +3407,15 @@ function* buildFurniture(c){let t0=performance.now();const ch=CHUNKS[c],Ed=NET.E
     const fx=p[0]-TX[i]*.07,fz=p[2]-TZ[i]*.07;if(s2>0)gb.box(fx,p[1]+.66,fz,.05,.16,.012,r,Or,6,true);else{gb.box(fx,p[1]+.62,fz,.04,.04,.012,r,W,6);gb.box(fx,p[1]+.74,fz,.04,.04,.012,r,W,6)}}
    // borne kilométrique (côté droit)
    if(Math.round(sd)%1000<SEG&&sd>100){const p=P(i,5.6,null),r=ry(i);gb.box(p[0],p[1]-.2,p[2],.36,.82,.18,r,W,4);gb.box(p[0],p[1]+.55,p[2],.37,.2,.19,r,Ye,6)}
-   // glissières là où ça tombe
-   for(const s2 of[-1,1]){const drop=H[i]-Math.min(hT(X[i]-TZ[i]*s2*9,Z[i]+TX[i]*s2*9),hT(X[i]-TZ[i]*s2*14,Z[i]+TX[i]*s2*14));
+   // glissières là où ça tombe (pas en Montagne : retirées le 06/12/2026, demande de Cyril)
+   if(!MONT)for(const s2 of[-1,1]){const drop=H[i]-Math.min(hT(X[i]-TZ[i]*s2*9,Z[i]+TX[i]*s2*9),hT(X[i]-TZ[i]*s2*14,Z[i]+TX[i]*s2*14));
     const drop2=H[i+1]-Math.min(hT(X[i+1]-TZ[i+1]*s2*9,Z[i+1]+TX[i+1]*s2*9),hT(X[i+1]-TZ[i+1]*s2*14,Z[i+1]+TX[i+1]*s2*14));
     if(drop>2.6&&drop2>2.6&&!nearOther(X[i]-TZ[i]*s2*5,Z[i]+TX[i]*s2*5)){const o=s2*4.95,a0=P(i,o,.42),b0=P(i+1,o,.42),a1=P(i,o,.74),b1=P(i+1,o,.74);
      if(s2>0)gb.quad(a1,b1,b0,a0,Gv,[sd/2,0,SD[i+1]/2,.3],5);else gb.quad(b1,a1,a0,b0,Gv,[sd/2,0,SD[i+1]/2,.3],5);
      const t0=P(i,o-s2*.05,.75),t1=P(i+1,o-s2*.05,.75);gb.quad(a1,b1,t1,t0,Gv,[0,0,1,1],5);
      if(i%1===0&&Math.round(sd)%4<SEG){const q=P(i,o+s2*.12,null);gb.box(q[0],q[1]-.3,q[2],.1,1.05,.08,ry(i),CA(0x8f9499),6)}}}
-   // clôtures des prés (bois à deux lisses ou piquets et fils), par tronçons de 140 m d'un côté ou de l'autre
-   for(const s2 of[-1,1]){const blk=Math.floor(sd/140),hh=ih(Ed.id*13+blk,s2>0?3:9);if(hh>.3)continue;const o=s2*(6.6+ih(Ed.id,blk)*1.6),wood=hh<.18;
+   // clôtures des prés (bois à deux lisses ou piquets et fils), par tronçons de 140 m d'un côté ou de l'autre (pas en Montagne)
+   if(!MONT)for(const s2 of[-1,1]){const blk=Math.floor(sd/140),hh=ih(Ed.id*13+blk,s2>0?3:9);if(hh>.3)continue;const o=s2*(6.6+ih(Ed.id,blk)*1.6),wood=hh<.18;
     const a=P(i,o,null),b=P(i+1,o,null);if(Math.abs(a[1]-H[i])>2.2||nearOther(a[0],a[2])||nearOther(b[0],b[2]))continue;const mk=maskAt(a[0],a[2]);if(mk>=253||(mk>=1&&mk<=3)||seaAt(a[0],a[2]))continue;
     const r2=Math.atan2(b[0]-a[0],b[2]-a[2]),L=Math.hypot(b[0]-a[0],b[2]-a[2]),mx2=(a[0]+b[0])/2,mz2=(a[2]+b[2])/2,my2=(a[1]+b[1])/2;
     if(wood){gb.box(a[0],a[1]-.3,a[2],.11,1.42,.11,r2,FW,6);for(const y of[.45,.9])gb.box(mx2,my2+y,mz2,.045,.11,L+.06,r2,FW2,6)}
@@ -3618,6 +3620,7 @@ function releaseGroup(G){if(!G)return;G.traverse(o=>{if(o.isInstancedMesh){const
 // ---- génération par cellule de 256 m ----
 const VEG={cells:new Map(),ver:1,lp:V(1e9,0,1e9),count:0};
 const _pc=[0,0,0],FOREST_K=.05;
+let MONT_TK=.12;// Montagne : part des points de la grille de 6,4 m plantés dans les forêts peintes (réglée pour compenser les glissières et clôtures retirées ; doit rester ≥ 0,035, seuil des arbres isolés)
 // végétation légère (fin octobre 2026, demande de Cyril) : quelques arbres simples (5 % des massifs, haies et vergers à moitié,
 // arbres isolés dans les prés), herbe courte ; pas d'arbres déduits de la photo (lecture des photos coûteuse sur tablette)
 const NOVEG=false,VLIGHT=true;
@@ -3637,6 +3640,8 @@ function genCell(a,b){const r=rng(a*73856093^b*19349663^0x5bd1e995),M=cellMask(a
   let kind=0,p=0,sc=1;// kind 1 feuillu, 2 conifère, 3 peuplier, 4 arbuste
   if(code){if(code===VT.dec){kind=1;p=.82}else if(code===VT.con){kind=2;p=.85}else if(code===VT.mix){kind=rc<.5?1:2;p=.82}else if(code===VT.open){kind=rc<.6?1:2;p=.4}
    else if(code===VT.hedge){kind=rc<.85?4:1;p=.95;sc=.6}else if(code===VT.orch){kind=4;p=.5;sc=.7}else if(code===VT.pop){kind=3;p=.75}else if(code===VT.heath){kind=4;p=.35;sc=.5}}
+  else if(MONT&&rr<MONT_TK){const h0=ground(x,z),fo=montForest(x,z,h0,Math.hypot(ground(x+20,z)-ground(x-20,z),ground(x,z+20)-ground(x,z-20))/40);// Montagne : arbres là où le sol est peint en forêt (06/12/2026)
+   if(fo>.25){kind=rc<.18+.72*sm(650,1350,h0)?2:1;p=MONT_TK*fo}else if(vn(x/90,z/90)>.58){kind=rc<.15?2:1;p=.035}}
   else if(VLIGHT){if(vn(x/90,z/90)>.58){kind=rc<.15?2:1;p=.035}}// quelques arbres isolés dans les prés, en bosquets
   else{let ok=clipPix(x,z,_pc);if(!ok)ok=mosPix(MOS_MID,x,z,_pc);
    if(ok){photoAny=true;const c=classifyPix(_pc);if(c){kind=c===2?2:(rc<.1?2:1);p=.62;sc=.75}}
