@@ -1136,7 +1136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='07/12/2026 · cv';const ERRL=[];
+const VCT_VER='07/12/2026 · cw';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -4746,6 +4746,14 @@ function tubeAB(a,b,r1,r2,sides,mat,ell){const d=b.clone().sub(a),L=d.length(),g
  const m=new T.Mesh(g,mat);m.position.copy(a);m.quaternion.setFromUnitVectors(UP,d.normalize());return m}
 function curveTube(pts,r,mat,seg,closed){const c=new T.CatmullRomCurve3(pts,!!closed,'centripetal');return new T.Mesh(new T.TubeGeometry(c,sg(seg||48),r,sg(10),!!closed),mat)}
 // tube profilé (17 nov. 2026) : section aéro (nez arrondi, arrière tronqué) qui varie le long d'un chemin ; sec(t) -> [demi-largeur, nez, arrière, largeur de la troncature 0..1]
+// cocotte (07/12/2026 · cw) : corps arrondi (section « super-ellipse ») de z 0,496 à 0,563, bouts refermés, fait pour remplir le creux de la main
+function hoodGeo(s2){const NR=sg(16),NZ=sg(16),pts=[],ix=[],K=(A,t)=>{const n=A.length-1,u=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(u)),f=u-i,g=f*f*(3-2*f);return A[i]+(A[i+1]-A[i])*g};
+ const TOP=[.857,.864,.866,.861,.855],BOT=[.835,.832,.83,.83,.832],HW=[.0108,.0125,.013,.0128,.012],XC=[.211,.212,.212,.2125,.213],pe=2/2.4;
+ for(let i=0;i<=NZ;i++){const t=i/NZ,z=.496+.067*t,sF=t>.8?Math.sqrt(Math.max(0,1-((t-.8)/.2)**2)):1,sB=t<.1?Math.sqrt(Math.max(0,1-((.1-t)/.1)**2)):1,sc=Math.min(sF,sB);
+  const tp=K(TOP,t),bt=K(BOT,t),yc=(tp+bt)/2,hh=(tp-bt)/2*sc,hw=K(HW,t)*sc,xc=K(XC,t);
+  for(let j=0;j<NR;j++){const a=j/NR*6.2832,c=Math.cos(a),sn=Math.sin(a),x=hw*Math.sign(c)*Math.abs(c)**pe,y=hh*Math.sign(sn)*Math.abs(sn)**pe*(sn>0?1:.94);pts.push(s2*(xc+x),yc+y,z)}}
+ for(let i=0;i<NZ;i++)for(let j=0;j<NR;j++){const j1=(j+1)%NR,a=i*NR+j,b=a+NR,c=i*NR+j1,d=b-j+j1;s2>0?ix.push(a,c,b,c,d,b):ix.push(a,b,c,c,b,d)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(ix);g.computeVertexNormals();return g}
 function loft(P,sec,mat,o){o=o||{};const c=P.length>2?new T.CatmullRomCurve3(P,false,'centripetal'):new T.LineCurve3(P[0],P[1]),NS=o.ns||sg(P.length>2?20:10),M=o.m||sg(22),t0=o.t0||0,t1=o.t1===undefined?1:o.t1,a0=o.a0===undefined?Math.PI:o.a0,a1=o.a1===undefined?3*Math.PI:o.a1,off=o.off||0;
  const ref=(o.ref||XREF).clone().multiplyScalar(o.rv?-1:1),pos=[],uv=[],ix=[],tg=V(),sd=V(),ch=V(),p=V();
  for(let i=0;i<=NS;i++){const t=t0+(t1-t0)*i/NS;c.getPoint(t,p);c.getTangent(t,tg);sd.copy(ref).addScaledVector(tg,-ref.dot(tg)).normalize();ch.crossVectors(tg,sd);
@@ -4917,16 +4925,20 @@ function buildBike(pl){const G=new T.Group(),{BB,RA,FA,ST,HT,HB}=BK;let decal=nu
  const RB=new T.Group();G.add(RB);const addR=m=>{m.castShadow=true;m.receiveShadow=true;RB.add(m);return m};// cintre de route (caché en contre-la-montre, 30 nov. 2026)
  addR(loft([V(-.172,.8455,.5),V(-.09,.845,.496),V(0,.845,.495),V(.09,.845,.496),V(.172,.8455,.5)],t=>{const e=Math.abs(t-.5)*2,k=sm(.72,1,e);return[L2(.0092,.0122,k),L2(.02,.0122,k),L2(.024,.0122,k)]},blkM,{ref:UP,ns:24}));
  const tape=pl?KM.tape:stdM(0x141416,.7,.05),LEV=[null,null];
- for(const s2 of[-1,1]){const pts=[V(0,.845,.495),V(s2*.12,.845,.497),V(s2*.2,.846,.51),V(s2*.214,.848,.55),V(s2*.216,.84,.585),V(s2*.218,.8,.607),V(s2*.22,.745,.592),V(s2*.22,.722,.552),V(s2*.22,.722,.51)].slice(1);pts.unshift(V(s2*.168,.8455,.5));addR(curveTube(pts,.0122,tape,64));// ruban à partir de l'extérieur du dessus
-  {const hM=stdM(0x16171a,.62,.05),hood=new T.Mesh(new T.CapsuleGeometry(.0145,.05,4,sg(14)),hM);hood.scale.set(.82,1,1.05);hood.position.set(s2*.214,.857,.585);hood.rotation.x=1.05;addR(hood);
-   const horn=new T.Mesh(new T.SphereGeometry(.0125,sg(12),sg(8)),hM);horn.scale.set(.75,1.1,.9);horn.position.set(s2*.214,.884,.613);addR(horn);
-   const rib=new T.Mesh(new T.BoxGeometry(.004,.004,.05),stdM(0x2b2c30,.4,.3));rib.position.set(s2*(.214-.0115),.857,.585);rib.rotation.x=1.05-Math.PI/2;addR(rib)}
-  {// levier de frein articulé autour de son axe (haut de la cocotte) + deux boutons de vitesse façon Di2 sur sa face intérieure (07/12/2026 · cs)
-   const P0=V(s2*.214,.862,.614),lv=new T.Group();lv.position.copy(P0);RB.add(lv);
-   const bl=curveTube([V(s2*.214,.86,.62),V(s2*.218,.82,.632),V(s2*.222,.77,.625),V(s2*.224,.74,.606)].map(q=>q.sub(P0)),.0055,stdM(0x1d1e22,.3,.6),16);bl.castShadow=true;lv.add(bl);
-   const bm=stdM(0x3a3c42,.4,.35),bt=[];for(const[y,z,h]of[[.818,.6335,.017],[.79,.6315,.011]]){const b=new T.Mesh(new T.BoxGeometry(.0042,h,.0088),bm);b.position.set(s2*.2115,y,z).sub(P0);b.userData.x0=b.position.x;lv.add(b);bt.push(b)}
+ // cocottes, leviers et cintre redessinés autour de la main (07/12/2026 · cw, demande de Cyril : « que les cocottes s'alignent parfaitement avec les mains ») :
+ // position de la main mesurée sur le banc (paume à y ≈ 0,868, jointures à z ≈ 0,55, doigts enroulés vers le bas à z ≈ 0,58, bouts à z ≈ 0,556, y ≈ 0,82) ;
+ // la cocotte remplit le creux de la main (sous la paume et les jointures, devant à z 0,563), le bec sort côté intérieur entre le pouce et l'index,
+ // le levier descend devant la cocotte, à l'intérieur de l'enroulement des doigts (ils reposent dessus), le cintre plonge derrière le bout des doigts
+ for(const s2 of[-1,1]){const pts=[V(s2*.168,.8455,.5),V(s2*.2,.846,.51),V(s2*.212,.845,.522),V(s2*.215,.838,.532),V(s2*.217,.82,.536),V(s2*.218,.8,.543),V(s2*.22,.778,.558),V(s2*.22,.758,.575),V(s2*.22,.742,.578),V(s2*.22,.728,.56),V(s2*.22,.722,.535),V(s2*.22,.722,.51)];addR(curveTube(pts,.0122,tape,64));// ruban à partir de l'extérieur du dessus
+  {const hM=stdM(0x16171a,.62,.05),hood=new T.Mesh(hoodGeo(s2),hM);addR(hood);
+   const hp=[V(s2*.2,.851,.552),V(s2*.19,.86,.566),V(s2*.18,.871,.576),V(s2*.173,.881,.581)],hn=curveTube(hp,.0072,hM,16);addR(hn);// bec côté intérieur
+   const tip=new T.Mesh(new T.SphereGeometry(.0084,sg(12),sg(8)),hM);tip.scale.set(.9,1.12,1);tip.position.copy(hp[3]);addR(tip)}
+  {// levier de frein articulé autour de son axe (haut, devant la cocotte) + deux boutons de vitesse façon Di2 sur sa face intérieure (07/12/2026 · cs, déplacés en cw)
+   const P0=V(s2*.212,.866,.566),lv=new T.Group();lv.position.copy(P0);RB.add(lv);
+   const bl=curveTube([V(s2*.212,.864,.568),V(s2*.213,.845,.5705),V(s2*.214,.825,.5725),V(s2*.216,.8,.58),V(s2*.219,.775,.592),V(s2*.221,.752,.6),V(s2*.222,.738,.6)].map(q=>q.sub(P0)),.0055,stdM(0x1d1e22,.3,.6),16);bl.castShadow=true;lv.add(bl);
+   const bm=stdM(0x3a3c42,.4,.35),bt=[];for(const[y,z,h]of[[.842,.5705,.016],[.817,.574,.011]]){const b=new T.Mesh(new T.BoxGeometry(.0042,h,.0088),bm);b.position.set(s2*.2052,y,z).sub(P0);b.userData.x0=b.position.x;lv.add(b);bt.push(b)}
    LEV[s2>0?0:1]={g:lv,b:bt,s2}}
-  addR(curveTube([V(s2*.205,.85,.57),V(s2*.15,.84,.52),V(s2*.06,.8,.47),V(s2*.02,.74,.44)],.0025,blkM,20))}
+  addR(curveTube([V(s2*.205,.836,.53),V(s2*.15,.83,.505),V(s2*.06,.8,.47),V(s2*.02,.74,.44)],.0025,blkM,20))}
  // compteur
  const gps=new T.Mesh(new T.BoxGeometry(.05,.015,.075),blkM);gps.position.set(0,.862,.56);gps.rotation.x=-.12;add(gps);
  const scr=new T.Mesh(new T.PlaneGeometry(.042,.06),pl?new T.MeshBasicMaterial({map:compInit()}):new T.MeshBasicMaterial({color:0x2b6a52}));scr.rotation.x=-Math.PI/2-.12;scr.position.set(0,.8705,.56);G.add(scr);
@@ -5345,7 +5357,7 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  if(bk.drv&&bk.drv.to)drvTick(bk,dt)}
 // ---- doigts : freinage et appui sur les boutons de vitesse (07/12/2026 · cs) ----
 // BHK : petit glissement de la main en freinant (cocottes h…, bas du cintre d…) ; FPK : angles des doigts (radians) ajoutés à la pose de repos
-const BHK={hz:.016,hy:.003,dz:.006,dy:.002},FPK={r:[[-.35,.25,.3],[-1.3,.8,0]],p:[[.22,.18,.2],[.15,.2,.25]],lv:.24};
+const BHK={hz:.004,hy:-.004,dz:.006,dy:.002},FPK={r:[[.06,.12,.1],[-1.3,.8,0]],p:[[.2,.16,.18],[.15,.2,.25]],lv:.13};// cw : les doigts reposent déjà sur le levier ; au freinage ils glissent un peu plus bas et le tirent (course du levier 0,13 rad)
 const _FD=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
 function fingPose(Rd,k,s2,r,dr,SH,dt,op,gw){op=op||0;gw=gw||0;const FG=Rd.fg[k],D=_FD,L=Rd.bike.lev&&Rd.bike.lev[k];for(const d of D)d[0]=d[1]=d[2]=d[3]=0;
  // levier : suit la traction des doigts avec un ressort (léger rebond au relâchement)
