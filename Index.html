@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='06/12/2026 · co';const ERRL=[];
+const VCT_VER='07/12/2026 · cp';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2036,7 +2036,7 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
 function fxSet(v){SET.fx=v;ssave();say('Effets visuels : '+['aucun','doux','max'][fxLevel()])}
 const _FARH=[];
-function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
+function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
  cam.near=SPLIT*.985;cam.far=160000;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=false;
  {const hid=_FARH;hid.length=0;const hide=g=>{if(g&&g.visible&&g.position.distanceToSquared(cam.position)<40000){g.visible=false;hid.push(g)}};hide(R);for(const n of NPCS)hide(n.R);
   // l'herbe (au plus 80 m autour de la caméra) est entièrement dans la passe proche : inutile de l'envoyer à la passe lointaine (plan proche à 256 m)
@@ -2067,6 +2067,22 @@ TXR.detK=pixels(512,512,(x,y,o)=>{const u=x/512,v=y/512;
  o[0]=r*255;o[1]=g*255;o[2]=b*255;o[3]=255});
 TXR.det=texOf(TXR.detK,false,true);
 CLU.tN.value=SKYU.tN.value=TXR.det;
+// ---- ombres des nuages (7 déc. 2026) : chaque point éclairé (sol, route, arbres, bâtiments, cyclistes) regarde vers le soleil jusqu'à la couche de nuages
+// et lit la même texture que les nuages du ciel (2 lectures sur 4 octaves, bord adouci) : seule la lumière directe du soleil est retirée (le ciel éclaire toujours).
+// Branché une fois dans les chunks de three.js (lights_fragment_begin) et dans les uniformes des matières éclairées ; les valeurs sont partagées
+// (clone() renvoie le même objet) et mises à jour à chaque image par cshTick. Force 0 = rien n'est calculé (nuit, Space, nuages masqués, accueil).
+const CSA=new T.Vector4(0,0,0,.52),CSB=new T.Vector4(),CST=TXR.det.clone();CSA.clone=CSB.clone=function(){return this};CST.clone=()=>CST;
+(()=>{const C=T.ShaderChunk;
+ C.lights_pars_begin='uniform vec4 uCSA,uCSB;uniform sampler2D tCS;\n'+C.lights_pars_begin;
+ C.lights_fragment_begin+=`
+if(uCSA.z>0.){vec3 cw=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec2 cp=(cw.xz+uCSB.xy*max(uCSB.z-cw.y,0.))*.000045+uCSA.xy;
+ float cf=texture2D(tCS,cp).g*.5+texture2D(tCS,cp*2.07+.3).g*.27+.115,csh=1.-uCSA.z*smoothstep(uCSA.w-.04,uCSA.w+.17,cf);
+ reflectedLight.directDiffuse*=csh;reflectedLight.directSpecular*=csh;}
+`;
+ for(const k of ['lambert','phong','standard','physical','toon'])if(T.ShaderLib[k])Object.assign(T.ShaderLib[k].uniforms,{uCSA:{value:CSA},uCSB:{value:CSB},tCS:{value:CST}});})();
+function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
+ CSA.z=on?.8*sm(2,14,ELEV):0;if(!on)return;CSA.x=CLU.uT.value*.0012;CSA.y=CLU.uT.value*.0005;CSA.w=CLU.uCov.value;
+ const sy=Math.max(SUN.y,.17);CSB.set(SUN.x/sy,SUN.z/sy,CLOUD_Y,0)}
 
 // route : 8.2 m de large (u), 26 m de long (v). Allégée (fin octobre 2026) : 128 × 512 px, bruit simple, marquages en aplats, filtrage anisotrope ≤ 4
 function roadTexK(mode){const W=128,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
@@ -6581,7 +6597,7 @@ function regRender(){const box=document.querySelector('#s-reg .cards');box.inner
  hcard(box,'🖥️ Graphismes','Qualité actuelle : '+QPRE[QK].n+(SET.autoQ===0?'':' · automatique'),()=>mod('Qualité graphique<br><small>Actuelle : '+QPRE[QK].n+'. Changement immédiat, sans recharger.</small>',
   ['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, animaux, passants…)',showMenu],['✨ Effets visuels : '+['aucun','doux','max'][fxLevel()],()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Annuler',()=>{}]])))}
 // ---- éléments affichés (19 nov. 2026, demande de Cyril) : arbres, herbe, animaux, passants, autres cyclistes, nuages ; gardé dans SET.show ----
-const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['bld','🏠 Bâtiments (maisons, immeubles, églises)']];
+const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['cshad','🌥️ Ombres des nuages sur le sol'],['bld','🏠 Bâtiments (maisons, immeubles, églises)']];
 var CMPLT=null;// éléments coupés pendant une course en Montagne (ferme, sauvages, passants, herbe)
 function SHW(k){if(CMPLT&&CMPLT.indexOf(k)>=0)return false;return !(typeof SET!=='undefined'&&SET.show&&SET.show[k]===0)}
 function showSet(k,v){SET.show=Object.assign({},SET.show||{});SET.show[k]=v?1:0;ssave();if(k==='trees')VEG.lp.set(1e9,0,1e9);if(k==='bld')BLD.lp.set(1e9,0,1e9)}
