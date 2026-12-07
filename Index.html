@@ -1136,7 +1136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='07/12/2026 · ct';const ERRL=[];
+const VCT_VER='07/12/2026 · cu';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5202,6 +5202,9 @@ function makeRiderInst(o){o=o||{};const R=new T.Group();R.rotation.order='YXZ';
 function makeRider(){const inst=makeRiderInst();Object.assign(RIDER,inst);return inst.R}
 // ---- animation (pédalage dans le bon sens, danseuse, position aéro, roue libre) ----
 const _H=V(),_A=V(),_K=V(),_t1=V(),_t2=V(),_pole=V(),_prf=V(),_q2=new T.Quaternion();
+// prise des mains (ct2) : a / da = rotation autour de l'avant-bras sur les cocottes / en bas du cintre (rad), fa = part portée par l'avant-bras,
+// ox oy oz / dox doy doz = décalage de la main (m, x vers l'extérieur) pour que la paume tournée vers l'intérieur reste contre la cocotte
+const HG={a:Math.PI/2,da:Math.PI/2,fa:.5,ox:.02,oy:-.012,oz:0,dox:.014,doy:0,doz:0,tz:-.9,tx:.35};// tz, tx : pouce replié par-dessus la cocotte, côté intérieur
 function ik2(H,A,L1,L2,pole,K){const d=_t1.copy(A).sub(H),dl=Math.min(d.length(),L1+L2-1e-4);d.normalize();const a=(L1*L1-L2*L2+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,L1*L1-a*a));
  _t2.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();K.copy(H).addScaledVector(d,a).addScaledVector(_t2,h);
  if(A.distanceTo(H)>L1+L2){A.copy(H).addScaledVector(d,L1+L2-1e-4)}return K}
@@ -5314,14 +5317,18 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
   const ttE=Rd.ttf*(1-ue),tth=Rd.ttf*(1-uh),tfh=Rd.tf*(1-uh)*(1-tth),arc=Math.min(1,Rd.ttf+Rd.tf)*Math.sin(Math.PI*uh);
   const pa=pk*(.02+.12*hard+.1*uR)*(1-ttE)*Math.sin(th+(k?0:Math.PI));// on tire sur le cintre du côté de la jambe qui pousse : l'épaule descend vers la main, le coude fléchit et s'ouvre (plus marqué à l'effort et en danseuse)
   _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttE)).addScaledVector(cy,.13).addScaledVector(cz,-.01+.012*pa);
-  const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;{const bh=Rd.bR*(1-tth);hand.z+=bh*lerp(BHK.hz,BHK.dz,tfh);hand.y+=bh*lerp(BHK.hy,BHK.dy,tfh)}const fu=FID.k===k?fidB:0;hand.y+=.016*fu;hand.z-=.011*fu;hand.x+=.004*fu;hand.x*=s2;hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
+  const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;{const bh=Rd.bR*(1-tth);hand.z+=bh*lerp(BHK.hz,BHK.dz,tfh);hand.y+=bh*lerp(BHK.hy,BHK.dy,tfh)}const fu=FID.k===k?fidB:0;hand.y+=.016*fu;hand.z-=.011*fu;hand.x+=.004*fu;{const w=1-tth,u0=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,es=u0>=0?sm(0,.3,u0)*(1-sm(.62,1,u0)):0;hand.x+=lerp(HG.ox,HG.dox,tfh)*w;hand.y+=lerp(HG.oy,HG.doy,tfh)*w-.014*es;hand.z+=lerp(HG.oz,HG.doz,tfh)*w+.006*es}/* vitesse : la main descend un peu pour que l'index atteigne le bouton */hand.x*=s2;hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
   const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tfh),.03,tth)+.02*arc,lerp(lerp(-.09,-.055,tfh),-.07,tth)));// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
   const vw=Rd.vc?vicArm(Rd,k,s2,_sh[k],hand,wrist):0;
   _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));_pole.x+=s2*pa*.9;if(vw>0&&Rd.vs)_pole.lerp(Rd.vs[k].pole,vw);const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
-  setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));setBone(BI['fa'+sd],el,_t1.copy(wrist).sub(el));_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh),0));
-  {const u2=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,pr=u2>=0?.17*sm(0,.3,u2)*(1-sm(.62,1,u2)):0,pf=.08*fu;// changement de vitesse : le poignet tourne vers l'intérieur pour que l'index passe derrière le levier
-   if(pr||pf){_t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,s2*(pr-pf));setBone(BI['hd'+sd],wrist,_t1,_prf)}else setBone(BI['hd'+sd],wrist,_t1)}
-  if(Rd.fg)fingPose(Rd,k,s2,Rd.bR*(1-tth),tfh,SHA,dt,fu)}
+  // prise « poignée de main » (07/12/2026 · ct2, demande de Cyril) : sur les cocottes (et en bas du cintre) la main est tournée de 90° autour de l'avant-bras,
+  // paume vers l'intérieur, pouce à l'intérieur de la cocotte, doigts qui l'entourent par l'avant (avant : main à plat dessus, paume vers le bas) ;
+  // la moitié de la rotation est portée par l'avant-bras (pas de poignet tordu) ; rien sur les rallonges de chrono ni pendant une célébration
+  const ha=-s2*lerp(HG.a,HG.da,tfh)*(1-tth)*(1-vw);
+  setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));_t1.copy(wrist).sub(el);_t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha*HG.fa);setBone(BI['fa'+sd],el,_t1,_prf);_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh),0));
+  {const u2=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,pr=u2>=0?.17*sm(0,.3,u2)*(1-sm(.62,1,u2)):0,pf=.08*fu;// changement de vitesse : le poignet tourne un peu pour que l'index passe derrière le levier
+   _t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha+s2*(pr-pf));setBone(BI['hd'+sd],wrist,_t1,_prf)}
+  if(Rd.fg)fingPose(Rd,k,s2,Rd.bR*(1-tth),tfh,SHA,dt,fu,(1-tth)*(1-vw))}
  // jambes : cheville au-dessus de la pédale, angle du pied qui varie (talon qui descend à 3 h)
  for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',a=th+(k?0:Math.PI),phi=.32+.14*Math.sin(a+2.1)+uP*.1;
   const P=_ped[k];const ank=_ank[k].set(P.x,P.y+.12*Math.sin(phi)+.095*Math.cos(phi),P.z-.12*Math.cos(phi)+.095*Math.sin(phi));
@@ -5337,7 +5344,7 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
 // BHK : petit glissement de la main en freinant (cocottes h…, bas du cintre d…) ; FPK : angles des doigts (radians) ajoutés à la pose de repos
 const BHK={hz:.016,hy:.003,dz:.006,dy:.002},FPK={r:[[-.35,.25,.3],[-1.3,.8,0]],p:[[.22,.18,.2],[.15,.2,.25]],lv:.24};
 const _FD=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
-function fingPose(Rd,k,s2,r,dr,SH,dt,op){op=op||0;const FG=Rd.fg[k],D=_FD,L=Rd.bike.lev&&Rd.bike.lev[k];for(const d of D)d[0]=d[1]=d[2]=d[3]=0;
+function fingPose(Rd,k,s2,r,dr,SH,dt,op,gw){op=op||0;gw=gw||0;const FG=Rd.fg[k],D=_FD,L=Rd.bike.lev&&Rd.bike.lev[k];for(const d of D)d[0]=d[1]=d[2]=d[3]=0;
  // levier : suit la traction des doigts avec un ressort (léger rebond au relâchement)
  let pu=0;if(L){const lv=(Rd.lv||(Rd.lv=[{a:0,w:0},{a:0,w:0}]))[k],tg=(Rd.bP||0)*(r>.01?1:0)*FPK.lv,h=Math.min(dt,.05);lv.w+=((tg-lv.a)*420-lv.w*20.5)*h;lv.a+=lv.w*h;L.g.rotation.x=lv.a;pu=clamp(lv.a/FPK.lv,-.2,1.2)}
  // freinage : l'index et le majeur se tendent vers le levier (r) puis le tirent (pu) ; annulaire et auriculaire restent sur la cocotte ou le cintre
@@ -5347,12 +5354,12 @@ function fingPose(Rd,k,s2,r,dr,SH,dt,op){op=op||0;const FG=Rd.fg[k],D=_FD,L=Rd.b
  // vitesse : l'index passe derrière le levier et appuie sur le bouton A (haut) ou B (bas), puis revient
  if(L){const b0=L.b[0],b1=L.b[1];b0.position.x=b0.userData.x0;b1.position.x=b1.userData.x0}
  if(SH&&SH.k===k){const u=SH.t/SH.dur,er=sm(0,.3,u)*(1-sm(.62,1,u)),ep=sm(.26,.38,u)*(1-sm(.46,.6,u)),lo=SH.btn==='B'?1:0,d=D[0];
-  d[0]+=er*(lo?-.02:-.22);d[1]+=er*-.45+ep*.3;d[2]+=er*-.25+ep*.38;d[3]+=s2*(er*.4+ep*.06);D[1][0]+=er*-.06;
+  d[0]+=er*(lo?.14:.05);d[1]+=er*.18+ep*.26;d[2]+=er*.12+ep*.3;d[3]+=-s2*(er*(lo?.95:.72)+ep*.05);D[1][0]+=er*.06;// main tournée (ct2) : l'index descend le long du levier et son bout passe derrière (face intérieure)
   if(L){const b=L.b[lo];b.position.x=b.userData.x0+s2*.0022*ep}}
  if(op)for(let f=0;f<4;f++){const d=D[f];d[0]-=op*.32;d[1]-=op*.42;d[2]-=op*.3}// reprise de la cocotte : les doigts s'ouvrent puis se referment
  for(let f=0;f<4;f++){const B=FG.F[f],d=D[f];B[0].rotation.set(d[0],0,d[3]);B[1].rotation.x=d[1];B[2].rotation.x=d[2]}
  // pouce : il s'enroule sous la cocotte quand les doigts partent sur le levier (la main tient par le pouce), s'écarte pendant la reprise
- const T0=FG.TH[0],T1=FG.TH[1];if(T0&&T1){T0.rotation.set(.18*r-.3*op,0,s2*(.1*op-.06*r));T1.rotation.x=.32*r-.22*op}}
+ const T0=FG.TH[0],T1=FG.TH[1];if(T0&&T1){T0.rotation.set(gw*HG.tx+.18*r-.3*op,0,s2*(gw*HG.tz+.1*op-.06*r));T1.rotation.x=.32*r-.22*op}}
 // demande de changement de vitesse : k = main (0 gauche / plateau, 1 droite / pignon), btn 'A' ou 'B', ring / cog = vitesse obtenue après l'appui
 function riderShift(Rd,k,btn,ring,cog){if(!Rd||!Rd.bike||!Rd.bike.drv)return;const q=Rd.shq||(Rd.shq=[]);q.push({k,btn,ring,cog});if(q.length>6)q.splice(0,q.length-6)}
 // dérailleur Wheeltop connecté : chaque changement lu (pignon 0x98, plateau 0x88) fait appuyer le coureur sur le bon bouton ; vitesse de départ posée sans animation
