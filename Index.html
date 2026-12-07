@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='07/12/2026 · cq';const ERRL=[];
+const VCT_VER='07/12/2026 · cr';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2919,6 +2919,8 @@ const PAL_F=[[118,150,72],[134,160,80],[160,168,92],[176,166,112],[150,126,88],[
 // part de forêt peinte sur le sol de la Montagne (0 à 1) : pentes, grandes taches, rien au-dessus de 1 700–2 000 m ; les arbres 3D suivent la même carte (genCell)
 function montForest(x,z,h,sl){return clamp(sm(.1,.25,sl+(fbm(x/400,z/400,3)-.5)*.2)+(fbm(x/250,z/250,3)>.64?.9:0),0,1)*(1-sm(1700,2000,h))}
 function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux bords fondus et déformés (plus d'angles), plus de contraste et de vibrance
+ let sea=0;for(let k=0;k<DEMS.length;k++){const v=demBil(DEMS[k],x,z);if(v===v){sea=1-sm(.25,1.6,v);break}}// (07/12/2026 · cr) mer : relief SRTM au niveau 0
+ if(sea>.995){o[0]=43;o[1]=102;o[2]=131;return}
  const e=20,gx=(ground(x+e,z)-ground(x-e,z))/(2*e),gz=(ground(x,z+e)-ground(x,z-e))/(2*e),h=ground(x,z),sl=Math.hypot(gx,gz);
  const wx=x+(fbm(x/260+3.1,z/260,2)-.5)*150,wz=z+(fbm(x/260,z/260+7.7,2)-.5)*150;// bords des taches déformés
  const cs=170,cx=wx/cs,cz=wz/cs,xi=Math.floor(cx),zi=Math.floor(cz);let cr=0,cg=0,cb=0,wt=0;
@@ -2943,6 +2945,7 @@ function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux
  let r=c[0]*m*(.94+.12*lit),g=c[1]*m,b=c[2]*m*(1.08-.14*lit);// ombre un peu bleutée, soleil un peu chaud
  const L=(r+g+b)/3,vib=1.28;r=L+(r-L)*vib;g=L+(g-L)*vib;b=L+(b-L)*vib;// plus de vibrance
  const ct=1.14;r=128+(r-128)*ct;g=128+(g-128)*ct;b=128+(b-128)*ct;// plus de contraste
+ if(sea>0){r+=(43-r)*sea;g+=(102-g)*sea;b+=(131-b)*sea}
  o[0]=clamp(r,0,255);o[1]=clamp(g,0,255);o[2]=clamp(b,0,255)}
 function* procMosaic(M,step){const R=M.res,ts=R/M.nt,n=2**M.z*256,sc2=M.nt*256/R,o=[0,0,0];
  for(let ty=0;ty<M.nt;ty++)for(let tx=0;tx<M.nt;tx++){if(M.got.has(tx+','+ty))continue;
@@ -2950,8 +2953,23 @@ function* procMosaic(M,step){const R=M.res,ts=R/M.nt,n=2**M.z*256,sc2=M.nt*256/R
   for(let j=0;j<W;j+=step){for(let i=0;i<W;i+=step){const px=M.tx0*256+(tx*ts+i+.5)*sc2,py=M.ty0*256+(ty*ts+j+.5)*sc2,lon=px/n*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI;
     const[x,z]=ll2xz(lat,lon);landColorProc(x,z,o);for(let b=0;b<step&&j+b<W;b++)for(let a=0;a<step&&i+a<W;a++){const q=((j+b)*W+i+a)*4;d[q]=o[0];d[q+1]=o[1];d[q+2]=o[2];d[q+3]=255}}
    if(j%(step*8)===0)yield}
-  if(!M.got.has(tx+','+ty)){M.g.putImageData(im,Math.round(tx*ts),Math.round(ty*ts));M.dirty=1}yield}
+  if(!M.got.has(tx+','+ty)){M.g.putImageData(im,Math.round(tx*ts),Math.round(ty*ts));M.dirty=1;if(MONT&&DATA.n.w)mosWater(M,Math.round(tx*ts),Math.round(ty*ts),W)}yield}
  M.data=null}
+// Montagne (07/12/2026 · cr) : lacs et rivières peints sur le sol stylisé (les 3 mosaïques), donc visibles aussi au loin ; une fois par plan d'eau, aucun coût par image
+const MWC='#2b6683',MWS='rgba(196,186,150,.55)';
+function mosPoly(M,o){const k=M.z+','+M.tx0+','+M.ty0+','+M.res;if(o._mp&&o._mp.k===k)return o._mp;const n=2**M.z*256,sc=M.res/(M.nt*256),ox=M.tx0*256,oy=M.ty0*256;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const R=o.rings.map(r=>{const out=[];let lx=1e9,ly=1e9;for(const q of r){const[la,lo]=xz2ll(q[0],q[1]),t=la*Math.PI/180,
+   x=((lo+180)/360*n-ox)*sc,y=((1-Math.log(Math.tan(t)+1/Math.cos(t))/Math.PI)/2*n-oy)*sc;if(Math.abs(x-lx)+Math.abs(y-ly)<.6)continue;out.push(x,y);lx=x;ly=y;
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return out});
+ o._mp={k,R,x0,y0,x1,y1};return o._mp}
+function mosFill(M,o){const P=mosPoly(M,o),g=M.g;if(P.x1<0||P.y1<0||P.x0>M.res||P.y0>M.res||(P.x1-P.x0<.8&&P.y1-P.y0<.8))return false;g.beginPath();
+ for(const r of P.R){if(r.length<6)continue;g.moveTo(r[0],r[1]);for(let i=2;i<r.length;i+=2)g.lineTo(r[i],r[i+1]);g.closePath()}
+ g.fill('evenodd');if(M===MOS_MID&&P.x1-P.x0>2)g.stroke();return true}
+function mosWater(M,x,y,W){const g=M.g;g.save();if(W){g.beginPath();g.rect(x,y,W,W);g.clip()}g.fillStyle=MWC;g.strokeStyle=MWS;g.lineWidth=1;let any=false;
+ for(const o of DATA.wat.values()){if(W){const P=mosPoly(M,o);if(P.x1<x||P.y1<y||P.x0>x+W||P.y0>y+W)continue}if(mosFill(M,o))any=true}g.restore();if(any){M.dirty=1;M.data=null}}
+const MWD=new Set();
+function mosWaterNew(){if(!MONT)return;const L=[];for(const o of DATA.wat.values())if(!MWD.has(o.id)){MWD.add(o.id);L.push(o)}if(!L.length)return;
+ for(const M of[MOS_MID,MOS_FAR,MOS_RING]){if(!M)continue;const g=M.g;g.save();g.fillStyle=MWC;g.strokeStyle=MWS;g.lineWidth=1;let any=false;for(const o of L)if(mosFill(M,o))any=true;g.restore();if(any){M.dirty=1;M.data=null}}}
 function loadMosaicPhotos(M,label,done0){let done=0;const tot=M.nt*M.nt,ts=M.res/M.nt;
  const order=[];for(let j=0;j<M.nt;j++)for(let i=0;i<M.nt;i++)order.push([i,j,Math.hypot(i-M.nt/2+.5,j-M.nt/2+.5)]);order.sort((a,b)=>a[2]-b[2]);
  const fin=()=>{done++;if(label)ldSet(label,done<tot?'Photos aériennes '+Math.round(done/tot*100)+' %':M.got.size===tot?'Photos aériennes':M.got.size?'Photos aériennes partielles':'Photos indisponibles : sol simulé',done<tot?0:M.got.size?1:-1);if(done===tot&&done0)done0()};
@@ -3276,7 +3294,7 @@ const COMMUNES=[];// plus de communes intégrées : les parcours viennent de GPX
 function procBuildingsTile(a,b){const r=rng(a*7919+b*104729+11),x0=a*DT,z0=b*DT;let nb=0;
  const cs=COMMUNES.map(c=>{const[x,z]=ll2xz(c.lat,c.lon);return{x,z,big:!!c.big}});
  const place=(x,z,w,d,ang,lev,kind)=>{const c=Math.cos(ang),s=Math.sin(ang),P=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([u,v])=>[x+u*c-v*s,z+u*s+v*c]);
-  const q=roadQ(x,z,_RQ2);if(q&&q.d<Math.max(w,d)/2+6)return;for(const o of(BIDX.get(vck(Math.floor(x/VC),Math.floor(z/VC)))||[]))if(Math.hypot(o.cx-x,o.cz-z)<Math.max(w,d)*.9+4)return;
+  const q=roadQ(x,z,_RQ2);if(q&&q.d<Math.max(w,d)/2+6)return;for(const o of(BIDX.get(vck(Math.floor(x/VC),Math.floor(z/VC)))||[]))if(Math.hypot(o.cx-x,o.cz-z)<Math.max(w,d)*.9+4)return;for(const o of(WIDX.get(vck(Math.floor(x/VC),Math.floor(z/VC)))||[]))if(inPoly(o.rings[0],x,z))return;
   addBuilding('p'+a+'_'+b+'_'+(nb++),P,{nat:kind,lev,h:0,wall:0,roof:0})};
  for(let k=0;k<1400;k++){const x=x0+r()*DT,z=z0+r()*DT,td=trackDist(x,z);if(td>QP.bld)continue;let dens=.03;
   for(const c of cs){const d=Math.hypot(x-c.x,z-c.z),R=c.big?900:420;if(d<R)dens=Math.max(dens,(1-d/R)*(c.big?.95:.8))}
@@ -3295,13 +3313,32 @@ async function communeAt(x,z){const[la,lo]=xz2ll(x,z);
  try{const t=await cachedText('com:'+la.toFixed(3)+lo.toFixed(3),async()=>{const r=await fetchT(`https://geo.api.gouv.fr/communes?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}&fields=nom`,{},12000);return await r.text()});
   const j=JSON.parse(t);if(j&&j[0]&&j[0].nom)return j[0].nom}catch(e){}
  let best=null,bd=1e9;for(const c of COMMUNES){const[cx,cz]=ll2xz(c.lat,c.lon),d=Math.hypot(cx-x,cz-z);if(d<bd){bd=d;best=c.name}}return bd<6000?best:''}
+// ---- Montagne (07/12/2026 · cr) : l'eau seule (lacs, rivières larges), sans bâtiments, routes ni forêts réels : IGN, sinon OpenStreetMap ----
+// une demande légère par tuile de 2 km le long du parcours ; IGN vide = pas d'eau si l'IGN couvre la zone (vérifié par 1 tronçon de route), sinon OSM (étranger)
+const WLD={f:[0,0],ok:[0,0]};
+async function ignHas(s,w,n,e){const url=`${WFSU}?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=BDTOPO_V3:troncon_de_route&SRSNAME=EPSG:4326&OUTPUTFORMAT=application/json&COUNT=1&BBOX=${s.toFixed(5)},${w.toFixed(5)},${n.toFixed(5)},${e.toFixed(5)},urn:ogc:def:crs:EPSG::4326`;
+ const t=await LIM_WFS(()=>cachedText(url,async()=>{const r=await fetchT(url,{},12000);const t=await r.text();if(t[0]!=='{')throw new Error('WFS');return t}));
+ const j=JSON.parse(t);return!!(j.features&&j.features.length)}
+async function loadTileWater(a,b){const[s,w,n,e]=tileLL(a,b),wid=WID,n0=DATA.n.w;let W=null,ign=false;
+ if(!(WLD.f[0]>=2&&!WLD.ok[0]))try{W=await wfs('BDTOPO_V3:surface_hydrographique',s,w,n,e,1,15000);WLD.ok[0]++;if(!W.length)ign=await ignHas(s,w,n,e).catch(()=>false)}catch(er){WLD.f[0]++}
+ if(wid!==WID)throw STALE;
+ if(W&&W.length)await sliced(W,f=>{const p=f.properties||{};if(p.position_par_rapport_au_sol&&+p.position_par_rapport_au_sol<0)return;if(/glacier|n[ée]v[ée]/i.test(p.nature||''))return;geoRings(f.geometry).forEach((r,k)=>addWater('w'+(p.cleabs||f.id)+'/'+k,r,p.nature||''))},wid);
+ else if(!ign&&!(WLD.f[1]>=3&&!WLD.ok[1])){const bb=`(${s.toFixed(5)},${w.toFixed(5)},${n.toFixed(5)},${e.toFixed(5)})`;
+  try{const j=await overpass(`[out:json][timeout:60];(way["natural"="water"]${bb};relation["natural"="water"]${bb};way["waterway"="riverbank"]${bb};relation["waterway"="riverbank"]${bb};);out geom;`,30000);WLD.ok[1]++;
+   if(wid!==WID)throw STALE;await sliced(j.elements||[],el=>{const t=el.tags||{};if(t.natural==='water'||t.waterway==='riverbank')osmRings(el).forEach((r,k)=>addWater('ow'+el.id+'/'+k,r,t.water||'water'))},wid)}catch(er){if(er===STALE)throw er;WLD.f[1]++}}
+ if(DATA.n.w===n0)return 0;
+ // maisons simulées tombées dans un lac : cachées
+ for(const o of DATA.wat.values()){const bb=o.bb;if(o._bc)continue;o._bc=1;
+  for(let ca=Math.floor(bb.x0/VC);ca<=Math.floor(bb.x1/VC);ca++)for(let cb=Math.floor(bb.z0/VC);cb<=Math.floor(bb.z1/VC);cb++){const L=BIDX.get(vck(ca,cb));if(!L)continue;
+   for(const q of L)if(!q.skip&&q.cx>bb.x0-8&&q.cx<bb.x1+8&&q.cz>bb.z0-8&&q.cz<bb.z1+8&&inPoly(o.rings[0],q.cx,q.cz)&&!o.rings.slice(1).some(r=>inPoly(r,q.cx,q.cz))){q.skip=true;const t=BT.get(bkey(Math.floor(q.cx/BTS),Math.floor(q.cz/BTS)));if(t)t.dirty++}}}
+ return DATA.n.w-n0}
 // ---- chargement des tuiles de données autour du cycliste (le réseau est trop grand pour tout charger) ----
 const RPOS={x:0,z:0};
 let dataMode=0; // 0 = IGN, 1 = OSM, 2 = procédural
 const DFAIL=[0,0],DOK=[0,0];
 async function loadDataTile(a,b){const k=a+','+b;if(DATA.tiles.has(k))return;DATA.tiles.set(k,'…');
  for(let m=MONT?2:0;m<3;m++){if(m<2&&DFAIL[m]>=2&&!DOK[m])continue;try{
-   if(m===0)await loadTileWFS(a,b);else if(m===1)await loadTileOSM(a,b);else procBuildingsTile(a,b);
+   if(m===0)await loadTileWFS(a,b);else if(m===1)await loadTileOSM(a,b);else{procBuildingsTile(a,b);if(MONT)loadTileWater(a,b).then(nw=>{if(nw&&typeof onDataTile==='function')onDataTile(a,b)}).catch(e=>{if(e!==STALE)console.warn('eau',a,b,e&&e.message)})}
    if(m<2)DOK[m]++;DATA.tiles.set(k,['IGN','OSM','proc'][m]);dataMode=Math.max(dataMode,m);if(typeof onDataTile==='function')onDataTile(a,b);return}catch(e){if(e===STALE)return;if(m<2)DFAIL[m]++;console.warn('données',m,a,b,e&&e.message)}}}
 const DLOAD={busy:0,t:0,n:0,pend:0};
 function dataTilesAround(x,z,Rad){const R=Math.max(QP.bld,900)+200,out=[];
@@ -4083,12 +4120,18 @@ function buildWaterCell(a,b){const M=waterCell(a,b);if(!M)return null;const R=MR
  const D=new Uint8Array((R+1)*(R+1));let any=false;
  for(let j=0;j<R;j++)for(let i=0;i<R;i++)if(M[j*R+i]){any=true;for(let v=0;v<=1;v++)for(let u=0;u<=1;u++)D[(j+v)*(R+1)+i+u]=1}
  if(!any)return null;
- const P=[],U=[],idx=[],map=new Int32Array((R+1)*(R+1)).fill(-1);
- const vid=(i,j)=>{const q=j*(R+1)+i;if(map[q]<0){const x=x0+i*st,z=z0+j*st;map[q]=P.length/3;P.push(x,waterLevel(x,z),z);U.push(x/22,z/22)}return map[q]};
+ const P=[],U=[],idx=[],map=new Int32Array((R+1)*(R+1)).fill(-1),LV=new Float32Array((R+1)*(R+1)).fill(NaN);
+ const lev=(i,j)=>{const q=j*(R+1)+i;let h=LV[q];if(h!==h){h=waterLevel(x0+i*st,z0+j*st);LV[q]=h}return h};
+ const vid=(i,j)=>{const q=j*(R+1)+i;if(map[q]<0){const x=x0+i*st,z=z0+j*st;map[q]=P.length/3;P.push(x,lev(i,j),z);U.push(x/22,z/22)}return map[q]};
  const ok=(ii,jj)=>ii>=0&&jj>=0&&ii<=R&&jj<=R&&D[jj*(R+1)+ii];
- for(let j=0;j<R;j+=2)for(let i=0;i<R;i+=2){// quads de 8 m
+ const full=(i,j)=>{for(let v=0;v<=2;v++)for(let u=0;u<=2;u++)if(!ok(i+u,j+v))return false;return true};
+ // (07/12/2026 · cr) au milieu d'un lac, les quads de 8 m d'une même rangée sont regroupés tant que le niveau de l'eau reste linéaire (≤ 4 cm d'écart) :
+ // beaucoup moins de triangles sur un grand lac ; bords, rivières en pente et abords des routes gardent leurs quads de 8 m
+ const lin=(i,e,j)=>{for(const jj of[j,j+2]){const h0=lev(i,jj),h1=lev(e,jj);for(let k=i+2;k<e;k+=2)if(Math.abs(lev(k,jj)-(h0+(h1-h0)*(k-i)/(e-i)))>.04)return false}return true};
+ for(let j=0;j<R;j+=2)for(let i=0;i<R;){// quads de 8 m
   let w=false;for(let v=0;v<=2&&!w;v++)for(let u=0;u<=2;u++)if(ok(i+u,j+v)){w=true;break}
-  if(!w)continue;const A=vid(i,j),B=vid(i+2,j),C=vid(i,j+2),E=vid(i+2,j+2);idx.push(A,C,B,B,C,E)}
+  if(!w){i+=2;continue}let e=i+2;if(full(i,j))while(e<R&&full(e,j)&&lin(i,e+2,j))e+=2;
+  const A=vid(i,j),B=vid(e,j),C=vid(i,j+2),E=vid(e,j+2);idx.push(A,C,B,B,C,E);i=e}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);
  const N2=new Float32Array(P.length);for(let k=1;k<N2.length;k+=3)N2[k]=1;g.setAttribute('normal',new T.BufferAttribute(N2,3));
  // tangentes implicites : normalMap en espace tangent (uv alignées x/z)
@@ -10628,7 +10671,7 @@ function resetWorld(){{const kp=JOBS.filter(j=>j.key&&/^(face|helmvents)/.test(j
  for(const o of[...WORLD.children]){if(o.userData.keep)continue;WORLD.remove(o);o.traverse(m=>{if(m.isInstancedMesh){m.dispose();return}if(m.geometry&&!m.geometry.userData.src)m.geometry.dispose()})}
  TER.near.clear();TER.cov=new Set();TER.cor=[];TER.mid.clear();TER.far=null;TER.ring=null;TER.lp.set(1e9,0,1e9);TER.ver++;
  ROAD.ch=[];ROAD.fur=[];ROAD.jn=new Map();ROAD.vil=null;VEG.cells.clear();VEG.lp.set(1e9,0,1e9);BT.clear();BLD.lp.set(1e9,0,1e9);WAT.cells.clear();
- DATA.bld.clear();DATA.veg.clear();DATA.wat.clear();DATA.tiles.clear();DATA.habit=[];DATA.places=[];DATA.signs=[];DATA.n={b:0,v:0,w:0};dataMode=0;DFAIL[0]=DFAIL[1]=DOK[0]=DOK[1]=0;
+ DATA.bld.clear();DATA.veg.clear();DATA.wat.clear();DATA.tiles.clear();DATA.habit=[];DATA.places=[];DATA.signs=[];DATA.n={b:0,v:0,w:0};dataMode=0;DFAIL[0]=DFAIL[1]=DOK[0]=DOK[1]=0;WLD.f[0]=WLD.f[1]=WLD.ok[0]=WLD.ok[1]=0;MWD.clear();
  VIDX.clear();WIDX.clear();BIDX.clear();ORL.clear();ORIDS.clear();ORIDX.clear();MASKC.clear();WATC.clear();DATA.wver++;DEMS.length=0;DEMOK=false;WATERM=null;BRG=null;VIL=[];VILF=null;VDONE.clear();VG.g=null;FAU.churches.clear();FAU.schools.length=0;FAU.schK.clear();FAU.vilS.clear();GRASS.mesh=null;
  TU.uPhoto.value=0;TU.uNearOn.value=0;CLIP.on=false;for(const k in LDP)delete LDP[k]}
 function llOf(Rg){const[n,w]=xz2ll(Rg.x0,Rg.z0),[s2,e]=xz2ll(Rg.x1,Rg.z1);return[s2,w,n,e]}
@@ -10681,7 +10724,7 @@ async function startWorld(){try{shadowApply()}catch(e){}const id=++WID;resetWorl
  loadPlaces().then(n=>{if(id===WID)ldSet('pl',n?'Noms de lieux IGN / OSM ('+n+')':'Noms de lieux : liste intégrée',n?1:-1)});
  ldSet('vil','Agglomérations…',0)}
 function dataTick(now){if(now-dataT<2500)return;dataT=now;
- if(waterDirty===-1||(DATA.n.w&&!WATERM)){waterDirty=DATA.n.w;WATERM=true;DATA.wver++;WATC.clear();MASKC.clear();const had=!!BRG;computeBridges();terrInvalidate(true,false);roadInvalidate();waterInvalidate();if(had||BRG)bldInvalidate()}
+ if(waterDirty===-1||(DATA.n.w&&!WATERM)){waterDirty=DATA.n.w;WATERM=true;DATA.wver++;WATC.clear();MASKC.clear();const had=!!BRG;computeBridges();terrInvalidate(true,false);roadInvalidate();waterInvalidate();if(had||BRG)bldInvalidate();try{mosWaterNew()}catch(e){console.warn('eau peinte',e)}}
  if(dataDirty){dataDirty=0;BLD.lp.set(1e9,0,1e9);VEG.lp.set(1e9,0,1e9)}}
 // ---- danseuse : détecte une variation de puissance (relance, attaque, sprint) ----
 const PH={buf:[],t:0,on:0,ref:0,hold:0};
