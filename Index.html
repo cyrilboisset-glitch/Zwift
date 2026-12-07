@@ -1135,7 +1135,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='07/12/2026 · cp';const ERRL=[];
+const VCT_VER='07/12/2026 · cq';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1953,7 +1953,7 @@ const envScene=new T.Scene();{const m=new T.Mesh(new T.SphereGeometry(10,32,16),
  const gnd=new T.Mesh(new T.CircleGeometry(9.5,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x56603c}));gnd.position.y=-.4;envScene.add(gnd);envScene.userData.g=gnd}
 function updateEnv(){try{if(!pmrem)pmrem=new T.PMREMGenerator(ren);if(envRT)envRT.dispose();
  envScene.userData.g.material.color.copy(HL.groundColor).multiplyScalar(.6+.4*DAYF);
- envRT=pmrem.fromScene(envScene,0,.1,50);sc.environment=envRT.texture}catch(e){console.warn('env',e)}}
+ const gw=GRA?GRA.w:0;if(GRA)GRA.w=0;try{envRT=pmrem.fromScene(envScene,0,.1,50)}finally{if(GRA)GRA.w=gw}sc.environment=envRT.texture}catch(e){console.warn('env',e)}}
 
 // ---- astronomie (soleil/lune à l'heure réelle) ----
 const CNT=[COL(0x060a1c),COL(0x2a3266),COL(0x2f74cf)],CHZ=[COL(0x141c30),COL(0xf2a06a),COL(0xc9dcee)],GLW=COL(0xff9a50);
@@ -2034,9 +2034,9 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
   u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:NIGHT>.5?[.97,.99,1.04]:[1.025,1.005,.975]));
   VFX.q.material=VFX.m.comp;ren.setRenderTarget(null);ren.render(VFX.sc,VFX.cam)}
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
-function fxSet(v){SET.fx=v;ssave();say('Effets visuels : '+['aucun','doux','max'][fxLevel()])}
+function fxSet(v){SET.fx=v;ssave();say('Effets visuels : '+fxName())}
 const _FARH=[];
-function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
+function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
  cam.near=SPLIT*.985;cam.far=160000;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=false;
  {const hid=_FARH;hid.length=0;const hide=g=>{if(g&&g.visible&&g.position.distanceToSquared(cam.position)<40000){g.visible=false;hid.push(g)}};hide(R);for(const n of NPCS)hide(n.R);
   // l'herbe (au plus 80 m autour de la caméra) est entièrement dans la passe proche : inutile de l'envoyer à la passe lointaine (plan proche à 256 m)
@@ -2080,6 +2080,43 @@ if(uCSA.z>0.){vec3 cw=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec
  reflectedLight.directDiffuse*=csh;reflectedLight.directSpecular*=csh;}
 `;
  for(const k of ['lambert','phong','standard','physical','toon'])if(T.ShaderLib[k])Object.assign(T.ShaderLib[k].uniforms,{uCSA:{value:CSA},uCSB:{value:CSB},tCS:{value:CST}});})();
+// ---- couleurs plus riches et vignette SANS passe supplémentaire (7 déc. 2026) : pour Tablette / Basse, où les effets après le rendu (VFX) sont coupés.
+// Appliqué à la sortie de chaque matière (fin de encodings_fragment, en sRGB comme le VFX) : saturation, contraste en courbe c·(0,88 + 0,12·c) qui garde le noir à 0
+// (les objets additifs restent justes), teinte chaude le jour / froide la nuit, vignette selon la position du pixel. Quelques opérations par pixel, pas de lecture de texture.
+// Uniformes partagés (clone() renvoie le même objet) : ShaderLib pour les matières three.js, Material.prototype.onBeforeCompile pour les ShaderMaterial (ciel, nuages, étoiles).
+var GRA=new T.Vector4(),GRB=new T.Vector4(),GRC=new T.Vector4();GRA.clone=GRB.clone=GRC.clone=function(){return this};
+(()=>{const C=T.ShaderChunk;C.encodings_pars_fragment='uniform vec4 uGRA,uGRB,uGRC;\n'+C.encodings_pars_fragment;
+ C.encodings_fragment+=`
+if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uGRA.x);c*=(1.-uGRA.y+uGRA.y*c)*uGRB.w;c*=1.+uGRB.xyz;
+ vec2 q=gl_FragCoord.xy*uGRC.xy-.5;c*=1.-uGRA.z*dot(q,q)*1.5;gl_FragColor.rgb=c;}
+`;
+ const U={uGRA:{value:GRA},uGRB:{value:GRB},uGRC:{value:GRC}};for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms)Object.assign(T.ShaderLib[k].uniforms,U);
+ T.Material.prototype.onBeforeCompile=function(sh){if(sh&&sh.uniforms&&!sh.uniforms.uGRA)Object.assign(sh.uniforms,U)};})();
+function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on&&!(typeof IN!=='undefined'&&IN.on)}
+const _grv=new T.Vector2();
+function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
+ GRA.set(.09,.12,.26,1);GRB.set(.025-.055*n,.005-.015*n,-.025+.065*n,1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),0,0)}
+function fxName(){const l=fxLevel();return l?['aucun','doux','max'][l]:grOn()||(SET.fx!==0&&fxLevel()===0)?'couleurs (sans coût)':'aucun'}
+// ---- ombre douce sous les vélos (7 déc. 2026) : quand les vraies ombres sont coupées (Tablette / Basse par défaut), les vélos semblaient flotter.
+// Une tache sombre (ellipse douce + deux points plus sombres sous les roues), un seul dessin pour toi, les cyclistes PNJ et les coureurs de course
+// (InstancedMesh, 2 triangles chacun, à moins de 90 m), à plat sur la route, un peu décalée à l'opposé du soleil.
+const BLB={m:null,N:112};const _bo=new T.Object3D();_bo.rotation.order='YXZ';
+function blobInit(){const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d'),im=g.createImageData(64,128),d=im.data;
+ for(let j=0;j<128;j++)for(let i=0;i<64;i++){const x=(i+.5)/32-1,y=(j+.5)/64-1,r=Math.hypot(x,y*1.02);
+  const ab=.6*Math.pow(clamp(1-r,0,1),1.3),aw=.75*(Math.exp(-(x*x/.05+(y-.495)*(y-.495)/.006))+Math.exp(-(x*x/.05+(y+.495)*(y+.495)/.006)))*clamp((1-r)*4,0,1);
+  const k=(j*64+i)*4;d[k]=d[k+1]=d[k+2]=0;d[k+3]=Math.round(255*(1-(1-ab)*(1-Math.min(aw,1))))}
+ g.putImageData(im,0,0);const tx=new T.CanvasTexture(c);
+ const mt=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:false});
+ const m=new T.InstancedMesh(new T.PlaneGeometry(.82,2.05).rotateX(-Math.PI/2),mt,BLB.N);m.frustumCulled=false;m.count=0;m.renderOrder=2;m.castShadow=m.receiveShadow=false;sc.add(m);BLB.m=m}
+function blobTick(){const on=!shadowOn()&&!VEL.on&&(mode!=='home'||(typeof IN!=='undefined'&&IN.on))&&SHW('blob');
+ if(!on){if(BLB.m)BLB.m.visible=false;return}if(!BLB.m)blobInit();const m=BLB.m;m.visible=true;
+ const df=clamp(DAYF,0,1),ok=Math.min(.42,.38*(1-Math.max(0,SUN.y)))*df,sl=Math.hypot(SUN.x,SUN.z)||1,ox=-SUN.x/sl*ok,oz=-SUN.z/sl*ok;
+ m.material.opacity=.62+.38*df;let k=0;const cx=cam.position.x,cz=cam.position.z;
+ const add=(x,y,z,yaw,pit)=>{if(k>=BLB.N||Math.abs(x-cx)>90||Math.abs(z-cz)>90)return;_bo.position.set(x+Math.sin(yaw)*.09+ox,y+.022,z+Math.cos(yaw)*.09+oz);_bo.rotation.set(pit,yaw,0);_bo.updateMatrix();m.setMatrixAt(k++,_bo.matrix)};
+ const P=RIDER.R;if(P&&P.visible&&P.parent)add(P.position.x,P.position.y,P.position.z,P.rotation.y,P.rotation.x);
+ for(const n of NPCS)if(n.alive&&n.R&&n.R.visible&&n.R.parent)add(n.R.position.x,n.R.position.y,n.R.position.z,n.R.rotation.y,n.R.rotation.x);
+ if(CMP.on&&CMP.M)for(const r of CMP.R){if(r.fin!=null&&CMP.kind==='clm'&&CMP.T-r.fin>20||CMP.kind==='clm'&&r.t0>CMP.T)continue;add(r.x,r.y+.03,r.z,Math.atan2(r.tx,r.tz),-Math.atan(r.g))}
+ m.count=k;m.instanceMatrix.needsUpdate=true}
 function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
  CSA.z=on?.8*sm(2,14,ELEV):0;if(!on)return;CSA.x=CLU.uT.value*.0012;CSA.y=CLU.uT.value*.0005;CSA.w=CLU.uCov.value;
  const sy=Math.max(SUN.y,.17);CSB.set(SUN.x/sy,SUN.z/sy,CLOUD_Y,0)}
@@ -6595,9 +6632,9 @@ function regRender(){const box=document.querySelector('#s-reg .cards');box.inner
  hcard(box,'🩺 Diagnostic des blocages','Mesure ce qui ralentit l\'appli pendant une sortie, puis rapport à copier',diagPanel);
  hcard(box,'🎛️ Préférences','Sprints, voix, musique, météo, nuit, affichage, FC max',()=>{prefRender();showScr('s-pref')});
  hcard(box,'🖥️ Graphismes','Qualité actuelle : '+QPRE[QK].n+(SET.autoQ===0?'':' · automatique'),()=>mod('Qualité graphique<br><small>Actuelle : '+QPRE[QK].n+'. Changement immédiat, sans recharger.</small>',
-  ['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, animaux, passants…)',showMenu],['✨ Effets visuels : '+['aucun','doux','max'][fxLevel()],()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Annuler',()=>{}]])))}
+  ['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, animaux, passants…)',showMenu],['✨ Effets visuels : '+fxName(),()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette. En Automatique, Tablette et Basse ont des couleurs plus riches et une vignette calculées sans coût.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Annuler',()=>{}]])))}
 // ---- éléments affichés (19 nov. 2026, demande de Cyril) : arbres, herbe, animaux, passants, autres cyclistes, nuages ; gardé dans SET.show ----
-const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['cshad','🌥️ Ombres des nuages sur le sol'],['bld','🏠 Bâtiments (maisons, immeubles, églises)']];
+const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['cshad','🌥️ Ombres des nuages sur le sol'],['blob','⚫ Ombre douce sous les vélos (si les ombres sont coupées)'],['bld','🏠 Bâtiments (maisons, immeubles, églises)']];
 var CMPLT=null;// éléments coupés pendant une course en Montagne (ferme, sauvages, passants, herbe)
 function SHW(k){if(CMPLT&&CMPLT.indexOf(k)>=0)return false;return !(typeof SET!=='undefined'&&SET.show&&SET.show[k]===0)}
 function showSet(k,v){SET.show=Object.assign({},SET.show||{});SET.show[k]=v?1:0;ssave();if(k==='trees')VEG.lp.set(1e9,0,1e9);if(k==='bld')BLD.lp.set(1e9,0,1e9)}
@@ -8074,7 +8111,7 @@ RM.traverse(o=>{if(!o.isMesh)return;const p=o.geometry&&o.geometry.parameters;
 let ROOMENV=null;function roomEnv(){if(ROOMENV!==null)return ROOMENV;ROOMENV=false;try{const s=new T.Scene(),b=new T.Mesh(new T.BoxGeometry(7.6,3,9.2),new T.MeshBasicMaterial({color:0x6d6a64,side:T.BackSide}));b.position.set(0,1.5,-.9);s.add(b);
   const add=(w,h,x,y,z,ry,rx,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx||0,ry,0);s.add(m)};
   add(1.7,1.3,-3.75,1.57,.2,Math.PI/2,0,0xe9f2ff);add(1.2,.3,0,2.96,.2,0,Math.PI/2,0xfff1d6);add(7.6,9.2,0,.01,-.9,0,-Math.PI/2,0x5a4130);add(7.6,3,0,1.5,3.58,Math.PI,0,0x22384a);add(1.24,.68,0,1.22,3.36,Math.PI,0,0x6f9fd0);
-  if(!pmrem)pmrem=new T.PMREMGenerator(ren);ROOMENV=pmrem.fromScene(s,0,.1,30).texture}catch(e){console.warn('env pièce',e);ROOMENV=false}return ROOMENV}
+  if(!pmrem)pmrem=new T.PMREMGenerator(ren);const gw=GRA?GRA.w:0;if(GRA)GRA.w=0;try{ROOMENV=pmrem.fromScene(s,0,.1,30).texture}finally{if(GRA)GRA.w=gw}}catch(e){console.warn('env pièce',e);ROOMENV=false}return ROOMENV}
 RM.visible=false;
 
 // ====================== navigation sur le réseau : déplacement, carrefours (écran partagé), itinéraire GPX ======================
