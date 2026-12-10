@@ -1136,7 +1136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='08/12/2026 · cy';const ERRL=[];
+const VCT_VER='10/12/2026 · cz';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1867,7 +1867,7 @@ const SUNL=new T.DirectionalLight(0xfff0d8,1.55);sc.add(SUNL,SUNL.target);
 SUNL.castShadow=true;{const k=SUNL.shadow.camera,z=Math.min(QP.shadow,MAXTEX);SUNL.shadow.mapSize.set(z,z);k.left=k.bottom=-QP.sh;k.right=k.top=QP.sh;k.near=10;k.far=1400;
  SUNL.shadow.bias=-.00025;SUNL.shadow.normalBias=.035;k.updateProjectionMatrix()}
 const SUN=V(.4,.6,.5).normalize(),MD=V(0,-1,0),LD=V(.4,.6,.5).normalize();
-let DAYF=1,ELEV=40,NIGHT=0,MA=-1;
+let DAYF=1,ELEV=40,NIGHT=0,MA=-1,GLD=0;
 
 // ---- ciel (shader) ----
 const SKYU={uTop:{value:new T.Color(0x3d7fd4)},uHor:{value:new T.Color(0xcfe0ef)},uGlow:{value:new T.Color(0xffd7a0)},uSun:{value:SUN},uSunI:{value:1},uNight:{value:0},
@@ -1959,12 +1959,12 @@ function updateEnv(){try{if(!pmrem)pmrem=new T.PMREMGenerator(ren);if(envRT)envR
 // ---- astronomie (soleil/lune à l'heure réelle) ----
 const CNT=[COL(0x060a1c),COL(0x2a3266),COL(0x2f74cf)],CHZ=[COL(0x141c30),COL(0xf2a06a),COL(0xc9dcee)],GLW=COL(0xff9a50);
 // moment choisi : [hauteur du soleil en degrés, côté (-1 matin, +1 soir)] ; 'day' = midi solaire, 'night' = minuit solaire
-const TODS=[['real','🕒 Heure réelle'],['dawn','🌄 Aube'],['sunrise','🌅 Lever du soleil'],['morning','☀️ Matin'],['day','🌞 Midi'],['afternoon','🌤️ Après-midi'],['sunset','🌇 Coucher du soleil'],['dusk','🌆 Crépuscule'],['night','🌙 Nuit']];
-const TODE={dawn:[-4.5,-1],sunrise:[1.5,-1],morning:[22,-1],afternoon:[28,1],sunset:[1.5,1],dusk:[-4.5,1]};
+const TODS=[['real','🕒 Heure réelle'],['dawn','🌄 Aube'],['sunrise','🌅 Lever du soleil'],['morning','☀️ Matin'],['day','🌞 Midi'],['afternoon','🌤️ Après-midi'],['golden','✨ Golden hour'],['sunset','🌇 Coucher du soleil'],['dusk','🌆 Crépuscule'],['night','🌙 Nuit']];
+const TODE={dawn:[-4.5,-1],sunrise:[1.5,-1],morning:[22,-1],afternoon:[28,1],golden:[7,1],sunset:[1.5,1],dusk:[-4.5,1]};
 function todHA(la,dec){let k='real';try{k=SET.tod}catch(e){}if(k==='day')return 0;if(k==='night')return Math.PI;const t=TODE[k];if(!t)return null;
  const c=(Math.sin(t[0]*Math.PI/180)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec));return t[1]*Math.acos(clamp(c,-1,1))}
 const FOG0=new T.Color(0xc9d9e8),FOGS=new T.Color(0xffe0b0),_fd=new T.Vector3();
-function fogSun(){if(SPACE.on||VEL.on||mode==='home')return;cam.getWorldDirection(_fd);const k=Math.pow(Math.max(0,_fd.dot(SUN)),5)*clamp(DAYF,0,1)*.55;sc.fog.color.copy(FOG0).lerp(FOGS,k)}
+function fogSun(){if(SPACE.on||VEL.on||mode==='home')return;cam.getWorldDirection(_fd);const k=Math.pow(Math.max(0,_fd.dot(SUN)),5-2*GLD)*clamp(DAYF,0,1)*(.55+.3*GLD);sc.fog.color.copy(FOG0).lerp(FOGS,k)}
 function skyUpdate(lat,lon){const d=new Date(),D=Math.PI/180,doy=(d-new Date(d.getFullYear(),0,0))/864e5,dec=23.44*D*Math.sin(6.283*(doy-81)/365),B=6.283*(doy-81)/364,
  eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),la=(lat||45.43)*D,lo=lon||6.02,ut=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600,haT=todHA(la,dec),ha=haT!==null?haT:(ut+lo/15+eq/60-12)*15*D,
  pos=(h,dc,o)=>{const e=Math.asin(Math.sin(la)*Math.sin(dc)+Math.cos(la)*Math.cos(dc)*Math.cos(h)),az=Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(la)-Math.tan(dc)*Math.cos(la))+Math.PI;o.set(Math.cos(e)*Math.sin(az),Math.sin(e),-Math.cos(e)*Math.cos(az));return e};
@@ -1972,11 +1972,13 @@ function skyUpdate(lat,lon){const d=new Date(),D=Math.PI/180,doy=(d-new Date(d.g
  const age=(((d.getTime()-947182440000)/2551442877)%1+1)%1;pos(ha-6.283*age,dec*Math.cos(6.283*age),MD);
  ELEV=Math.asin(clamp(SUN.y,-1,1))/D;const t1=sm(-14,-2,ELEV),t2=sm(-2,14,ELEV);DAYF=t1*.35+t2*.65;NIGHT=1-sm(-8,2,ELEV);
  const top=CNT[0].clone().lerp(CNT[1],t1).lerp(CNT[2],t2),hz=CHZ[0].clone().lerp(CHZ[1],t1).lerp(CHZ[2],t2),gl=t1*(1-t2);
+ // (10/12/2026 · cz) golden hour : soleil entre ≈ 0 et 15° : lumière dorée, ombres plus froides (bleu lavande), horizon et brume dorés, ciel bleu plus doux
+ GLD=SPACE.on?0:sm(-1.5,2.5,ELEV)*(1-sm(10,22,ELEV));if(GLD>0){hz.lerp(COL(0xf4c27c),GLD*.5);top.lerp(COL(0x5a78b8),GLD*.3)}
  SKYU.uTop.value.copy(top);SKYU.uHor.value.copy(hz);SKYU.uGlow.value.copy(GLW).lerp(COL(0xfff1d0),t2*.7).multiplyScalar(sm(-11,-1,ELEV));SKYU.uSunI.value=sm(-3,1,ELEV);SKYU.uNight.value=NIGHT;SKYU.uDay.value=t2;SKYU.uTw.value=sm(-9,-1,ELEV)*(1-sm(3,10,ELEV));
- sc.fog.color.copy(hz).multiplyScalar(.96);FOG0.copy(sc.fog.color);FOGS.copy(GLW).lerp(COL(0xfff4e0),t2*.6);
+ sc.fog.color.copy(hz).multiplyScalar(.96);if(GLD>0)sc.fog.color.lerp(COL(0xe6b48e),GLD*.3);if(MONT)sc.fog.color.lerp(COL(0xb8b2dc),.14*DAYF);FOG0.copy(sc.fog.color);FOGS.copy(GLW).lerp(COL(0xfff4e0),t2*.6);if(GLD>0)FOGS.lerp(COL(0xffbf6a),GLD*.6);
  const nl=ELEV<1&&MD.y>0;LD.copy(nl?MD:SUN);LD.y=Math.max(.12,LD.y);LD.normalize();
- HL.intensity=.12+.55*DAYF;HL.color.copy(hz).lerp(COL(0xd8e8ff),.55);
- SUNL.intensity=nl?.22*sm(0,.15,MD.y):1.7*t2+.35*t1*(1-t2);SUNL.color.setHex(nl?0x8fa8ff:0xfff0d8).lerp(GLW,gl*.7);
+ HL.intensity=.12+.55*DAYF;HL.color.copy(hz).lerp(COL(0xd8e8ff),.55);if(GLD>0){HL.color.lerp(COL(0xb0b6e6),GLD*.3);HL.intensity+=.1*GLD}
+ SUNL.intensity=nl?.22*sm(0,.15,MD.y):1.7*t2+.35*t1*(1-t2);SUNL.color.setHex(nl?0x8fa8ff:0xfff0d8).lerp(GLW,gl*.7);if(GLD>0&&!nl){SUNL.color.lerp(COL(0xffad4c),GLD*.65);SUNL.intensity*=1+.35*GLD}
  CLU.uLit.value.copy(COL(0xffffff)).lerp(GLW,gl*.8).multiplyScalar(.25+.8*DAYF);CLU.uShade.value.copy(COL(0x8e9cb0)).lerp(COL(0x9a6a60),gl*.5).multiplyScalar(.2+.75*DAYF);
  STU.uO.value=1-t1;SKYU.uMI.value=sm(-.05,.12,MD.y)*NIGHT*(1-Math.cos(6.283*age))/2;moon.visible=MD.y>-.04;moon.material.opacity=1-DAYF*.72;
  if(Math.abs(age-MA)>.01){MA=age;const k=document.createElement('canvas');k.width=k.height=256;const g=k.getContext('2d'),f=(1-Math.cos(6.283*age))/2;
@@ -2032,7 +2034,7 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
    if(VFX.p.z<1&&Math.abs(x)<1.4&&Math.abs(y)<1.4){rk=(1-Math.min(1,Math.hypot(x,y)/1.6))*clamp(DAYF,0,1)*.9;VFX.m.rays.uniforms.uSun.value.set((x+1)/2,(y+1)/2);VFX.m.rays.uniforms.uK.value=1;pass(VFX.m.rays,d.texture,e)}}
   const u=VFX.m.comp.uniforms;u.tS.value=VFX.tex;u.tB1.value=a.texture;u.tB2.value=d.texture;u.tR.value=e.texture;u.uR.value=rk;
   u.uB.value=(lv>1?(dk?1.05:.7):.45);u.uSat.value=lv>1?(dk?1.15:1.1):1.06;u.uCon.value=lv>1?1.06:1.03;u.uVig.value=lv>1?.42:.28;
-  u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:NIGHT>.5?[.97,.99,1.04]:[1.025,1.005,.975]));
+  u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:NIGHT>.5?[.97,.99,1.04]:[1.025+.045*GLD,1.005+.012*GLD,.975-.05*GLD]));if(!(SPACE.on||VEL.on))u.uSat.value+=.07*GLD;
   VFX.q.material=VFX.m.comp;ren.setRenderTarget(null);ren.render(VFX.sc,VFX.cam)}
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
 function fxSet(v){SET.fx=v;ssave();say('Effets visuels : '+fxName())}
@@ -2098,7 +2100,7 @@ if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114)
 function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on&&!(typeof IN!=='undefined'&&IN.on)}
 const _grv=new T.Vector2();
 function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
- GRA.set(.09,.12,.26,1);GRB.set(.025-.055*n,.005-.015*n,-.025+.065*n,1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),0,0)}
+ GRA.set(.09+.07*GLD,.12+.03*GLD,.26+.04*GLD,1);GRB.set(.025-.055*n+.045*GLD,.005-.015*n+.012*GLD,-.025+.065*n-.05*GLD,1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),0,0)}
 function fxName(){const l=fxLevel();return l?['aucun','doux','max'][l]:grOn()||(SET.fx!==0&&fxLevel()===0)?'couleurs (sans coût)':'aucun'}
 // ---- ombre douce sous les vélos (7 déc. 2026) : quand les vraies ombres sont coupées (Tablette / Basse par défaut), les vélos semblaient flotter.
 // Une tache sombre (ellipse douce + deux points plus sombres sous les roues), un seul dessin pour toi, les cyclistes PNJ et les coureurs de course
@@ -2932,21 +2934,24 @@ function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux
  let c=[cr/wt,cg/wt,cb/wt];{const t=sm(850,1000,h);c=[c[0]*(1-t)+108*t,c[1]*(1-t)+128*t,c[2]*(1-t)+66*t]}
  const forest=montForest(x,z,h,sl);
  const au=sm(.55,.66,fbm(x/90,z/90,2)),fc=[40+46*au,64+20*au,34+10*au];c=c.map((v,k)=>v*(1-forest)+fc[k]*forest);
- if(h>1900){const t=sm(1900,2300,h);c=c.map((v,k)=>v*(1-t)+[132,128,110][k]*t)}
+ if(h>1900){const t=sm(1900,2300,h);c=c.map((v,k)=>v*(1-t)+[158,120,114][k]*t)}
  {const sn=1750+(fbm(x/300,z/300,3)-.5)*280;if(h>sn-260){const steep=sm(.55,.95,sl),t=sm(sn-90,sn+130,h)*(1-steep);c=c.map((v,k)=>v*(1-t)+[238,242,250][k]*t);
-   const rk=sm(sn-260,sn+60,h)*steep*.8;c=c.map((v,k)=>v*(1-rk)+[118,114,108][k]*rk)}}
+   const rk=sm(sn-260,sn+60,h)*steep*.8;c=c.map((v,k)=>v*(1-rk)+[134,106,106][k]*rk)}}
  // relief éclairé « cuit » dans la couleur : versants au soleil plus clairs, versants à l'ombre plus profonds (grands volumes, bords arrondis car dégradé continu)
  // (02/12/2026) roche et éboulis : strates horizontales sur les pentes raides dès 1 100 m, éboulis gris-brun entre la limite des arbres et la neige, pelouse alpine plus dorée vers 1 400–1 800 m
- {const al=sm(1300,1750,h)*(1-sm(1850,2100,h))*(1-forest);if(al>0)c=c.map((v,k)=>v*(1-al*.45)+[150,138,72][k]*al*.45);
-  const rkB=sm(.5,.85,sl)*sm(1050,1500,h);if(rkB>0){const st=.5+.5*Math.sin(h/7+(fbm(x/140,z/140,2)-.5)*9),rc=[112+30*st,104+26*st,94+22*st];c=c.map((v,k)=>v*(1-rkB*.85)+rc[k]*rkB*.85)}
-  const sc=sm(.28,.5,sl)*(1-sm(.6,.8,sl))*sm(1500,1750,h)*(1-sm(1950,2300,h))*(fbm(x/60,z/60,2)>.42?1:.45);if(sc>0)c=c.map((v,k)=>v*(1-sc*.55)+[142,130,116][k]*sc*.55)}
+ {const al=sm(1300,1750,h)*(1-sm(1850,2100,h))*(1-forest);if(al>0)c=c.map((v,k)=>v*(1-al*.5)+[172,152,66][k]*al*.5);
+  const rkB=sm(.5,.85,sl)*sm(1050,1500,h);if(rkB>0){const st=.5+.5*Math.sin(h/7+(fbm(x/140,z/140,2)-.5)*9),rc=[150+34*st,108+24*st,100+22*st];c=c.map((v,k)=>v*(1-rkB*.85)+rc[k]*rkB*.85)}
+  const sc=sm(.28,.5,sl)*(1-sm(.6,.8,sl))*sm(1500,1750,h)*(1-sm(1950,2300,h))*(fbm(x/60,z/60,2)>.42?1:.45);if(sc>0)c=c.map((v,k)=>v*(1-sc*.55)+[156,126,118][k]*sc*.55)}
  // (02/12/2026, 2e passe) ombre d'ambiance « cuite » : courbure du relief sur ±70 m (creux, ravins = plus sombres ; crêtes et arêtes = plus claires, roche dégagée sur les crêtes raides)
  const e2=110,cv=clamp((ground(x+e2,z)+ground(x-e2,z)+ground(x,z+e2)+ground(x,z-e2)-4*h)/(e2*e2)*260,-1,1);// >0 creux, <0 crête
- {const ar=sm(.35,.8,sl)*sm(1000,1400,h)*clamp(-cv*1.6,0,1);if(ar>0)c=c.map((v,k)=>v*(1-ar*.5)+[150,142,130][k]*ar*.5);// arêtes rocheuses claires
+ {const ar=sm(.35,.8,sl)*sm(1000,1400,h)*clamp(-cv*1.6,0,1);if(ar>0)c=c.map((v,k)=>v*(1-ar*.5)+[184,146,132][k]*ar*.5);// arêtes rocheuses claires
   const vf=clamp(cv,0,1)*(1-sm(1900,2200,h));if(vf>0)c=c.map((v,k)=>v*(1-vf*.3)+[30,52,28][k]*vf*.3)}// fonds de combe plus verts et sombres
+ // (10/12/2026 · cz) Montagne « fantastique » : prés fleuris (taches jaunes et crème), falaises roses à toutes altitudes
+ {const mw=(1-forest)*(1-sm(.3,.55,sl))*(1-sm(1800,2050,h))*(1-sea),fl=mw*sm(.55,.72,fbm(x/70+11,z/70,2));if(fl>0){const y2=fbm(x/23,z/23+5,2)>.5;c=c.map((v,k)=>v*(1-fl*.42)+(y2?[206,184,80]:[214,206,170])[k]*fl*.42)}
+  const cl=sm(.75,1.15,sl)*(1-forest*.6);if(cl>0)c=c.map((v,k)=>v*(1-cl*.65)+[166+20*Math.sin(h/9),116,108][k]*cl*.65)}
  const lit=clamp(.5+(-gx*.6+gz*.45)*1.6,0,1),sh=(.74+.5*lit)*(1-.16*clamp(cv,0,1)+.08*clamp(-cv,0,1)),m=(.9+.1*vn(x/60,z/60)+.08*vn(x/17,z/17))*sh;
- let r=c[0]*m*(.94+.12*lit),g=c[1]*m,b=c[2]*m*(1.08-.14*lit);// ombre un peu bleutée, soleil un peu chaud
- const L=(r+g+b)/3,vib=1.28;r=L+(r-L)*vib;g=L+(g-L)*vib;b=L+(b-L)*vib;// plus de vibrance
+ let r=c[0]*m*(.92+.16*lit),g=c[1]*m*(.98+.03*lit),b=c[2]*m*(1.12-.2*lit);// ombre bleutée, soleil chaud (renforcé en cz)
+ const L=(r+g+b)/3,vib=1.36;r=L+(r-L)*vib;g=L+(g-L)*vib;b=L+(b-L)*vib;// plus de vibrance
  const ct=1.14;r=128+(r-128)*ct;g=128+(g-128)*ct;b=128+(b-128)*ct;// plus de contraste
  if(sea>0){r+=(43-r)*sea;g+=(102-g)*sea;b+=(131-b)*sea}
  o[0]=clamp(r,0,255);o[1]=clamp(g,0,255);o[2]=clamp(b,0,255)}
@@ -3676,6 +3681,17 @@ function mkConFar(seed){const r=rng(seed),P=[],Nn=[],C=[],idx=[];const lo=QK==='
  const b=P.length/3;for(const[a,y]of[[0,0],[2.1,0],[4.2,0],[0,.2],[2.1,.2],[4.2,.2]]){P.push(Math.cos(a)*.02,y,Math.sin(a)*.02);Nn.push(Math.cos(a),0,Math.sin(a));C.push(.3,.22,.16)}
  for(let i=0;i<3;i++){const A=b+i,B=b+(i+1)%3,Cc=A+3,D=B+3;idx.push(A,Cc,B,B,Cc,D)}
  return finishGeo(P,Nn,new Array(P.length/3*2).fill(0),C,idx)}
+// (10/12/2026 · cz) sapin stylisé (monde Montagne) : étages de cônes à bord dentelé, opaque, sans cartes transparentes (≈ 100 triangles)
+function mkFirStyl(seed){const r=rng(seed),P=[],Nn=[],C=[],idx=[],lo=QK==='tab'||QK==='low',L=lo?4:5,S=lo?7:9;
+ for(let k=0;k<L;k++){const f=k/(L-1),y0=.1+f*.6,y1=y0+.3+(k===L-1?.02:0),rad=.2*(1-f*.72)+.02,base=P.length/3,dx=(r()-.5)*.015,dz=(r()-.5)*.015;
+  P.push(dx,y1,dz);Nn.push(0,1,0);C.push(.98,.98,.98);
+  for(let i=0;i<S;i++){const a=(i+r()*.25)/S*6.283+k*1.3,tip=i%2===0,rr=rad*(tip?1:.74)*(.9+r()*.2);P.push(Math.cos(a)*rr,y0-(tip?.035:0)+r()*.01,Math.sin(a)*rr);
+   const n=V(Math.cos(a),.62,Math.sin(a)).normalize();Nn.push(n.x,n.y,n.z);const ao=.5+.28*f+(tip?.06:0);C.push(ao,ao,ao)}
+  for(let i=0;i<S;i++)idx.push(base,base+1+((i+1)%S),base+1+i);
+  const cb=P.length/3;P.push(0,y0+.07,0);Nn.push(0,-1,0);C.push(.3,.3,.3);for(let i=0;i<S;i++)idx.push(cb,base+1+i,base+1+((i+1)%S))}
+ const b=P.length/3;for(const[a,y]of[[0,0],[2.1,0],[4.2,0],[0,.14],[2.1,.14],[4.2,.14]]){P.push(Math.cos(a)*.022,y,Math.sin(a)*.022);Nn.push(Math.cos(a),0,Math.sin(a));C.push(.3,.22,.16)}
+ for(let i=0;i<3;i++){const A=b+i,B=b+(i+1)%3,Cc=A+3,D=B+3;idx.push(A,Cc,B,B,Cc,D)}
+ return finishGeo(P,Nn,new Array(P.length/3*2).fill(0),C,idx)}
 // cep de vigne / segment de rang (3 m)
 function mkVine(){const Q=[],QN=[],QU=[],QC=[],Qi=[];const r=rng(5);
  for(let k=0;k<3;k++){const z0=-1.5+k,b=Q.length/3;for(const[x,z,y,u,v]of[[-.32,z0,.5,0,0],[.32,z0,.5,.5,0],[.32,z0+1.05,1.45,.5,.5],[-.32,z0+1.05,1.45,0,.5]]){Q.push(x,y,z);QN.push(x*1.5,.8,0);QU.push(u,v);QC.push(.85,.85,.85)}Qi.push(b,b+1,b+2,b,b+2,b+3);
@@ -3702,7 +3718,7 @@ const TREEG={};
 function initTreeGeos(){const nc=QK==='tab'?14:QK==='low'?18:QK==='med'?28:QK==='high'?44:60;// cartes de feuillage par houppier (arbres 3D détaillés, 7 novembre 2026)
  TREEG.b=[mkBroadNear(11,nc,{w:1,h:1,c:1}),mkBroadNear(23,nc,{w:1.25,h:.85,c:.9}),mkBroadNear(37,nc,{w:.8,h:1.15,c:1.05})];
  TREEG.bf=[mkBroadFar(11,{w:1,h:1,c:1}),mkBroadFar(23,{w:1.25,h:.85,c:.9}),mkBroadFar(37,{w:.8,h:1.15,c:1.05})];
- TREEG.c=[mkConNear(5),mkConNear(9)];TREEG.cf=[mkConFar(5),mkConFar(9)];TREEG.v=mkVine();
+ TREEG.c=[mkConNear(5),mkConNear(9)];TREEG.cf=[mkConFar(5),mkConFar(9)];TREEG.s=[mkFirStyl(5),mkFirStyl(9)];TREEG.v=mkVine();
  // essences du Sud : palmier, pin parasol (houppier plat en haut d'un long fût)
  TREEG.m=mkPalm(41,false);TREEG.mf=mkPalm(41,true);TREEG.u=mkBroadNear(53,nc+2,{w:1.3,h:.5,c:1.25});TREEG.uf=mkBroadFar(53,{w:1.3,h:.5,c:1.25})}
 // géométrie partageant les attributs mais avec sa propre sphère englobante (culling par cellule)
@@ -3749,6 +3765,7 @@ function genCell(a,b){const r=rng(a*73856093^b*19349663^0x5bd1e995),M=cellMask(a
    const pPalm=coast?Math.max(med*.5,trop*.65):trop*.35*(1-sm(900,1600,y)),pPin=med*(coast?.3:.32),pOl=med*(coast?0:.22);
    if(u1<pPalm)kind=5;else if(u1<pPalm+pPin)kind=6;else if(u1<pPalm+pPin+pOl)kind=7;
    else if(kind===1&&(code===0||code===VT.open||code===VT.mix)&&u2<Math.max(boreal,sm(tl-1300,tl-500,y)*.9))kind=2}
+  if(MONT&&kind===1)kind=2;// (cz) Montagne : que des sapins stylisés
   let Ht=kind===2?17+rs*15:kind===3?20+rs*10:kind===4?3+rs*4.5:kind===5?6+rs*8:kind===6?9+rs*8:kind===7?4+rs*3:11+rs*12;Ht*=sc*(1-sm(tl-700,tl,y)*.45);
   let col;if(kind===2){col=COL(CONI[(rc*CONI.length)|0]).multiplyScalar(.85+rs*.3)}else if(kind===5){col=COL(0x6f8f3a).multiplyScalar(.8+rs*.35)}
   else if(kind===6){col=COL(0x6a8a4c).multiplyScalar(.85+rs*.3)}else if(kind===7){col=COL(0x8f9a72).multiplyScalar(.85+rs*.25)}else{const rr2=rng((i*31+j*17)^a^b);col=leafColor(rr2,y)}
@@ -3760,9 +3777,12 @@ const _m4=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s3=V(),_p3=V()
 function cellMeshes(cell,cp){const G=new T.Group();G.matrixAutoUpdate=false;const L=cell.list,R=QP.tree,TN=QP.treeNear,groups={};let anyNear=false;
  for(const t of L){const d=Math.hypot(t.x-cp.x,t.z-cp.z);if(d>R+80)continue;const near=d<TN;let boost=1;
   if(!near){const mid=d<R*.45,keep=mid?.45:.22;if(t.rk>keep)continue;boost=mid?1.2:1.48}else anyNear=true;
-  const key=t.kind===5?(near?'m0':'mf0'):t.kind===6?(near?'u0':'uf0'):near?(t.kind===2?'c':t.kind===3?'p':'b')+(t.kind===2?t.v%2:t.kind===7?1:t.v):(t.kind===2?'cf0':'bf0');(groups[key]=groups[key]||[]).push([t,boost])}
+  const key=MONT&&(t.kind===1||t.kind===2)?(t.kind===2?(near?'s':'cf')+t.v%2:'bf'+(near?'n':'')+'0'):t.kind===5?(near?'m0':'mf0'):t.kind===6?(near?'u0':'uf0'):near?(t.kind===2?'c':t.kind===3?'p':'b')+(t.kind===2?t.v%2:t.kind===7?1:t.v):(t.kind===2?'cf0':'bf0');(groups[key]=groups[key]||[]).push([t,boost])}
  const sph=new T.Sphere(V((cell.a+.5)*VC,cell.y,(cell.b+.5)*VC),VC*.75+40);
  for(const key in groups){const arr=groups[key],con=key[0]==='c',near=key[1]!=='f',v=+key[key.length-1];
+  if(key[0]==='s'){const im=new T.InstancedMesh(shareGeo(TREEG.s[v],sph),VM.far,arr.length);im.matrixAutoUpdate=false;// sapins stylisés (Montagne)
+   arr.forEach(([t,bo],k)=>{const wb=t.w*bo*.88,hb=t.Ht*(1+(bo-1)*.4);_q.setFromEuler(_e.set(0,t.rot,0));_m4.compose(_p3.set(t.x,t.y-.1,t.z),_q,_s3.set(wb,hb,wb));im.setMatrixAt(k,_m4);_fc.copy(t.col).multiplyScalar(.72);_fc.b*=1.1;im.setColorAt(k,_fc)});
+   if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;G.add(im);continue}
   const ty=key[0],palm=ty==='m',geo=palm?(near?TREEG.m:TREEG.mf):ty==='u'?(near?TREEG.u:TREEG.uf):near?(con?TREEG.c[v]:TREEG.b[v]):(con?TREEG.cf[v]:TREEG.bf[v]);
   const parts=palm?(near?[[geo.trunk,VM.bark,null],[geo.crown,VM.palm,null]]:[[geo,VM.palm,null]]):near?[[geo.trunk,VM.bark,null],...(geo.core?[[geo.core,VM.far,null]]:[]),[geo.crown,con?VM.fir:VM.leaf,con?VM.firD:VM.leafD]]:geo.blob?[[geo.blob,VM.far,null],[geo.crown,VM.leaf,null]]:[[geo,VM.far,null]];
   for(const[g,mat,dm]of parts){const im=new T.InstancedMesh(shareGeo(g,sph),mat,arr.length);im.matrixAutoUpdate=false;
@@ -3771,7 +3791,7 @@ function cellMeshes(cell,cp){const G=new T.Group();G.matrixAutoUpdate=false;cons
    if(im.instanceColor)im.instanceColor.needsUpdate=true;
    im.castShadow=near;im.receiveShadow=near;if(dm)im.customDepthMaterial=dm;G.add(im)}}
  G.userData.near=anyNear;return G}
-const _white=new T.Color(1,1,1);
+const _white=new T.Color(1,1,1);const _fc=new T.Color();
 function vineMeshes(cell){const M=cellMask(cell.a,cell.b);let any=false;for(let i=0;i<M.length;i++)if(M[i]===VT.vine){any=true;break}if(!any)return null;
  const x0=cell.a*VC,z0=cell.b*VC,L=[];
  for(let z=z0+1;z<z0+VC;z+=3)for(let x=x0+.9;x<x0+VC;x+=2.0){const mi=clamp(Math.floor((x-x0)/MS4),0,MRES-1),mj=clamp(Math.floor((z-z0)/MS4),0,MRES-1);if(M[mj*MRES+mi]!==VT.vine)continue;
