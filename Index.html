@@ -140,7 +140,8 @@ body.hm #map{display:none}
 body.hfr #hud .m{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;line-height:1.15}
 body.hfr #hud .m b{font-size:clamp(28px,5.6vmin,48px)}body.hfr #hud .m i{font-size:clamp(11px,2vmin,16px);margin:0 .9em 0 .25em}body.hfr #hud .m span i:last-child{margin-right:.9em}
 /* les autres infos (distance, moyenne, reste, D+, temps, kcal) restent en haut à gauche, dans leur propre petit cadre */
-body.hfr #hud .n{position:fixed;top:calc(8px + var(--sa));left:calc(8px + var(--sl));max-width:230px;padding:5px 9px;margin:0;background:rgba(14,19,26,.62);border:1px solid rgba(255,255,255,.14);border-radius:10px;font-size:clamp(11px,1.9vmin,15px);line-height:1.35;white-space:normal;text-align:left}
+body.hfr #hud,body.hfr #gm{background:rgba(14,19,26,.28)!important;border-color:rgba(255,255,255,.08)}body.hfr #hud .m b,body.hfr #hud .n,body.hfr #hud #zg,body.hfr #gm{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+body.hfr #hud .n{position:fixed;top:calc(8px + var(--sa));left:calc(8px + var(--sl));max-width:230px;padding:5px 9px;margin:0;background:rgba(14,19,26,.28);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-size:clamp(11px,1.9vmin,15px);line-height:1.35;white-space:normal;text-align:left}
 body.hfr #hud #zg .zlab{font-size:clamp(12px,2.2vmin,17px)}body.hfr #hud #zg .zlab b{font-size:clamp(14px,2.7vmin,21px)}body.hfr #hud #zg .zbar{height:clamp(9px,1.7vmin,14px)}}
 #wi2{font:600 13px system-ui;color:#dfe7ef}
 .cards.big{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.cards.big .card{padding:16px;min-height:104px;justify-content:center}.cards.big .card b{font-size:23px}
@@ -1143,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='11/12/2026 · de';const ERRL=[];
+const VCT_VER='11/12/2026 · df';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
