@@ -128,7 +128,7 @@ body.hm #map{display:none}
 #spz b{font:800 18px var(--num)}#spz .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.2);margin:6px 0;overflow:hidden}#spz .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#ffd23f)}#spz span{font-size:14px}
 #ld{display:none!important}/* encadré d'état des chargements masqué (demande de Cyril) */
 #velp{position:fixed;left:50%;top:calc(26px + var(--sa));transform:translateX(-50%);display:none;z-index:9;background:rgba(6,10,18,.72);border:1px solid rgba(43,212,255,.35);color:#fff;font:600 13px/1.45 system-ui;padding:6px 14px;border-radius:12px;text-align:center;cursor:pointer;white-space:nowrap;}
-#dg{position:fixed;left:50%;top:calc(4px + var(--sa));transform:translateX(-50%);display:none;z-index:46;background:rgba(10,14,20,.78);color:#9ff0b0;font:700 12px system-ui;padding:3px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+#dg{position:fixed;left:50%;top:calc(4px + var(--sa));transform:translateX(-50%);display:none;z-index:46;background:rgba(10,14,20,.8);color:#9ff0b0;font:700 clamp(15px,3.1vmin,26px) system-ui;padding:.3em .75em;border-radius:12px;cursor:pointer;white-space:nowrap;text-align:center}
 #cch{position:fixed;left:50%;top:calc(112px + var(--sa));transform:translateX(-50%);display:none;z-index:8;background:rgba(14,19,26,.8);border-radius:12px;padding:6px 14px;font:600 14px system-ui;color:#fff;max-width:min(92vw,560px);text-align:center;pointer-events:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;display:none}
 .zb{display:grid;grid-template-columns:110px 1fr 54px;gap:6px;align-items:center;font-size:12px;margin:3px 0}.zb div{height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}.zb i{display:block;height:100%}.zb b{text-align:right;font-weight:600}
@@ -1136,7 +1136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='11/12/2026 · db';const ERRL=[];
+const VCT_VER='11/12/2026 · dc';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -7709,9 +7709,15 @@ function diagStart(){if(DIAG.on)return;
     DIAG.slow.push({t:Math.round((now-DIAG.t0)/1000),g:Math.round(gap),top:top.slice(0,3).map(([k,v])=>[k,Math.round(v)])});if(DIAG.slow.length>400){DIAG.slow.sort((a,b)=>b.g-a.g);DIAG.slow.length=200}}}
   DIAG.cur={};DIAG.bw={};DIAG.inLoop=true;const t0=performance.now();try{L0(now)}finally{DIAG.inLoop=false;DIAG.curTot=performance.now()-t0}
   DIAG.fpsN++;if(now-DIAG.fpsT>1000){DIAG.fps=DIAG.fpsN*1000/(now-DIAG.fpsT);DIAG.fpsN=0;DIAG.fpsT=now;
-   $('dg').textContent='🩺 '+Math.round(DIAG.fps)+' img/s · blocages '+DIAG.cnt[1]+' · pire '+Math.round(DIAG.worst)+' ms'}};
+   $('dg').textContent='🩺 '+Math.round(DIAG.fps)+' img/s · blocages '+DIAG.cnt[1]+' · pire '+Math.round(DIAG.worst)+' ms';dgPlace()}};
  document.addEventListener('visibilitychange',()=>{DIAG.last=0;DIAG.cur={};DIAG.bw={}});// appli en arrière-plan : pas compté comme blocage
  try{new PerformanceObserver(l=>{if(!DIAG.on)return;for(const e of l.getEntries()){DIAG.lt++;DIAG.ltMs+=e.duration}}).observe({type:'longtask'})}catch(e){}}
+// (11/12/2026 · dc) sortie libre : bandeau 🩺 centré dans la place libre entre le HUD et les boutons ⛶ / ☰, police agrandie ; sous le HUD si la place manque. En course, uiLayout le place.
+function dgPlace(){const e=$('dg');if(!e||e.style.display==='none'||(typeof CMP!=='undefined'&&CMP.on))return;
+ const h=$('hud'),f=$('fsb'),hr=h&&h.getClientRects().length?h.getBoundingClientRect():null,fr=f&&f.getClientRects().length?f.getBoundingClientRect():null;
+ const x0=hr?hr.right+8:8,x1=fr?fr.left-8:innerWidth-8,w=e.offsetWidth;
+ if(x1-x0>=w){e.style.left=((x0+x1)/2)+'px';e.style.transform='translateX(-50%)';e.style.top=''}
+ else{e.style.left='50%';e.style.transform='translateX(-50%)';e.style.top=((hr?hr.bottom:0)+6)+'px'}}
 function diagStop(){DIAG.on=false;try{delete localStorage.v3diag}catch(e){}$('dg').style.display='none'}
 const dgf=(v,d)=>nf(v,d===undefined?1:d);
 function diagReport(){if(!DIAG.frames)return 'Diagnostic : aucune image mesurée pendant une sortie pour l\'instant.\nLance une sortie (ou une séance) et roule au moins 5 minutes.';
