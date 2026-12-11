@@ -135,6 +135,12 @@ body.hm #map{display:none}
 .sg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.sg2 div{display:flex;flex-direction:column}.sg2 b{font:800 20px var(--num)}.sg2 span{font-size:11px;color:var(--mut)}
 .ac{width:100%;height:84px;display:block;margin:6px 0;background:rgba(14,19,26,.72);border-radius:10px}
 .m span i{margin:0 12px 0 3px}#hud.big .m b{font-size:36px}#hud.big .m i{font-size:13px}#hud.big .n{font-size:15px}
+/* sortie libre (sans séance, course ni vélodrome) : infos de conduite centrées en haut, police plus grande */
+@media(min-width:601px){body.hfr #hud{left:50%;transform:translateX(-50%);max-width:calc(100% - 270px - var(--sl) - var(--sr));padding:.35em .9em .45em;text-align:center}
+body.hfr #hud .m{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;line-height:1.15}
+body.hfr #hud .m b{font-size:clamp(28px,5.6vmin,48px)}body.hfr #hud .m i{font-size:clamp(11px,2vmin,16px);margin:0 .9em 0 .25em}body.hfr #hud .m span i:last-child{margin-right:.9em}
+body.hfr #hud .n{font-size:clamp(12px,2.2vmin,18px);white-space:normal;margin-top:.2em}
+body.hfr #hud #zg .zlab{font-size:clamp(12px,2.2vmin,17px)}body.hfr #hud #zg .zlab b{font-size:clamp(14px,2.7vmin,21px)}body.hfr #hud #zg .zbar{height:clamp(9px,1.7vmin,14px)}}
 #wi2{font:600 13px system-ui;color:#dfe7ef}
 .cards.big{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.cards.big .card{padding:16px;min-height:104px;justify-content:center}.cards.big .card b{font-size:23px}
 
@@ -1136,7 +1142,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='11/12/2026 · dc';const ERRL=[];
+const VCT_VER='11/12/2026 · dd';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -7717,7 +7723,7 @@ function dgPlace(){const e=$('dg');if(!e||e.style.display==='none'||(typeof CMP!
  const h=$('hud'),f=$('fsb'),hr=h&&h.getClientRects().length?h.getBoundingClientRect():null,fr=f&&f.getClientRects().length?f.getBoundingClientRect():null;
  const x0=hr?hr.right+8:8,x1=fr?fr.left-8:innerWidth-8,w=e.offsetWidth;
  if(x1-x0>=w){e.style.left=((x0+x1)/2)+'px';e.style.transform='translateX(-50%)';e.style.top=''}
- else{e.style.left='50%';e.style.transform='translateX(-50%)';e.style.top=((hr?hr.bottom:0)+6)+'px'}}
+ else{const g=$('gm'),gb=g&&g.style.display!=='none'&&g.getClientRects().length?g.getBoundingClientRect().bottom:0;e.style.left='50%';e.style.transform='translateX(-50%)';e.style.top=(Math.max(hr?hr.bottom:0,gb)+6)+'px'}}
 function diagStop(){DIAG.on=false;try{delete localStorage.v3diag}catch(e){}$('dg').style.display='none'}
 const dgf=(v,d)=>nf(v,d===undefined?1:d);
 function diagReport(){if(!DIAG.frames)return 'Diagnostic : aucune image mesurée pendant une sortie pour l\'instant.\nLance une sortie (ou une séance) et roule au moins 5 minutes.';
@@ -9510,6 +9516,12 @@ function uiLayout(){const ids=['dg','cmh','cmr','cme','cmk','att'];
  if(ck){ck.style.top=(mb+6)+'px';ck.style.maxHeight=Math.max(120,bt-mb-14)+'px';ck.style.overflowY='auto'}
  const at=$('att');if(at){const cl=ck?R(ck).left:W;at.style.left='8px';at.style.right='auto';at.style.bottom=(innerHeight-bt+2)+'px';at.style.maxWidth=Math.max(160,cl-24)+'px'}}
 uiLayout.t=0;
+/* sortie libre : le HUD (vitesse, puissance, pente, cardio…) passe au centre en haut avec une police plus grande (classe hfr) ; le bandeau des points #gm le suit */
+function hudFreeTick(){const on=mode==='ride'&&!(typeof VEL!=='undefined'&&VEL.on)&&!(typeof CMP!=='undefined'&&CMP.on),b=document.body;
+ if(b.classList.contains('hfr')!==on)b.classList.toggle('hfr',on);
+ const gm=$('gm'),h=$('hud');if(!gm)return;
+ if(on&&innerWidth>600&&h&&h.getClientRects().length){hudFreeTick.g=1;gm.style.left='50%';gm.style.transform='translateX(-50%)';gm.style.top=(h.getBoundingClientRect().bottom+6)+'px';gm.style.maxWidth=(innerWidth-270)+'px'}
+ else if(hudFreeTick.g){hudFreeTick.g=0;gm.style.left=gm.style.top=gm.style.transform=gm.style.maxWidth=''}}
 // ---- s'abriter derrière un coureur, relais proposés, humeur du coureur selon le général (30 nov. 2026, demande de Cyril) ----
 // CMP.ab = {r: coureur abrité devant, mode: 'wheel' (dans sa roue) | 'yield' (il te laisse passer) | 'pull' (tu mènes) | 'back' (il repasse devant),
 //  hold: secondes dans sa roue, off: offre de relais en attente, noOff: pas d'offre avant, lost: secondes hors de portée, pT: durée de ton relais}
@@ -11003,7 +11015,7 @@ function glReload(){try{recSave&&recSave()}catch(e){}try{sessionStorage.v3skip='
 ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();GLL.lost=true;GLL.n++;console.warn('WebGL perdu');
  try{say('Affichage 3D interrompu par la tablette : reprise…')}catch(e){}const n=GLL.n;setTimeout(()=>{if(GLL.lost&&GLL.n===n&&!MR.on)glReload()},5000)},false);
 ren.domElement.addEventListener('webglcontextrestored',()=>{GLL.lost=false;console.warn('WebGL rendu');try{if(typeof homeRender==='function'&&mode==='home')homeRender()}catch(e){}},false);
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}}
  // carte de traçage ouverte ou affichage perdu : la 3D ne se dessine pas (mémoire et batterie pour la carte)
  if(GLL.lost||(MR.on&&!IN.on)){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
  const hm=mode==='home',riding=mode==='ride'||mode==='wk';RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
