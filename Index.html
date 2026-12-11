@@ -1136,7 +1136,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='10/12/2026 · cz';const ERRL=[];
+const VCT_VER='11/12/2026 · da';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -10630,21 +10630,24 @@ function pedReset(){PED.list=[];PED.spect.clear()}
 
 // ====================== enregistrement de la sortie, fichier FIT « vélo virtuel » ======================
 const REC={on:false,t0:0,pts:[],last:0,asc:0,lastAlt:null,mode:''};
+// (11/12/2026 · da) braquet pour le .fit : g = ((n° plateau · 100 + dents) · 100 + n° pignon) · 100 + dents ; 0 = inconnu. Numéros comptés du plus petit au plus grand (1 = petit plateau, 1 = plus petit pignon)
+function gearPack(){if(!GEAR.on)return 0;const ix=grIdx(),C=grCfg(),rt=ix?Math.round(grCog()):0,ft=GEAR.ch?grRing():0;if(!rt&&!ft)return 0;
+ const fn=ft?Math.max(1,C.rings.length-GEAR.ch+1):0;return((fn*100+Math.min(99,ft))*100+(rt?ix:0))*100+Math.min(99,rt)}
 function recStart(m){ZG.tz.fill(0);REC.on=true;REC.t0=Date.now();REC.pts=[];REC.last=0;REC.asc=0;REC.lastAlt=null;REC.mode=m}
 function recTick(now,P,x,z,y){if(!REC.on)return;const t=Date.now();if(t-REC.last<1000)return;REC.last=t;const[lat,lon]=xz2ll(x,z);
  if(REC.lastAlt!=null){const d=y-REC.lastAlt;if(d>.4){REC.asc+=d;REC.lastAlt=y}else if(d<-.4)REC.lastAlt=y}else REC.lastAlt=y;
- REC.pts.push({t,lat,lon,alt:y,dist:s,spd:v,pw:Math.round(P),hr:hr||0,cad:Math.round(conn?cad:(v>.3&&P>5?cadS:0))});
+ REC.pts.push({t,lat,lon,alt:y,dist:s,spd:v,pw:Math.round(P),hr:hr||0,cad:Math.round(conn?cad:(v>.3&&P>5?cadS:0)),g:gearPack()});
  if(REC.pts.length>6*3600*2)REC.pts.shift();
  if(t-(REC.sv||0)>30000){REC.sv=t;recSave()}}// sauvegarde toutes les 30 s : rien n'est perdu si l'appli se ferme
 // sortie en cours gardée dans le navigateur (format compact), effacée quand la sortie se termine normalement
 function recSave(){if(!REC.on||REC.pts.length<10)return;try{localStorage.v3rec=JSON.stringify({t0:REC.t0,mode:REC.mode,asc:Math.round(REC.asc),wkn:wk&&wk.n||'',
- p:REC.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+q.alt.toFixed(1),+q.dist.toFixed(1),+q.spd.toFixed(2),q.pw,q.hr,q.cad])})}catch(e){}}
+ p:REC.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+q.alt.toFixed(1),+q.dist.toFixed(1),+q.spd.toFixed(2),q.pw,q.hr,q.cad,q.g||0])})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')recSave()});addEventListener('pagehide',()=>{recSave();cmpCkSave()});
 // la sortie est gardée dès 30 s et 100 m, même si le parcours n'est pas fini
 function recStop(){if(!REC.on)return null;REC.on=false;try{delete localStorage.v3rec}catch(e){}const p=REC.pts;if(p.length<30||p[p.length-1].dist-p[0].dist<100)return null;return{pts:p.slice(),asc:REC.asc,mode:REC.mode,t0:REC.t0,course:(CMP.vct&&CMP.vct.rec===REC.t0)?CMP.vct:null,bl:(REC.mode==='wk'&&wk&&wk.bl)?wk.bl.map(b=>b.slice()):null}}
 // au démarrage : une sortie interrompue (appli fermée, écran éteint…) est retrouvée et proposée (.fit, analyse)
 function recOfferSaved(){let J=null;try{J=JSON.parse(localStorage.v3rec||'null')}catch(e){}if(!J||!J.p||J.p.length<30){try{delete localStorage.v3rec}catch(e){}return}
- const R={t0:J.t0,mode:J.mode,asc:J.asc||0,wkn:J.wkn,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8]}))},S=rideSummary(R);
+ const R={t0:J.t0,mode:J.mode,asc:J.asc||0,wkn:J.wkn,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8],g:a[9]||0}))},S=rideSummary(R);
  // ajoutée aussi à l'historique du suivi
  if(!GS.hist.some(h=>h.t===R.t0)){GS.hist.push({t:R.t0,m:R.mode,n:(R.wkn||'Sortie')+' (interrompue)',km:+S.km.toFixed(2),el:Math.round(S.el),kcal:Math.round(R.pts.reduce((a,q)=>a+q.pw,0)/KCAL_J),ap:S.ap,asc:S.asc,mx:Math.max(...R.pts.map(q=>q.pw)),rew:[]});gsave()}rideStore(R,(R.wkn||'Sortie')+' (interrompue)');
  setTimeout(()=>mod('Sortie interrompue retrouvée<br><small>'+new Date(R.t0).toLocaleString('fr-FR')+' · '+S.txt+'</small>',[['Voir',()=>{try{delete localStorage.v3rec}catch(e){}rideEnd(R)}],
@@ -10662,8 +10665,14 @@ function fitEncode(R){const out=[],w=(n,size,signed)=>{for(let k=0;k<size;k++)ou
  def('file_id',0,[[0,1,0x00],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]]);msg('file_id',[4,255,1,(t0/1000)&0x7fffffff,ts(t0)]);
  def('event',21,[[253,4,0x86],[0,1,0x00],[1,1,0x00]]);msg('event',[ts(t0),0,0]);
  def('record',20,[[253,4,0x86],[0,4,0x85],[1,4,0x85],[2,2,0x84],[3,1,0x02],[4,1,0x02],[5,4,0x86],[6,2,0x84],[7,2,0x84]]);
+ // changements de vitesse (FIT : event 42 front_gear_change, 43 rear_gear_change ; champs 9–12 = n° et dents du plateau puis du pignon, data = les 4 octets)
+ const hasG=P.some(p=>p.g>0);if(hasG)def('event_gear',21,[[253,4,0x86],[0,1,0x00],[1,1,0x00],[3,4,0x86],[9,1,0x0A],[10,1,0x0A],[11,1,0x0A],[12,1,0x0A]]);
+ let pg=-1;
  const d0=P[0].dist;let mxP=0,sP=0,mxH=0,sH=0,nH=0,sC=0,nC=0,mxV=0;
- for(const p of P){msg('record',[ts(p.t),sc(p.lat),sc(p.lon),clamp((p.alt+500)*5,0,65534),p.hr>0?clamp(p.hr,1,254):255,clamp(p.cad,0,254),Math.max(0,(p.dist-d0)*100),clamp(p.spd*1000,0,65534),clamp(p.pw,0,65534)]);
+ for(const p of P){if(hasG&&p.g>0&&p.g!==pg){const g=p.g,rt=g%100,rn=Math.floor(g/100)%100,ft=Math.floor(g/10000)%100,fn=Math.floor(g/1000000),old=pg>0?pg:0,dd=(x,k)=>Math.floor(x/k)%100;
+   const ch=(a,b)=>a!==b;const fch=!old||ch(dd(old,10000),ft)||ch(Math.floor(old/1000000),fn),rch=!old||ch(dd(old,1),rt)||ch(dd(old,100),rn),dat=rn+rt*256+fn*65536+ft*16777216;
+   if(fch)msg('event_gear',[ts(p.t),42,3,dat,fn,ft,rn,rt]);if(rch)msg('event_gear',[ts(p.t),43,3,dat,fn,ft,rn,rt]);pg=g}
+  msg('record',[ts(p.t),sc(p.lat),sc(p.lon),clamp((p.alt+500)*5,0,65534),p.hr>0?clamp(p.hr,1,254):255,clamp(p.cad,0,254),Math.max(0,(p.dist-d0)*100),clamp(p.spd*1000,0,65534),clamp(p.pw,0,65534)]);
   mxP=Math.max(mxP,p.pw);sP+=p.pw;if(p.hr>0){mxH=Math.max(mxH,p.hr);sH+=p.hr;nH++}if(p.cad>0){sC+=p.cad;nC++}mxV=Math.max(mxV,p.spd)}
  msg('event',[ts(t1),0,4]);
  const el=(t1-t0)/1000,dist=P[P.length-1].dist-d0,avgV=dist/Math.max(1,el);
@@ -10685,9 +10694,9 @@ const RDB={p:null};
 function rdb(){return RDB.p||(RDB.p=new Promise((ok,ko)=>{try{const q=indexedDB.open(PROF.db(),1);q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'t0'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}}))}
 async function rdbDo(mode,f){const db=await rdb();return new Promise((ok,ko)=>{const tx=db.transaction('r',mode),r=f(tx.objectStore('r'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error)})}
 function rideStore(R,n){if(!R||!R.pts||R.pts.length<10)return;setTimeout(abAfterRide,0);rdbDo('readwrite',st=>st.put({t0:R.t0,mode:R.mode,asc:Math.round(R.asc||0),wkn:R.wkn||'',n:n||R.n||'',
- bl:R.bl||null,course:R.course||null,p:R.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+(+q.alt).toFixed(1),+(+q.dist).toFixed(1),+(+q.spd).toFixed(2),q.pw,q.hr,q.cad])})).catch(e=>say('Historique : sortie non gardée ('+e.message+')'))}
+ bl:R.bl||null,course:R.course||null,p:R.pts.map(q=>[q.t,+q.lat.toFixed(6),+q.lon.toFixed(6),+(+q.alt).toFixed(1),+(+q.dist).toFixed(1),+(+q.spd).toFixed(2),q.pw,q.hr,q.cad,q.g||0])})).catch(e=>say('Historique : sortie non gardée ('+e.message+')'))}
 async function rideGet(t0){const J=await rdbDo('readonly',st=>st.get(t0));if(!J)return null;
- return{t0:J.t0,mode:J.mode,asc:J.asc,wkn:J.wkn,n:J.n,bl:J.bl||null,course:J.course||null,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8]}))}}
+ return{t0:J.t0,mode:J.mode,asc:J.asc,wkn:J.wkn,n:J.n,bl:J.bl||null,course:J.course||null,pts:J.p.map(a=>({t:a[0],lat:a[1],lon:a[2],alt:a[3],dist:a[4],spd:a[5],pw:a[6],hr:a[7],cad:a[8],g:a[9]||0}))}}
 async function rideKeys(){try{return new Set(await rdbDo('readonly',st=>st.getAllKeys()))}catch(e){return new Set()}}
 function fitName(R,n){const d=new Date(R.t0),z=x=>String(x).padStart(2,'0');return 'VCT-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+'h'+z(d.getMinutes())+(n?'-'+String(n).normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40):'')+'.fit'}
 // fiche d'une sortie de l'historique
