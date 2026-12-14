@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='11/12/2026 · dg';const ERRL=[];
+const VCT_VER='14/12/2026 · dh';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1328,7 +1328,7 @@ T.ShaderChunk.fog_vertex=`#ifdef USE_FOG
  vFogDepth=-mvPosition.z;vFogY=(modelMatrix*vec4(position,1.)).y;
 #endif`;
 T.ShaderChunk.fog_pars_fragment=`#ifdef USE_FOG
- uniform vec3 fogColor;varying float vFogDepth;varying float vFogY;
+ uniform vec3 fogColor;varying float vFogDepth;varying float vFogY;uniform vec4 uMist;
  #ifdef FOG_EXP2
   uniform float fogDensity;
  #else
@@ -1338,7 +1338,9 @@ T.ShaderChunk.fog_pars_fragment=`#ifdef USE_FOG
 T.ShaderChunk.fog_fragment=`#ifdef USE_FOG
  #ifdef FOG_EXP2
   if(abs(fogDensity*42000.-1.)<.02){float hk=exp(-max(vFogY-200.,0.)/2600.);vec3 ext=exp(-vec3(.62,.48,.34)*vFogDepth/15000.*(.3+.7*hk));
-   gl_FragColor.rgb=gl_FragColor.rgb*ext+fogColor*vec3(.82,.92,1.08)*(1.-ext);}
+   gl_FragColor.rgb=gl_FragColor.rgb*ext+fogColor*vec3(.82,.92,1.08)*(1.-ext);
+   // (14/12/2026 · dh) Montagne : mer de brume sous le cycliste (épaisse près de la couche, nulle bien au-dessus : les sommets émergent)
+   if(uMist.w>0.){float me=1.-exp(-uMist.z*vFogDepth*exp(-max(vFogY-uMist.x,0.)/uMist.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*vec3(1.06,1.02,1.1),me*uMist.w);}}
   else{float fogFactor=1.0-exp(-fogDensity*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);}
  #else
   float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
@@ -1986,8 +1988,10 @@ function skyUpdate(lat,lon){const d=new Date(),D=Math.PI/180,doy=(d-new Date(d.g
  sc.fog.color.copy(hz).multiplyScalar(.96);if(GLD>0)sc.fog.color.lerp(COL(0xe6b48e),GLD*.3);if(MONT)sc.fog.color.lerp(COL(0xb8b2dc),.14*DAYF);FOG0.copy(sc.fog.color);FOGS.copy(GLW).lerp(COL(0xfff4e0),t2*.6);if(GLD>0)FOGS.lerp(COL(0xffbf6a),GLD*.6);
  const nl=ELEV<1&&MD.y>0;LD.copy(nl?MD:SUN);LD.y=Math.max(.12,LD.y);LD.normalize();
  HL.intensity=.12+.55*DAYF;HL.color.copy(hz).lerp(COL(0xd8e8ff),.55);if(GLD>0){HL.color.lerp(COL(0xb0b6e6),GLD*.3);HL.intensity+=.1*GLD}
- SUNL.intensity=nl?.22*sm(0,.15,MD.y):1.7*t2+.35*t1*(1-t2);SUNL.color.setHex(nl?0x8fa8ff:0xfff0d8).lerp(GLW,gl*.7);if(GLD>0&&!nl){SUNL.color.lerp(COL(0xffad4c),GLD*.65);SUNL.intensity*=1+.35*GLD}
+ SUNL.intensity=nl?.22*sm(0,.15,MD.y):1.7*t2+.35*t1*(1-t2);if(MONT&&!nl){SUNL.intensity*=MTN.sun;HL.intensity*=MTN.hl}// (14/12/2026 · dh) Montagne : lumière directe plus forte, ciel moins éclairant = plus de contraste
+ SUNL.color.setHex(nl?0x8fa8ff:0xfff0d8).lerp(GLW,gl*.7);if(GLD>0&&!nl){SUNL.color.lerp(COL(0xffad4c),GLD*.65);SUNL.intensity*=1+.35*GLD}
  CLU.uLit.value.copy(COL(0xffffff)).lerp(GLW,gl*.8).multiplyScalar(.25+.8*DAYF);CLU.uShade.value.copy(COL(0x8e9cb0)).lerp(COL(0x9a6a60),gl*.5).multiplyScalar(.2+.75*DAYF);
+ CLU.uCov.value=MONT?.46:.52;if(MONT&&!SPACE.on)SKYU.uTop.value.lerp(COL(0x1d4fb0),.3*t2*(1-GLD));// (14/12/2026 · dh) Montagne : ciel plus profond, plus de nuages
  STU.uO.value=1-t1;SKYU.uMI.value=sm(-.05,.12,MD.y)*NIGHT*(1-Math.cos(6.283*age))/2;moon.visible=MD.y>-.04;moon.material.opacity=1-DAYF*.72;
  if(Math.abs(age-MA)>.01){MA=age;const k=document.createElement('canvas');k.width=k.height=256;const g=k.getContext('2d'),f=(1-Math.cos(6.283*age))/2;
   // lune dessinée une fois par phase : halo, disque légèrement plus sombre au bord, mers (taches sombres), petits cratères, puis partie dans l'ombre retirée
@@ -2007,7 +2011,7 @@ function shadowFollow(p){const z=LD,size=QP.sh,tex=2*size/SUNL.shadow.mapSize.x;
  let px=p.dot(_sx),py=p.dot(_sy);const pz=p.dot(z);px=Math.round(px/tex)*tex;py=Math.round(py/tex)*tex;
  _sp.copy(_sx).multiplyScalar(px).addScaledVector(_sy,py).addScaledVector(z,pz);
  SUNL.target.position.copy(_sp);SUNL.position.copy(_sp).addScaledVector(z,700);SUNL.target.updateMatrixWorld()}
-function skyFollow(){sky.position.copy(cam.position);STU.uT.value=performance.now()/1000;STU.uPR.value=ren.getPixelRatio();stars.position.copy(cam.position);moon.position.copy(cam.position).addScaledVector(MD,125000);
+function skyFollow(){if(MONT)CLOUD_Y=Math.max(2800,cam.position.y+1500);else CLOUD_Y=2800;sky.position.copy(cam.position);STU.uT.value=performance.now()/1000;STU.uPR.value=ren.getPixelRatio();stars.position.copy(cam.position);moon.position.copy(cam.position).addScaledVector(MD,125000);
  clouds.position.set(cam.position.x,(typeof CLOUD_Y!=='undefined'?CLOUD_Y:2600),cam.position.z);CLU.uCam.value.copy(cam.position)}
 let CLOUD_Y=2800;
 
@@ -2016,7 +2020,7 @@ const SPLIT=260;let RNEAR=.25;// RNEAR : plan proche de la passe rapprochée (fi
 // l'image est rendue à l'écran comme avant, copiée dans une texture (copyFramebufferToTexture), puis retravaillée en quelques passes à 1/4 et 1/8 de la résolution ;
 // niveaux (SET.fx) : 0 = aucun, 1 = doux (couleurs + léger halo), 2 = max (halo fort, rayons du soleil) ; par défaut selon la qualité (Tablette / Basse : aucun)
 const VFX={tex:null,w:0,h:0,rt:[],sc:null,cam:null,m:{},v2:new T.Vector2(),z:new T.Vector2(0,0),p:new T.Vector3(),fail:false};
-function fxLevel(){if(VFX.fail)return 0;const v=SET.fx;return v==null||v===-1?(QK==='high'||QK==='ultra'?2:QK==='med'?1:0):v}
+function fxLevel(){if(VFX.fail)return 0;const v=SET.fx;return v==null||v===-1?(QK==='high'||QK==='ultra'||(MONT&&QK==='med')?2:QK==='med'?1:0):v}// (14/12/2026 · dh) Montagne : effets au maximum dès Moyenne
 function fxInit(){VFX.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);VFX.sc=new T.Scene();VFX.q=new T.Mesh(new T.PlaneGeometry(2,2));VFX.q.frustumCulled=false;VFX.sc.add(VFX.q);
  const V='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',sm=(f,u)=>new T.ShaderMaterial({vertexShader:V,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
  // parties lumineuses (seuil progressif) : ciel près du soleil, lave, néons, cristaux, feux d'artifice…
@@ -2024,30 +2028,45 @@ function fxInit(){VFX.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);VFX.sc=new T.S
  VFX.m.blur=sm('varying vec2 vU;uniform sampler2D tS;uniform vec2 uD;void main(){vec3 c=texture2D(tS,vU).rgb*.227;c+=(texture2D(tS,vU+uD*1.385).rgb+texture2D(tS,vU-uD*1.385).rgb)*.316;c+=(texture2D(tS,vU+uD*3.23).rgb+texture2D(tS,vU-uD*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}',{tS:{value:null},uD:{value:new T.Vector2()}});
  // rayons : flou radial des parties lumineuses vers le soleil
  VFX.m.rays=sm('varying vec2 vU;uniform sampler2D tS;uniform vec2 uSun;uniform float uK;void main(){vec2 d=(vU-uSun)/28.;vec2 p=vU;vec3 c=vec3(0.);float w=1.;for(int i=0;i<28;i++){p-=d;c+=texture2D(tS,p).rgb*w;w*=.94;}gl_FragColor=vec4(c*uK/9.,1.);}',{tS:{value:null},uSun:{value:new T.Vector2()},uK:{value:0}});
- VFX.m.comp=sm(`varying vec2 vU;uniform sampler2D tS,tB1,tB2,tR;uniform float uB,uSat,uCon,uVig,uR;uniform vec3 uTint;
-void main(){vec3 c=texture2D(tS,vU).rgb;vec3 b=texture2D(tB1,vU).rgb*.65+texture2D(tB2,vU).rgb;c+=b*uB*(1.-c*.5)+texture2D(tR,vU).rgb*uR;
- float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);c=(c-.5)*uCon+.5;c*=uTint;vec2 q=vU-.5;c*=1.-uVig*dot(q,q)*1.5;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
-  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uTint:{value:new T.Vector3(1,1,1)}})}
+ VFX.m.comp=sm(`varying vec2 vU;uniform sampler2D tS,tB1,tB2,tR,tL;uniform float uB,uSat,uCon,uVig,uR,uCl,uSc,uSp,uCA,uGn;uniform vec3 uTint,uSh,uHi;
+void main(){vec3 c=texture2D(tS,vU).rgb;
+ // (14/12/2026 · dh) Montagne : léger décalage des couleurs sur les bords, clarté locale, courbe en S, teintes froides dans les ombres et chaudes dans les lumières, grain fin
+ if(uCA>0.){vec2 o=(vU-.5)*uCA;c.r=texture2D(tS,vU+o).r;c.b=texture2D(tS,vU-o).b;}
+ if(uCl>0.)c+=clamp(c-texture2D(tL,vU).rgb,-.18,.18)*uCl;
+ vec3 b=texture2D(tB1,vU).rgb*.65+texture2D(tB2,vU).rgb;c+=b*uB*(1.-c*.5)+texture2D(tR,vU).rgb*uR;
+ float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);c=(c-.5)*uCon+.5;
+ if(uSc>0.){vec3 cc=clamp(c,0.,1.);c=mix(c,cc*cc*(3.-2.*cc),uSc);}
+ if(uSp>0.){l=dot(c,vec3(.299,.587,.114));c=mix(c,c*uSh,uSp*(1.-smoothstep(0.,.5,l)));c=mix(c,c*uHi,uSp*smoothstep(.45,.95,l));}
+ c*=uTint;vec2 q=vU-.5;c*=1.-uVig*dot(q,q)*1.5;
+ if(uGn>0.)c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*uGn;
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
+  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)}})}
 function fxPost(hm){const lv=fxLevel();if(!lv)return;
  try{if(!VFX.sc)fxInit();const db=ren.getDrawingBufferSize(VFX.v2),W=db.x|0,H=db.y|0;
   if(VFX.w!==W||VFX.h!==H){VFX.w=W;VFX.h=H;if(VFX.tex)VFX.tex.dispose();VFX.tex=new T.FramebufferTexture(W,H,T.RGBAFormat);VFX.tex.minFilter=VFX.tex.magFilter=T.LinearFilter;
-   for(const r of VFX.rt)r.dispose();const mk=d=>new T.WebGLRenderTarget(Math.max(1,W>>d),Math.max(1,H>>d),{depthBuffer:false});VFX.rt=[mk(2),mk(2),mk(3),mk(3),mk(3)]}
+   for(const r of VFX.rt)r.dispose();const mk=d=>new T.WebGLRenderTarget(Math.max(1,W>>d),Math.max(1,H>>d),{depthBuffer:false});VFX.rt=[mk(2),mk(2),mk(3),mk(3),mk(3),mk(3)]}
   ren.copyFramebufferToTexture(VFX.z,VFX.tex);
-  const pass=(m,src,dst)=>{VFX.q.material=m;m.uniforms.tS.value=src;ren.setRenderTarget(dst);ren.render(VFX.sc,VFX.cam)},[a,b,c,d,e]=VFX.rt,bl=VFX.m.blur.uniforms.uD.value;
-  const dk=SPACE.on&&!ADV||(ADV&&ADVC.mix&&/volcan|lave|cristal/.test(ADVC.mix.A.k));VFX.m.bright.uniforms.uThr.value=dk?.6:.8;pass(VFX.m.bright,VFX.tex,a);
+  const pass=(m,src,dst)=>{VFX.q.material=m;m.uniforms.tS.value=src;ren.setRenderTarget(dst);ren.render(VFX.sc,VFX.cam)},[a,b,c,d,e,f]=VFX.rt,bl=VFX.m.blur.uniforms.uD.value;
+  const dk=SPACE.on&&!ADV||(ADV&&ADVC.mix&&/volcan|lave|cristal/.test(ADVC.mix.A.k));VFX.m.bright.uniforms.uThr.value=dk?.6:MONT&&!VEL.on?MTN.bth:.8;pass(VFX.m.bright,VFX.tex,a);
   bl.set(1/a.width,0);pass(VFX.m.blur,a.texture,b);bl.set(0,1/a.height);pass(VFX.m.blur,b.texture,a);
   bl.set(2/c.width,0);pass(VFX.m.blur,a.texture,c);bl.set(0,2/c.height);pass(VFX.m.blur,c.texture,d);
   // rayons du soleil : niveau max, monde réel ou montagne, de jour, soleil dans le champ ou juste à côté
   let rk=0;if(lv>1&&!hm&&!SPACE.on&&!VEL.on&&DAYF>.25){VFX.p.copy(SUN).multiplyScalar(5000).add(cam.position).project(cam);const x=VFX.p.x,y=VFX.p.y;
-   if(VFX.p.z<1&&Math.abs(x)<1.4&&Math.abs(y)<1.4){rk=(1-Math.min(1,Math.hypot(x,y)/1.6))*clamp(DAYF,0,1)*.9;VFX.m.rays.uniforms.uSun.value.set((x+1)/2,(y+1)/2);VFX.m.rays.uniforms.uK.value=1;pass(VFX.m.rays,d.texture,e)}}
-  const u=VFX.m.comp.uniforms;u.tS.value=VFX.tex;u.tB1.value=a.texture;u.tB2.value=d.texture;u.tR.value=e.texture;u.uR.value=rk;
+   if(VFX.p.z<1&&Math.abs(x)<1.4&&Math.abs(y)<1.4){rk=(1-Math.min(1,Math.hypot(x,y)/1.6))*clamp(DAYF,0,1)*(MONT?MTN.ray:.9);VFX.m.rays.uniforms.uSun.value.set((x+1)/2,(y+1)/2);VFX.m.rays.uniforms.uK.value=1;pass(VFX.m.rays,d.texture,e)}}
+  // (14/12/2026 · dh) Montagne : image floue à grande échelle (1/4 puis 1/8) pour la clarté locale
+  if(MONT&&!hm&&!SPACE.on&&!VEL.on){bl.set(1.5/W,0);pass(VFX.m.blur,VFX.tex,b);bl.set(0,1.5/b.height);pass(VFX.m.blur,b.texture,c);bl.set(2/c.width,0);pass(VFX.m.blur,c.texture,f);bl.set(0,2/f.height);pass(VFX.m.blur,f.texture,c)}
+  const u=VFX.m.comp.uniforms;u.tS.value=VFX.tex;u.tL.value=c.texture;u.tB1.value=a.texture;u.tB2.value=d.texture;u.tR.value=e.texture;u.uR.value=rk;
   u.uB.value=(lv>1?(dk?1.05:.7):.45);u.uSat.value=lv>1?(dk?1.15:1.1):1.06;u.uCon.value=lv>1?1.06:1.03;u.uVig.value=lv>1?.42:.28;
   u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:NIGHT>.5?[.97,.99,1.04]:[1.025+.045*GLD,1.005+.012*GLD,.975-.05*GLD]));if(!(SPACE.on||VEL.on))u.uSat.value+=.07*GLD;
+  if(MONT&&!hm&&!SPACE.on&&!VEL.on){u.uB.value=MTN.bk;u.uSat.value=MTN.sat+.07*GLD;u.uCon.value=MTN.con;u.uVig.value=MTN.vig;u.uCl.value=MTN.cl;u.uSc.value=MTN.sc;u.uSp.value=MTN.sp+.3*GLD;u.uCA.value=MTN.ca;u.uGn.value=MTN.gn;
+   u.uSh.value.set(.88,.95,1.12);u.uHi.value.set(1.1,1.02,.88).lerp(_ONE3,NIGHT>.5?1:0)}
+  else{u.uCl.value=u.uSc.value=u.uSp.value=u.uCA.value=u.uGn.value=0}
   VFX.q.material=VFX.m.comp;ren.setRenderTarget(null);ren.render(VFX.sc,VFX.cam)}
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
+const _ONE3=new T.Vector3(1,1,1);
 function fxSet(v){SET.fx=v;ssave();say('Effets visuels : '+fxName())}
 const _FARH=[];
-function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
+function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MONT?1:0;TU.uSnA.value=MTN.snow;if(MONT&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
  // caméra embarquée (07/12/2026 · cs) : plan proche à 3 cm, donc passe rapprochée raccourcie à 100 m (même précision de profondeur qu'avant, pas de scintillement de la route)
  const nr=CAM.nr&&!IN.on?CAM.nr:0,spl=nr?100:SPLIT,hd2=(spl*.77)**2;
  cam.near=spl*.985;cam.far=160000;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=false;
@@ -2097,14 +2116,14 @@ if(uCSA.z>0.){vec3 cw=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec
 // Appliqué à la sortie de chaque matière (fin de encodings_fragment, en sRGB comme le VFX) : saturation, contraste en courbe c·(0,88 + 0,12·c) qui garde le noir à 0
 // (les objets additifs restent justes), teinte chaude le jour / froide la nuit, vignette selon la position du pixel. Quelques opérations par pixel, pas de lecture de texture.
 // Uniformes partagés (clone() renvoie le même objet) : ShaderLib pour les matières three.js, Material.prototype.onBeforeCompile pour les ShaderMaterial (ciel, nuages, étoiles).
-var GRA=new T.Vector4(),GRB=new T.Vector4(),GRC=new T.Vector4();GRA.clone=GRB.clone=GRC.clone=function(){return this};
+var GRA=new T.Vector4(),GRB=new T.Vector4(),GRC=new T.Vector4(),MIST=new T.Vector4();GRA.clone=GRB.clone=GRC.clone=MIST.clone=function(){return this};
 (()=>{const C=T.ShaderChunk;C.encodings_pars_fragment='uniform vec4 uGRA,uGRB,uGRC;\n'+C.encodings_pars_fragment;
  C.encodings_fragment+=`
 if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uGRA.x);c*=(1.-uGRA.y+uGRA.y*c)*uGRB.w;c*=1.+uGRB.xyz;
  vec2 q=gl_FragCoord.xy*uGRC.xy-.5;c*=1.-uGRA.z*dot(q,q)*1.5;gl_FragColor.rgb=c;}
 `;
- const U={uGRA:{value:GRA},uGRB:{value:GRB},uGRC:{value:GRC}};for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms)Object.assign(T.ShaderLib[k].uniforms,U);
- T.Material.prototype.onBeforeCompile=function(sh){if(sh&&sh.uniforms&&!sh.uniforms.uGRA)Object.assign(sh.uniforms,U)};})();
+ const U={uGRA:{value:GRA},uGRB:{value:GRB},uGRC:{value:GRC},uMist:{value:MIST}};for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms)Object.assign(T.ShaderLib[k].uniforms,U);
+ T.Material.prototype.onBeforeCompile=function(sh){if(sh&&sh.uniforms&&!sh.uniforms.uMist)Object.assign(sh.uniforms,U)};})();
 function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on&&!(typeof IN!=='undefined'&&IN.on)}
 const _grv=new T.Vector2();
 function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
@@ -2838,16 +2857,18 @@ function buildJunction(n){const J=jcOf(n),nd=NET.ND[n];if(J.arms.length<2)return
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g}
 
 // ====================== terrain : grilles monde (proche/moyen/lointain/horizon) + couloir + imagerie ======================
-const TU={uDetQ:{value:0},uDesnow:{value:1},tDet:{value:TXR.det},uSnow:{value:2600},uCam:{value:new T.Vector3()},uPhoto:{value:0},uCurv:{value:6.83e-8},
+var MTN={bth:.92,bk:.5,ray:.6,cl:.7,sc:.12,con:1.04,sat:1.2,vig:.38,mist:1e-4,sun:1.15,hl:.9,snow:.45,ca:.002,sp:.45,gn:.012};// (14/12/2026 · dh) réglages du rendu Montagne
+const TU={uSnA:{value:.62},uMont:{value:0},uDetQ:{value:0},uDesnow:{value:1},tDet:{value:TXR.det},uSnow:{value:2600},uCam:{value:new T.Vector3()},uPhoto:{value:0},uCurv:{value:6.83e-8},
  tR:{value:null},uRU:{value:new T.Vector2(0,1e-9)},uRV:{value:new T.Vector3()},
  tF:{value:null},uFU:{value:new T.Vector2(0,1e-9)},uFV:{value:new T.Vector3()},
  tM:{value:null},uMU:{value:new T.Vector2(0,1e-9)},uMV:{value:new T.Vector3()},
  tN:{value:null},uNU:{value:new T.Vector2(0,1e-9)},uNV:{value:new T.Vector3()},uNearOn:{value:0}};
 // courbure terrestre (au-delà de 3 km), appliquée à tout ce qui est lointain
 const CURV_GLSL=`{vec2 cd=transformed.xz-uCam.xz;float cl=max(length(cd)-3000.,0.);transformed.y-=uCurv*cl*cl;}`;
-const TFRAG_PARS=(GL2?'#define TG(t,u,a,b) textureGrad(t,u,a,b)\n':'#define TG(t,u,a,b) texture2D(t,u)\n')+`uniform sampler2D tR,tF,tM,tN,tDet;uniform vec2 uRU,uFU,uMU,uNU;uniform vec3 uRV,uFV,uMV,uNV,uCam;uniform float uNearOn,uSnow,uPhoto,uDetQ,uDesnow;varying vec3 vW;varying vec3 vNw;
+const TFRAG_PARS=(GL2?'#define TG(t,u,a,b) textureGrad(t,u,a,b)\n':'#define TG(t,u,a,b) texture2D(t,u)\n')+`uniform sampler2D tR,tF,tM,tN,tDet;uniform vec2 uRU,uFU,uMU,uNU;uniform vec3 uRV,uFV,uMV,uNV,uCam;uniform float uNearOn,uSnow,uPhoto,uDetQ,uDesnow,uMont,uSnA;varying vec3 vW;varying vec3 vNw;
 float dh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+vec2(1,1)),f.x),f.y);}
+float mH(vec2 p,float rg){float a=dn(p*.11),b=dn(p*.43),c=dn(p*1.9);return mix(a*.55+b*.3+c*.15,(1.-abs(2.*a-1.))*.55+(1.-abs(2.*b-1.))*.3+c*.15,rg);}
 vec2 tuv(vec2 U,vec3 Vv){return vec2((vW.x-U.x)*U.y,Vv.x+Vv.y*vW.z+Vv.z*vW.z*vW.z);}
 float edg(vec2 t,float k){return smoothstep(0.,k,min(min(t.x,1.-t.x),min(t.y,1.-t.y)));}
 `;
@@ -2871,20 +2892,32 @@ const TFRAG=`{
   float sw=uDesnow*smoothstep(.56,.8,L2)*(1.-smoothstep(.06,.15,sat));
   if(sw>0.){float slD=uSnow+dn(vW.xz*.004)*260.-130.+dn(vW.xz*.0009)*300.-150.;// même limite irrégulière que la neige dessinée plus bas
    sw*=1.-smoothstep(slD-220.,slD-60.,vW.y);}
-  if(sw>0.){float nn=dn(vW.xz*.03)*.6+dn(vW.xz*.17)*.4;vec3 gc=mix(vec3(.24,.30,.15),vec3(.42,.46,.25),nn)*(.86+.28*dn(vW.xz*1.1));base=mix(base,gc,sw);}}
+  if(sw>0.){float nn=dn(vW.xz*.03)*.6+dn(vW.xz*.17)*.4;vec3 gc=mix(vec3(.24,.30,.15),vec3(.42,.46,.25),nn)*(.86+.28*dn(vW.xz*1.1));if(uMont>.5)gc=mix(gc,mix(mix(vec3(.22,.22,.20),vec3(.40,.39,.35),nn),vec3(.26,.34,.17),.55*smoothstep(.4,.65,dn(vW.xz*.05)))*(.8+.4*dn(vW.xz*.7)),smoothstep(1900.,2500.,vW.y)*.9);base=mix(base,gc,sw);}}
  // talus raides (déblais / remblais des routes de montagne, entre deux branches d'un lacet) : roche et terre striées au lieu d'une photo étirée (19 nov. 2026)
  {float upT=clamp(vNw.y,0.,1.),rk=smoothstep(.88,.62,upT);if(rk>0.){float st=dn(vec2((vW.x+vW.z)*.08,vW.y*1.6))*.55+dn(vW.xz*.45+vW.y*.3)*.45;
   vec3 rc=mix(vec3(.33,.30,.26),vec3(.55,.52,.46),st)*(.82+.3*dn(vW.xz*2.3));rc=mix(rc,vec3(.30,.36,.20),.35*smoothstep(.62,.8,upT)*dn(vW.xz*.2));base=mix(base,rc,rk*.8);}}
  // neige au-dessus de la limite de la saison (TU.uSnow), seulement sur les pentes douces ; rocher gris dans les pentes raides au-dessus (13 novembre 2026)
  if(vW.y>uSnow-500.){float sl=uSnow+dn(vW.xz*.004)*260.-130.+dn(vW.xz*.0009)*300.-150.;float up=clamp(vNw.y,0.,1.);
-  float sn=smoothstep(sl-90.,sl+120.,vW.y)*smoothstep(.45,.8,up),rock=smoothstep(.75,.45,up)*smoothstep(sl-400.,sl+300.,vW.y);
-  base=mix(base,vec3(.40,.39,.37)*(.8+.4*dn(vW.xz*.05)),rock*.55);base=mix(base,vec3(.93,.95,1.)*(.92+.08*dn(vW.xz*.2)),sn);}
+  if(uMont>.5){// (14/12/2026 · dh) Montagne : neige par plaques (plus dense en altitude, jamais un blanc uni), roche stratifiée dans les pentes raides et sur les crêtes
+   float pn=dn(vW.xz*.0018)*.5+dn(vW.xz*.0065)*.3+dn(vW.xz*.027)*.2,alt=smoothstep(sl-200.,sl+750.,vW.y);
+   float sn=smoothstep(.12,.66,alt*1.3+(pn-.5))*smoothstep(.36,.8,up+alt*.18),rA=smoothstep(.82,.46,up),st=.5;
+   if(uDetQ>0.)st=dn(vec2(vW.x*.021+vW.z*.016,vW.y*.5))*.5+dn(vec2(vW.x*.09+vW.z*.07,vW.y*1.5))*.3+dn(vW.xz*.6+vW.y*.7)*.2;
+   vec3 rc=mix(vec3(.27,.25,.25),vec3(.66,.55,.47),st);rc=mix(rc,vec3(.52,.40,.36),.4*smoothstep(.4,.8,dn(vW.xz*.004)));rc*=.82+.36*dn(vW.xz*.35);
+   base=mix(base,rc,rA*smoothstep(sl-520.,sl+60.,vW.y)*.9*(1.-sn*.6));
+   vec3 sc=mix(vec3(.84,.89,.98),vec3(.96,.97,1.),dn(vW.xz*.12))*(.94+.06*dn(vW.xz*.9))*uSnA;base=mix(base,sc,sn);}
+  else{float sn=smoothstep(sl-90.,sl+120.,vW.y)*smoothstep(.45,.8,up),rock=smoothstep(.75,.45,up)*smoothstep(sl-400.,sl+300.,vW.y);
+  base=mix(base,vec3(.40,.39,.37)*(.8+.4*dn(vW.xz*.05)),rock*.55);base=mix(base,vec3(.93,.95,1.)*(.92+.08*dn(vW.xz*.2)),sn);}}
  diffuseColor.rgb*=base;}`;
+// (14/12/2026 · dh) Montagne, Élevée / Ultra : relief fin (rochers, cailloux) en perturbant la normale d'après un bruit (9 lectures de bruit par pixel, seulement à moins de 900 m)
+const TNORM=`if(uMont>.5&&uDetQ>0.){float dc=distance(vW.xz,uCam.xz),k=uDetQ*(1.-smoothstep(150.,900.,dc));
+ if(k>0.){float uy=clamp(vNw.y,0.,1.),rg=smoothstep(.86,.52,uy),rk=.4+1.5*rg;vec2 p=vW.xz;float e=.12;
+  float h0=mH(p,rg),hx=mH(p+vec2(e,0.),rg),hz=mH(p+vec2(0.,e),rg);
+  vec3 dv=vec3(-(hx-h0),0.,-(hz-h0))/e*rk*k*.7;normal=normalize(normal+mat3(viewMatrix)*dv);}}`;
 function mkTerrMat(){const m=new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide});m.extensions={derivatives:true};
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,TU);
   sh.vertexShader='uniform vec3 uCam;uniform float uCurv;varying vec3 vW;varying vec3 vNw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vNw=normal;\n'+CURV_GLSL);
-  sh.fragmentShader=TFRAG_PARS+sh.fragmentShader.replace('#include <map_fragment>',TFRAG)};
- m.customProgramCacheKey=()=>'terrain4';return m}
+  sh.fragmentShader=TFRAG_PARS+sh.fragmentShader.replace('#include <map_fragment>',TFRAG).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+TNORM)};
+ m.customProgramCacheKey=()=>'terrain5';return m}
 const TMAT=mkTerrMat();
 // même courbure pour d'autres matériaux (eau…)
 function addCurv(m,key){const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.uniforms.uCam=TU.uCam;sh.uniforms.uCurv=TU.uCurv;
@@ -2942,13 +2975,14 @@ function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux
  let c=[cr/wt,cg/wt,cb/wt];{const t=sm(850,1000,h);c=[c[0]*(1-t)+108*t,c[1]*(1-t)+128*t,c[2]*(1-t)+66*t]}
  const forest=montForest(x,z,h,sl);
  const au=sm(.55,.66,fbm(x/90,z/90,2)),fc=[40+46*au,64+20*au,34+10*au];c=c.map((v,k)=>v*(1-forest)+fc[k]*forest);
- if(h>1900){const t=sm(1900,2300,h);c=c.map((v,k)=>v*(1-t)+[158,120,114][k]*t)}
- {const sn=1750+(fbm(x/300,z/300,3)-.5)*280;if(h>sn-260){const steep=sm(.55,.95,sl),t=sm(sn-90,sn+130,h)*(1-steep);c=c.map((v,k)=>v*(1-t)+[238,242,250][k]*t);
-   const rk=sm(sn-260,sn+60,h)*steep*.8;c=c.map((v,k)=>v*(1-rk)+[134,106,106][k]*rk)}}
+ if(h>1900){const t=sm(1900,2300,h),g2=sm(.35,.55,fbm(x/180+4,z/180,2));c=c.map((v,k)=>v*(1-t)+(([98,98,90][k])*(1-g2*.55)+[88,106,58][k]*g2*.55)*t)}// (14/12/2026 · dh) étage alpin : roche gris-brun et toundra, plus de sable rosé
+ // (14/12/2026 · dh) neige à partir de 2 100 m seulement (celle de la saison est ajoutée par le terrain), par plaques ; roche dans les pentes raides
+ {const sn=2150+(fbm(x/300,z/300,3)-.5)*320;if(h>sn-300){const steep=sm(.55,.95,sl),pf=sm(.12,.66,sm(sn-120,sn+520,h)*1.3+(fbm(x/260+9,z/260,3)-.5)),t=pf*(1-steep);c=c.map((v,k)=>v*(1-t)+[232,238,248][k]*t);
+   const rk=sm(sn-300,sn+60,h)*steep*.8;c=c.map((v,k)=>v*(1-rk)+[134,106,106][k]*rk)}}
  // relief éclairé « cuit » dans la couleur : versants au soleil plus clairs, versants à l'ombre plus profonds (grands volumes, bords arrondis car dégradé continu)
  // (02/12/2026) roche et éboulis : strates horizontales sur les pentes raides dès 1 100 m, éboulis gris-brun entre la limite des arbres et la neige, pelouse alpine plus dorée vers 1 400–1 800 m
  {const al=sm(1300,1750,h)*(1-sm(1850,2100,h))*(1-forest);if(al>0)c=c.map((v,k)=>v*(1-al*.5)+[172,152,66][k]*al*.5);
-  const rkB=sm(.5,.85,sl)*sm(1050,1500,h);if(rkB>0){const st=.5+.5*Math.sin(h/7+(fbm(x/140,z/140,2)-.5)*9),rc=[150+34*st,108+24*st,100+22*st];c=c.map((v,k)=>v*(1-rkB*.85)+rc[k]*rkB*.85)}
+  const rkB=sm(.5,.85,sl)*sm(1050,1500,h);if(rkB>0){const st=.5+.5*Math.sin(h/7+(fbm(x/140,z/140,2)-.5)*9),rc=[150+34*st,108+24*st,100+22*st],gv=sm(.3,.5,fbm(x/420+3,z/420,2)),rd=rc.map((v,k)=>v*(1-gv)+[112+34*st,110+30*st,116+26*st][k]*gv);c=c.map((v,k)=>v*(1-rkB*.85)+rd[k]*rkB*.85)}// roche rose ou grise selon l'endroit
   const sc=sm(.28,.5,sl)*(1-sm(.6,.8,sl))*sm(1500,1750,h)*(1-sm(1950,2300,h))*(fbm(x/60,z/60,2)>.42?1:.45);if(sc>0)c=c.map((v,k)=>v*(1-sc*.55)+[156,126,118][k]*sc*.55)}
  // (02/12/2026, 2e passe) ombre d'ambiance « cuite » : courbure du relief sur ±70 m (creux, ravins = plus sombres ; crêtes et arêtes = plus claires, roche dégagée sur les crêtes raides)
  const e2=110,cv=clamp((ground(x+e2,z)+ground(x-e2,z)+ground(x,z+e2)+ground(x,z-e2)-4*h)/(e2*e2)*260,-1,1);// >0 creux, <0 crête
@@ -2956,11 +2990,11 @@ function landColorProc(x,z,o){// Montagne (28 nov. 2026) : taches de couleur aux
   const vf=clamp(cv,0,1)*(1-sm(1900,2200,h));if(vf>0)c=c.map((v,k)=>v*(1-vf*.3)+[30,52,28][k]*vf*.3)}// fonds de combe plus verts et sombres
  // (10/12/2026 · cz) Montagne « fantastique » : prés fleuris (taches jaunes et crème), falaises roses à toutes altitudes
  {const mw=(1-forest)*(1-sm(.3,.55,sl))*(1-sm(1800,2050,h))*(1-sea),fl=mw*sm(.55,.72,fbm(x/70+11,z/70,2));if(fl>0){const y2=fbm(x/23,z/23+5,2)>.5;c=c.map((v,k)=>v*(1-fl*.42)+(y2?[206,184,80]:[214,206,170])[k]*fl*.42)}
-  const cl=sm(.75,1.15,sl)*(1-forest*.6);if(cl>0)c=c.map((v,k)=>v*(1-cl*.65)+[166+20*Math.sin(h/9),116,108][k]*cl*.65)}
- const lit=clamp(.5+(-gx*.6+gz*.45)*1.6,0,1),sh=(.74+.5*lit)*(1-.16*clamp(cv,0,1)+.08*clamp(-cv,0,1)),m=(.9+.1*vn(x/60,z/60)+.08*vn(x/17,z/17))*sh;
+  const cl=sm(.75,1.15,sl)*(1-forest*.6);if(cl>0)c=c.map((v,k)=>v*(1-cl*.5)+[146+12*Math.sin(h/9),112,104][k]*cl*.5)}
+ const lit=clamp(.5+(-gx*.6+gz*.45)*1.6,0,1),sh=(.66+.62*lit)*(1-.16*clamp(cv,0,1)+.08*clamp(-cv,0,1)),m=(.9+.1*vn(x/60,z/60)+.08*vn(x/17,z/17))*sh;
  let r=c[0]*m*(.92+.16*lit),g=c[1]*m*(.98+.03*lit),b=c[2]*m*(1.12-.2*lit);// ombre bleutée, soleil chaud (renforcé en cz)
  const L=(r+g+b)/3,vib=1.36;r=L+(r-L)*vib;g=L+(g-L)*vib;b=L+(b-L)*vib;// plus de vibrance
- const ct=1.14;r=128+(r-128)*ct;g=128+(g-128)*ct;b=128+(b-128)*ct;// plus de contraste
+ const ct=1.2;r=128+(r-128)*ct;g=128+(g-128)*ct;b=128+(b-128)*ct;// plus de contraste
  if(sea>0){r+=(43-r)*sea;g+=(102-g)*sea;b+=(131-b)*sea}
  o[0]=clamp(r,0,255);o[1]=clamp(g,0,255);o[2]=clamp(b,0,255)}
 function* procMosaic(M,step){const R=M.res,ts=R/M.nt,n=2**M.z*256,sc2=M.nt*256/R,o=[0,0,0];
