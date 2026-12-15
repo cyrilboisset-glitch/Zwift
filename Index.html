@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='14/12/2026 · dh';const ERRL=[];
+const VCT_VER='15/12/2026 · di';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2153,52 +2153,18 @@ function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
  CSA.z=on?.8*sm(2,14,ELEV):0;if(!on)return;CSA.x=CLU.uT.value*.0012;CSA.y=CLU.uT.value*.0005;CSA.w=CLU.uCov.value;
  const sy=Math.max(SUN.y,.17);CSB.set(SUN.x/sy,SUN.z/sy,CLOUD_Y,0)}
 
-// route : 8.2 m de large (u), 26 m de long (v). Allégée (fin octobre 2026) : 128 × 512 px, bruit simple, marquages en aplats, filtrage anisotrope ≤ 4
-function roadTexK(mode){const W=128,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
- const im=g.createImageData(W,H),d=im.data;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const um=x/mx,i=(y*W+x)*4,n=pvn(x/W*16,y/H*64,16,11)-.5,f=ih(x,y)-.5;let c;
-  if(um<.55||um>7.65){c=[128+n*40+f*20,121+n*36+f*18,105+n*30+f*14]}
-  else{const lane=um<4.1?um-.55:um-4.1,wp=Math.exp(-((lane-.95)**2)/.12)+Math.exp(-((lane-2.6)**2)/.12),l=78+n*14+f*12-wp*7;c=[l,l+1,l+4]}
-  d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
- g.putImageData(im,0,0);
- const r=rng(77);for(let k2=0;k2<5;k2++){g.fillStyle=`rgba(36,37,40,${.08+r()*.1})`;const x=(.9+r()*5.6)*mx,y=r()*H,w=(.8+r()*2)*mx,h=(1+r()*2.5)*my;g.fillRect(Math.min(x,W-1.2*mx-w),y,w,h)}
- // marquages (ligne médiane T1 3/10 m, rives T'2 3/3.5 m)
- g.fillStyle='rgba(236,234,224,.9)';const paint=(u0,wm,v0,lm)=>g.fillRect(u0*mx,v0*my,Math.max(1.2,wm*mx),lm*my);
- if(mode<2)for(const v0 of[0,13])paint(4.1-.075,.15,v0,3);
- if(mode===0)for(const v0 of[0,6.5,13,19.5]){paint(.8,.15,v0,3);paint(7.25,.15,v0,3)}
+// route, reprise de zéro (15/12/2026, demande de Cyril : « simplifie au maximum l'aspect de la route ») : 8,2 m de large (u), 26 m de long (v).
+// Chaussée unie : une seule texture de 128 × 256 px par type de marquage (couleur plate, accotements, traits blancs), aucun grain, relief ni calcul par pixel.
+function roadTexS(mode){const W=128,H=256,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
+ g.fillStyle='rgb(128,121,105)';g.fillRect(0,0,W,H);// accotements
+ g.fillStyle='rgb(77,78,82)';g.fillRect(.55*mx,0,(7.65-.55)*mx,H);// chaussée
+ g.fillStyle='rgb(236,234,224)';const paint=(u0,wm,v0,lm)=>g.fillRect(u0*mx,v0*my,Math.max(2,wm*mx),lm*my);
+ if(mode<2)for(const v0 of[0,13])paint(4.1-.075,.15,v0,3);// ligne médiane (3 m tous les 13 m)
+ if(mode===0)for(const v0 of[0,6.5,13,19.5]){paint(.8,.15,v0,3);paint(7.25,.15,v0,3)}// rives
  return k}
-// route unie (version o, monde Montagne) : couleur plate, bords plats, seulement les traits blancs
-TXR.roadK=roadTexK(0);
-TXR.road=texOf(TXR.roadK,true,true);TXR.road.anisotropy=Math.min(4,MAXANI);
-// largeur et marquage réels de la route du parcours (lus sur les tronçons IGN / OSM qu'elle suit)
-TXR.roadM=[TXR.road,...[1,2].map(m=>{const t=texOf(roadTexK(m),true,true);t.anisotropy=Math.min(4,MAXANI);return t})];
-// route détaillée (13 novembre 2026, Moyenne / Élevée / Ultra) : grain d'enrobé, gravillons, fissures, joints, rapiéçages, taches d'huile,
-// marquages usés, bords effrités ; carte de relief assortie (fissures en creux) ; 512 × 2048 en Élevée / Ultra, 256 × 1024 en Moyenne
-function roadTexD(mode,W){const H=W*4,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26,bk=mkCanvas(W,H),gb=bk.getContext('2d'),sc2=W/512;
- const im=g.createImageData(W,H),d=im.data,ib=gb.createImageData(W,H),db=ib.data;
- for(let y=0;y<H;y++){const edge=.55+(pvn(y/H*90,1.5,90,17)-.5)*.35,edge2=7.65-(pvn(y/H*90,7.5,90,19)-.5)*.35;
-  for(let x=0;x<W;x++){const um=x/mx,i=(y*W+x)*4,n=pvn(x/W*32,y/H*128,32,11)-.5,n2=pvn(x/W*8,y/H*32,8,13)-.5,f=ih(x,y)-.5,st=ih(x*3+7,y*5+1);let c,b;
-   if(um<edge||um>edge2){const gr=ih(x>>1,y>>1);c=[118+n2*50+gr*30,112+n2*44+gr*26,96+n2*36+gr*22];b=100+gr*120}
-   else{const lane=um<4.1?um-.55:um-4.1,wp=Math.exp(-((lane-.95)**2)/.1)+Math.exp(-((lane-2.6)**2)/.1);
-    let l=74+n*16+n2*14-wp*9;c=[l,l+1.5,l+5];b=128+n*20}
-   d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255;db[i]=db[i+1]=db[i+2]=clamp(b,0,255);db[i+3]=255}}
- g.putImageData(im,0,0);gb.putImageData(ib,0,0);const r=rng(77+mode);
- for(let k2=0;k2<6;k2++){const x=(.9+r()*5.6)*mx,y=r()*H,w=(.8+r()*2)*mx,h=(1+r()*2.5)*my,dk=r()<.5;g.fillStyle=dk?`rgba(30,31,34,${.12+r()*.12})`:`rgba(150,150,150,${.05+r()*.05})`;g.fillRect(x,y,w,h);
-  g.strokeStyle='rgba(20,20,22,.22)';g.lineWidth=1.5*sc2;g.strokeRect(x,y,w,h);gb.strokeStyle='rgba(0,0,0,.5)';gb.lineWidth=2*sc2;gb.strokeRect(x,y,w,h)}
- const crack=(x,y,dx,dy,n,wd,dark)=>{g.beginPath();gb.beginPath();g.moveTo(x,y);gb.moveTo(x,y);for(let i=0;i<n;i++){x+=(dx+(r()-.5)*dx*1.6+(r()-.5)*6)*sc2;y+=(dy+(r()-.5)*dy*1.6+(r()-.5)*6)*sc2;g.lineTo(x,y);gb.lineTo(x,y)}
-  g.strokeStyle=dark;g.lineWidth=Math.max(1,wd*sc2);g.stroke();gb.strokeStyle='rgba(0,0,0,.25)';gb.lineWidth=Math.max(1,(wd+1)*sc2);gb.stroke()};
- for(let k2=0;k2<6;k2++)crack((1+r()*6.2)*mx,r()*H,(r()-.5)*2,14,8+r()*12|0,1.1,'rgba(18,18,20,.1)');
- for(let k2=0;k2<3;k2++)crack((1+r()*2)*mx,r()*H,10,(r()-.5)*3,6+r()*8|0,1,'rgba(18,18,20,.12)');
- crack((2+r()*4)*mx,r()*H,(r()-.5)*1,22,10,2,'rgba(12,12,14,.07)');
- for(let k2=0;k2<6;k2++){const x=(r()<.5?2.3:5.9)*mx+(r()-.5)*.5*mx,y=r()*H,rr=(.15+r()*.3)*mx,gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(10,10,12,.35)');gr.addColorStop(1,'rgba(10,10,12,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rr,rr*2.5,0,0,6.283);g.fill()}
- const paint=(u0,wm,v0,lm)=>{const x0=u0*mx|0,w=Math.max(2,wm*mx)|0,y0=v0*my|0,h=lm*my|0;const id=g.getImageData(x0,y0,w,h),pd=id.data;
-  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const wear=pvn((x0+xx)/W*90,(y0+yy)/H*360,90,23);if(wear<.28)continue;const a=clamp((wear-.28)*4,0,1)*.92,j=(yy*w+xx)*4;
-   pd[j]=pd[j]*(1-a)+230*a;pd[j+1]=pd[j+1]*(1-a)+228*a;pd[j+2]=pd[j+2]*(1-a)+214*a}g.putImageData(id,x0,y0)};
- if(mode<2)for(const v0 of[0,13])paint(4.1-.075,.15,v0,3);
- if(mode===0)for(const v0 of[0,6.5,13,19.5]){paint(.8,.15,v0,3);paint(7.25,.15,v0,3)}
- return[k,bk]}
-const ROADD=QK==='high'||QK==='ultra'?512:QK==='med'?256:0;
-TXR.roadB=[];if(ROADD){for(let m=0;m<3;m++){const[k,bk]=roadTexD(m,ROADD),t=texOf(k,true,true),b=texOf(bk,false,true);t.anisotropy=b.anisotropy=Math.min(8,MAXANI);TXR.roadM[m]=t;TXR.roadB[m]=b}TXR.road=TXR.roadM[0]}
+// largeur et marquage réels de la route du parcours (lus sur les tronçons IGN / OSM qu'elle suit) : 0 complet, 1 médiane seule, 2 aucun
+TXR.roadM=[0,1,2].map(m=>{const t=texOf(roadTexS(m),true,true);t.anisotropy=Math.min(4,MAXANI);return t});
+TXR.road=TXR.roadM[0];
 
 // atlas des murs 4x2 (256 px) : 0 enduit 1 pierre 2 brique 3 bois 4 parpaing 5 bardage métal 6 uni 7 volets
 TXR.wallK=(()=>{const k=mkCanvas(1024,512),g=k.getContext('2d');
@@ -2834,7 +2800,7 @@ function posSmooth(st,next,o){posAt(st.e,st.u,st.dir,o);if(!NET.ready)return o;c
  return o}
 // chaussée du carrefour : un ruban courbe par secteur (entre deux routes voisines, avec ses lignes de rive) + un éventail central
 function buildJunction(n){const J=jcOf(n),nd=NET.ND[n];if(J.arms.length<2)return null;
- const P=[],U=[],idx=[],OS=[0,3.5,4.1,4.3],YS=[.07,.035,0,-.32],US=[.537,.927,1,1],ring=[],q={};
+ const P=[],U=[],idx=[],OS=[0,3.5,4.1,4.3],YS=[.035,.035,.035,-.32],US=[.537,.927,1,1],ring=[],q={};
  const vx=(x,y,z,u,v)=>{P.push(x,y,z);U.push(u,v);return P.length/3-1};
  const tri=(a,b,c)=>{const ax=P[a*3],az=P[a*3+2],bx=P[b*3]-ax,bz=P[b*3+2]-az,cx=P[c*3]-ax,cz=P[c*3+2]-az,cr=bz*cx-bx*cz;if(Math.abs(cr)<1e-6)return;if(cr>0)idx.push(a,b,c);else idx.push(a,c,b)};
  for(const S of J.sec){const A=S.A,B=S.B,ba=A.a+S.gap/2,bx=Math.sin(ba),bz=Math.cos(ba),rows=[];
@@ -2852,7 +2818,7 @@ function buildJunction(n){const J=jcOf(n),nd=NET.ND[n];if(J.arms.length<2)return
    if(prev)for(let k=0;k<3;k++){tri(prev[k],prev[k+1],cur[k]);tri(prev[k+1],cur[k+1],cur[k])}
    prev=cur;if(!ring.length||Math.hypot(R.x-ring[ring.length-1].x,R.z-ring[ring.length-1].z)>.05)ring.push(R)}}
  // éventail central (enrobé uni) du nœud vers les axes des raccords
- const c0=vx(nd.x,nd.y+.07,nd.z,.3,(nd.x*.6+nd.z*.8)/26),rv=ring.map(R=>vx(R.x,R.y+.07,R.z,.3,(R.x*.6+R.z*.8)/26));
+ const c0=vx(nd.x,nd.y+.035,nd.z,.3,(nd.x*.6+nd.z*.8)/26),rv=ring.map(R=>vx(R.x,R.y+.035,R.z,.3,(R.x*.6+R.z*.8)/26));
  for(let k=0;k<rv.length;k++)tri(c0,rv[k],rv[(k+1)%rv.length]);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g}
 
@@ -3320,7 +3286,7 @@ async function loadOSMRoads(a,b){const[s,w,n,e]=tileLL(a,b),bb=`(${s.toFixed(5)}
 // hauteur du terrain telle que la dessine le maillage (grille de 16 m près du réseau, 64 m plus loin ; couloir le long des routes)
 function terrH(x,z){const q=roadQ(x,z,_RQ3);if(q&&q.d<62)return hT(x,z);const s=nearCov(x,z)?16:64,i=Math.floor(x/s),j=Math.floor(z/s),fx=x/s-i,fz=z/s-j,g=(a,b)=>ground(a*s,b*s);
  if(fx+fz<=1){const A=g(i,j);return A+(g(i+1,j)-A)*fx+(g(i,j+1)-A)*fz}const D=g(i+1,j+1);return D+(g(i,j+1)-D)*(1-fx)+(g(i+1,j)-D)*(1-fz)}
-const oroadMat=new T.MeshLambertMaterial({map:TXR.road,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const oroadMat=new T.MeshLambertMaterial({map:TXR.roadM[2],vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 function* buildOCell(c){const gb=new GB(false);let t0=performance.now();
  for(const o of c.list){if(performance.now()-t0>4){yield;t0=performance.now()}const p=o.p,[u,col,lift]=ORK[o.kind],hw=o.w/2,ly=lift+(ih(o.id.length,p.length)-.5)*.02;let s=0,prev=null;
   for(let i=0;i<p.length;i++){const A=p[Math.max(0,i-1)],B=p[Math.min(p.length-1,i+1)],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*hw,nz=dx/l*hw,x=p[i][0],z=p[i][1];
@@ -3433,37 +3399,9 @@ function waterAt(x,z){if(!DATA.n.w)return 0;const u=x/MS4-.5,v=z/MS4-.5,i=Math.f
 
 // ====================== route : chaussée, ponts, équipements (balises, bornes, glissières, trottoirs, lampadaires, panneaux) ======================
 const ROAD={ch:[],fur:[],ver:1,fver:1,vil:null};
-const roadMat=new T.MeshLambertMaterial({map:TXR.road,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-if((QK==='high'||QK==='ultra')){roadMat.bumpMap=TXR.roadB[0]||TXR.road;roadMat.bumpScale=TXR.roadB[0]?.18:QK==='ultra'?.35:.28}
-const ROADMATS=[roadMat,...[1,2].map(m=>new T.MeshLambertMaterial({map:TXR.roadM[m],bumpMap:TXR.roadB[m]||null,bumpScale:.18,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))];
-// enrobé réaliste (19 nov. 2026, demande de Cyril) : grain calculé à l'échelle réelle dans le shader (gravillons de 2 à 6 mm, éclats clairs,
-// liant plus sombre, taches de quelques mètres), estompé au loin (pas de scintillement), léger relief de surface ; Tablette / Basse : version allégée
-const RDU={get value(){return(typeof SET!=='undefined'&&SET.roadD!=null?SET.roadD:100)/100}};// niveau de détail de la route (0, 25, 50, 75, 100 %), lu à chaque image
-function roadDetApply(){const k=RDU.value;for(const m of ROADMATS){if(m.userData.bs0==null)m.userData.bs0=m.bumpScale;m.bumpScale=m.userData.bs0*k}}
-function roadDetSet(p){SET.roadD=p;ssave();roadDetApply()}
-function roadDetail(m){if(m.userData.rd)return;m.userData.rd=1;const lite=QK==='tab'||QK==='low';m.extensions={derivatives:true};
- m.onBeforeCompile=sh=>{sh.uniforms.uRD=RDU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRWP=position;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRD;varying vec3 vRWP;float gRH=0.,gWP=0.,gTar=0.;\n'+GLNOISE)
-   .replace('#include <map_fragment>',`#include <map_fragment>
-{vec3 c0=diffuseColor.rgb;vec2 w=vRWP.xz;float fw=max(length(fwidth(w)),1e-5),a0=clamp(1.5-fw*55.,0.,1.),a1=clamp(1.5-fw*170.,0.,1.);float g0=a0>0.?vn3(vec3(w*55.,4.5)):.5,g1=a1>0.?vn3(vec3(w*170.,.5)):.5;
- float m1=vn3(vec3(w*.23,1.)),pt=step(.6,diffuseColor.r)*step(.6,diffuseColor.b);float agg=(g0-.5)*.32*a0+(g1-.5)*.55*a1;
- ${lite?'':`float a2=clamp(1.5-fw*420.,0.,1.),g2=a2>0.?vn3(vec3(w*420.,2.5)):.5,cf=clamp(1.5-fw*240.,0.,1.),chip=cf>0.?smoothstep(.76,.9,vn3(vec3(w*240.,5.)))*cf:0.,tf=clamp(1.5-fw*90.,0.,1.),tar=tf>0.?smoothstep(.7,.88,vn3(vec3(w*90.,8.)))*tf:0.,m2=vn3(vec3(w*1.6,3.));
- agg+=(g2-.5)*.38*a2;gRH=(g0-.5)*a0*.0012+(g1-.5)*a1*.0016+(g2-.5)*a2*.0007+chip*.0006-tar*.0004;`}
- vec3 c=diffuseColor.rgb*(1.+agg*(1.-.55*pt))*(.9+.15*m1${lite?'':'+.07*(m2-.5)'});
- ${lite?'':'c=mix(c,c*1.7+.04,chip*.45*(1.-pt));c*=1.-tar*.22;'}
- // enrobé vivant (17 nov. 2026), sans motif répété : sections refaites plus ou moins claires, joints de bitume sinueux, fissures fines, traces de roues polies, poussière sur les bords
- {float um=vUv.x*8.2,sd=vUv.y*26.,np=1.-pt,ln=um<4.1?um-.55:um-4.1,wp=exp(-pow((ln-.95)/.32,2.))+exp(-pow((ln-2.6)/.32,2.));gWP=wp*np;
-  c*=.9+.2*smoothstep(.42,.58,vn3(vec3(sd*.011,3.3,7.)));// sections d'âge différent
-  float q1=vn3(vec3(w*.42,11.)),tk=1.-smoothstep(.0,.008+fw*.5,abs(q1-.5)),tm=smoothstep(.5,.62,vn3(vec3(w*.07,23.)));gTar=tk*tm*np;c=mix(c,vec3(.03,.03,.034),gTar*.8);// joints de bitume
-  float cff=clamp(1.4-fw*30.,0.,1.),ck=0.;if(cff>0.){float q2=vn3(vec3(w*2.6,17.));ck=(1.-smoothstep(.0,.006+fw*1.2,abs(q2-.5)))*smoothstep(.55,.7,vn3(vec3(w*.16,31.)))*cff;}c*=1.-ck*.4*np;// fissures fines
-  c=mix(c,c*1.13+.012,wp*.5*np);// traces de roues plus claires
-  float ed=smoothstep(1.,.0,min(um-.5,7.7-um))*smoothstep(.35,.7,vn3(vec3(w*1.3,41.)));c=mix(c,c*1.2+vec3(.035,.03,.02),ed*.55*np);}// poussière et gravillons près des bords
- diffuseColor.rgb=mix(c0,c,uRD);gRH*=uRD;gWP*=uRD;gTar*=uRD;}`)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(1.-.22*gWP)-.45*gTar,.25,1.);')
-   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(lite?'':'normal=pnArb(-vViewPosition,normal,vec2(dFdx(gRH),dFdy(gRH)));'))};
- m.needsUpdate=true}
-for(const m of ROADMATS)roadDetail(m);
-// route de la Montagne (24 nov. 2026) : texture 128 × 512, aucun grain ni relief calculé par pixel (≈ −75 % de travail sur la route)
+// route, reprise de zéro (15/12/2026) : un matériau Lambert par type de marquage, texture unie + traits ; ni shader maison, ni relief, ni grain
+const ROADMATS=TXR.roadM.map(t=>new T.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+const roadMat=ROADMATS[0];
 // RDW : largeur de chaussée (m) par échantillon, RMK : marquage (0 complet, 1 médiane, 2 aucun), 0 / 255 = inconnu (route standard 7 m)
 let RDW=null,RMK=null,CHK_OF=null;const RDIRTY=new Set(),CRLV={v:0};// CRLV : version des largeurs (trajectoire idéale à recalculer)
 function roadAttr(i,w,mk){if(!RDW){RDW=new Float32Array(N);RMK=new Uint8Array(N).fill(255);CHK_OF=new Int32Array(N).fill(-1);CHUNKS.forEach((c,k)=>{for(let j=c.i0;j<=c.i1;j++)CHK_OF[j]=k})}
@@ -3472,7 +3410,7 @@ function roadAttr(i,w,mk){if(!RDW){RDW=new Float32Array(N);RMK=new Uint8Array(N)
 function roadMarkOf(w,lanes,main,kind){if(kind==='c'||kind==='s')return 2;if(main||w>=6.5||lanes>=3)return 0;if(w>=5.2)return 1;return 2}
 function roadScale(i,Ed){if(!RDW)return 1;let s=0,c=0;for(let k=-8;k<=8;k++){const j=clamp(i+k,Ed.i0,Ed.i1);if(RDW[j]){s+=RDW[j];c++}}return c?clamp((s/c+1.1)/8.2,.55,1.15):1}
 function chunkMark(c){if(!RMK)return 0;const ch=CHUNKS[c],n=[0,0,0];for(let i=ch.i0;i<=ch.i1;i++)if(RMK[i]<3)n[RMK[i]]++;return n[0]+n[1]+n[2]?n.indexOf(Math.max(...n)):0}
-const OFFR=[-4.3,-4.1,-3.5,0,3.5,4.1,4.3],YR=[-.32,0,.035,.07,.035,0,-.32];
+const OFFR=[-4.3,-4.1,4.1,4.3],YR=[-.32,.035,.035,-.32];// profil plat (reprise de zéro, 15/12/2026) : chaussée à +3,5 cm, talus de 20 cm de chaque côté
 function buildRoadChunk(c){const ch=CHUNKS[c],Ed=NET.E[ch.e],i0=ch.i0,i1=ch.i1,C=OFFR.length,bias0=Ed.cls*.012;
  const P=[],U=[],idx=[];
  // la chaussée s'arrête au début du raccord courbe des carrefours (3 routes ou plus)
@@ -3484,10 +3422,16 @@ function buildRoadChunk(c){const ch=CHUNKS[c],Ed=NET.E[ch.e],i0=ch.i0,i1=ch.i1,C
    U.push(clamp((OFFR[k]+4.1)/8.2,0,1),u/26)}}
  for(let r=0;r<st.length-1;r++)for(let k=0;k<C-1;k++){const A=r*C+k,B=A+1,Cc=A+C,D=Cc+1;idx.push(A,B,Cc,B,D,Cc)}
  // plateau d'enrobé aux simples jonctions de deux routes (les carrefours ont leur propre chaussée arrondie)
- for(const[ii,nd]of[[Ed.i0,Ed.a],[Ed.i1,Ed.b]]){if(ii<i0||ii>i1||nodeDeg(nd)!==2)continue;const o=NET.ND[nd],base=P.length/3,y=o.y+.06,K=20;
-  P.push(o.x,y,o.z);U.push(.3,o.z/26);for(let k=0;k<=K;k++){const a2=k/K*6.2832;P.push(o.x+Math.cos(a2)*4.6,y-.03,o.z+Math.sin(a2)*4.6);U.push(.3,(o.z+Math.sin(a2)*4.6)/26)}
+ for(const[ii,nd]of[[Ed.i0,Ed.a],[Ed.i1,Ed.b]]){if(ii<i0||ii>i1||nodeDeg(nd)!==2)continue;const o=NET.ND[nd],base=P.length/3,y=o.y+.02,K=20;
+  P.push(o.x,y,o.z);U.push(.3,o.z/26);for(let k=0;k<=K;k++){const a2=k/K*6.2832;P.push(o.x+Math.cos(a2)*4.6,y-.05,o.z+Math.sin(a2)*4.6);U.push(.3,(o.z+Math.sin(a2)*4.6)/26)}
   for(let k=0;k<K;k++)idx.push(base,base+2+k,base+1+k)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g}
+ // normales : celles de la chaussée pour les 4 points d'une rangée (sans elles, le talus incline les bords et dégrade la lumière en travers de la route)
+ const Nn=new Float32Array(P.length);for(let k=1;k<Nn.length;k+=3)Nn[k]=1;
+ const R=st.length,rn=[];for(let r=0;r<R-1;r++){const a=(r*C+1)*3,b=((r+1)*C+1)*3,c2=(r*C+2)*3,tx=P[b]-P[a],ty=P[b+1]-P[a+1],tz=P[b+2]-P[a+2],lx=P[c2]-P[a],ly=P[c2+1]-P[a+1],lz=P[c2+2]-P[a+2];
+  let nx=ly*tz-lz*ty,ny=lz*tx-lx*tz,nz=lx*ty-ly*tx;if(ny<0){nx=-nx;ny=-ny;nz=-nz}const l=Math.hypot(nx,ny,nz)||1;rn.push([nx/l,ny/l,nz/l])}
+ for(let r=0;r<R;r++){const A=rn[Math.max(0,r-1)],B=rn[Math.min(R-2,r)];if(!A||!B)continue;let nx=A[0]+B[0],ny=A[1]+B[1],nz=A[2]+B[2];const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  for(let k=0;k<C;k++){const i3=(r*C+k)*3;Nn[i3]=nx;Nn[i3+1]=ny;Nn[i3+2]=nz}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);g.computeBoundingSphere();return g}
 // ---- ponts : là où la route franchit l'eau ----
 // ponts : masque d'eau seul (pas le masque complet bâtiments/végétation/routes) et routes du parcours seulement
 function computeBridges(){const B=new Uint8Array(N);let any=0;
@@ -6889,10 +6833,9 @@ function showSet(k,v){SET.show=Object.assign({},SET.show||{});SET.show[k]=v?1:0;
 function pctMenu(titre,aide,key,after){const c=SET[key]==null?100:SET[key];mod(titre+'<br><small>'+aide+' Actuel : <b>'+c+' %</b>.</small>',[0,25,50,75,100].map(p=>[(c===p?'✅ ':'⬜ ')+p+' %',()=>{SET[key]=p;ssave();after();pctMenu(titre,aide,key,after)}]).concat([['↩ Éléments affichés',()=>showMenu()],['Fermer',()=>{}]]))}
 function bldDenMenu(){pctMenu('🏘️ Densité des habitations','Part des maisons et immeubles affichés (0 = aucune).','bldDen',()=>bldInvalidate())}
 function bldDetMenu(){pctMenu('🏠 Détail des habitations','Fenêtres percées, volets, balcons, cheminées : seulement près du parcours quand le réglage baisse (0 = fenêtres peintes). Sans effet en qualité Tablette (déjà sans détail).','bldDet',()=>bldInvalidate())}
-function roadDetMenu(){const c=SET.roadD==null?100:SET.roadD;mod('🛣️ Détails de la route<br><small>Grain de l\'enrobé, fissures, joints, traces de roues, relief. Actuel : <b>'+c+' %</b>. Moins de détails = plus léger.</small>',[0,25,50,75,100].map(p=>[(c===p?'✅ ':'⬜ ')+p+' %',()=>{roadDetSet(p);roadDetMenu()}]).concat([['↩ Éléments affichés',()=>showMenu()],['Fermer',()=>{}]]))}
 function showMenu(){const n=SHOWK.filter(([k])=>!SHW(k)).length;
  mod('Éléments affichés<br><small>Touche une ligne pour afficher ou masquer. Masquer des éléments allège l\'appli (utile sur la tablette). '+(n?n+' élément'+(n>1?'s':'')+' masqué'+(n>1?'s':'')+'.':'Tout est affiché.')+'</small>',
-  SHOWK.map(([k,t])=>[(SHW(k)?'✅ ':'⬜ ')+t,()=>{showSet(k,!SHW(k));showMenu()}]).concat([['🛣️ Détails de la route : '+(SET.roadD==null?100:SET.roadD)+' %',()=>roadDetMenu()],['🚴 Détail des autres coureurs (course) : '+cmpDetP()+' %',()=>cmpDetMenu()],['🏠 Détail des habitations : '+bldPct('bldDet')+' %',()=>bldDetMenu()],['🏘️ Densité des habitations : '+bldPct('bldDen')+' %',()=>bldDenMenu()],['Tout afficher',()=>{SET.show={};ssave();VEG.lp.set(1e9,0,1e9);showMenu()}],['Fermer',()=>{}]]))}
+  SHOWK.map(([k,t])=>[(SHW(k)?'✅ ':'⬜ ')+t,()=>{showSet(k,!SHW(k));showMenu()}]).concat([['🚴 Détail des autres coureurs (course) : '+cmpDetP()+' %',()=>cmpDetMenu()],['🏠 Détail des habitations : '+bldPct('bldDet')+' %',()=>bldDetMenu()],['🏘️ Densité des habitations : '+bldPct('bldDen')+' %',()=>bldDenMenu()],['Tout afficher',()=>{SET.show={};ssave();VEG.lp.set(1e9,0,1e9);showMenu()}],['Fermer',()=>{}]]))}
 // ---- accueil façon applis du commerce : carte « prochaine sortie » (profil coloré, gros bouton) + tuiles colorées + niveau ----
 const HTILES=[['wk','🏋️','S\'entraîner','Séances ERG guidées, créateur, test FTP',1],['vel','🏟️','Vélodrome','Piste UCI 250 m, lumière de rythme',4],['crs','📚','Mes parcours','',2],
  ['roul','🚴','Rouler','Importer, exploration, options',0],['sui','📈','Mon suivi','',3],['reg','⚙️','Réglages','Matériel, vestiaire, graphismes',5],['cmp','🏆','Courses','Contre-la-montre, course, étapes, équipes',1]];
@@ -7043,7 +6986,6 @@ function homeRender(){homeHeader();const sm=$('s-main'),c=CRS.cur,w=weekStats(),
 const SET=Object.assign({corner:1,cornerFlat:2,brk:1,world:'real',arch:'neon',wkRel:1,spAmb:'neb',sprLen:150,sprGap:5,snap:1,profAll:0,voice:1,coach:1,mus:0,musV:.5,natV:1,tod:'real',fcmax:185,rkg:0,
  hud:['spd','pw','cad','grd','hr','dist','avg','rest','alt','dp','time','kcal','zone'],hudBig:0},(()=>{try{return JSON.parse(localStorage.v3set||'{}')}catch(e){return{}}})());
 const ssave=()=>{try{localStorage.v3set=JSON.stringify(SET)}catch(e){}};
-roadDetApply();
 // HUD enregistré avant l'ajout de la vitesse moyenne, du D+ et de la jauge des zones : on les ajoute une fois
 if((SET.hudV|0)<2){for(const k of['avg','dp','zone'])if(!SET.hud.includes(k))SET.hud.push(k);SET.hudV=2;ssave()}
 const sprL=()=>SET.sprLen||150;// longueur du sprint (m), réglable
@@ -8497,10 +8439,9 @@ function spawnNPC(n,first){const r=n.rnd;let st=null;const oncoming=!first&&r()<
 function npcStale(n){const dx=n.x-RW.x,dz=n.z-RW.z,d=Math.hypot(dx,dz),al=dx*RW.tx+dz*RW.tz;
  if(d>1500)return true;if(n.age<20)return false;if(n.onc)return al<-150;
  if(n.kind==='fort')return al>650;return al<-450}
-// hauteur de l'enrobé au décalage latéral « lat » (même profil bombé que buildRoadChunk : axe +7 cm, bords 0, surélévation selon la
-// catégorie de route) : le pneu pose sur la chaussée au lieu de s'y enfoncer (19 nov. 2026, signalé par Cyril)
-function roadLift(e,i,lat){if(SPACE.on||!NET.ready)return .055;const Ed=NET.E[e];if(!Ed)return .055;const ii=clamp(i|0,Ed.i0,Ed.i1),sc=roadScale(ii,Ed),al=Math.abs(lat||0),a=al/(3.5*sc);
- const crown=a<=1?.07-.035*a:Math.max(0,.035*(1-(al-3.5*sc)/(.6*sc)));return crown+Ed.cls*.012+(typeof BRG!=='undefined'&&BRG&&BRG[ii]?.02:0)+.002}
+// hauteur de l'enrobé (reprise de zéro, 15/12/2026 : chaussée plate à +3,5 cm, surélévation selon la catégorie de route) : le pneu pose sur la chaussée
+function roadLift(e,i,lat){if(SPACE.on||!NET.ready)return .055;const Ed=NET.E[e];if(!Ed)return .055;const ii=clamp(i|0,Ed.i0,Ed.i1);
+ return .035+Ed.cls*.012+(typeof BRG!=='undefined'&&BRG&&BRG[ii]?.02:0)+.002}
 function npcPos(n){const P=posSmooth(n.st,()=>npcNext(n),{});const o=n.lat;n.ri=P.i;n.x=P.x-P.tz*o;n.z=P.z+P.tx*o;n.y=P.y;n.tx=P.tx;n.tz=P.tz;n.g=P.g;n.da=P.da;return P}
 // choix d'un PNJ au prochain carrefour, décidé à l'avance (une seule fois) pour arrondir sa trajectoire
 function npcChoose(n,s2,o){if(n.nx&&n.nx.node===nodeAhead(s2)&&n.nx.e0===s2.e){const k=o.findIndex(q=>q.e===n.nx.e&&q.d===n.nx.d);n.nx=null;if(k>=0)return k}n.nx=null;
