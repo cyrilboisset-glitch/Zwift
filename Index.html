@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='16/12/2026 · dj';const ERRL=[];
+const VCT_VER='16/12/2026 · dk';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1877,7 +1877,7 @@ const SUNL=new T.DirectionalLight(0xfff0d8,1.55);sc.add(SUNL,SUNL.target);
 SUNL.castShadow=true;{const k=SUNL.shadow.camera,z=Math.min(QP.shadow,MAXTEX);SUNL.shadow.mapSize.set(z,z);k.left=k.bottom=-QP.sh;k.right=k.top=QP.sh;k.near=10;k.far=1400;
  SUNL.shadow.bias=-.00025;SUNL.shadow.normalBias=.035;k.updateProjectionMatrix()}
 const SUN=V(.4,.6,.5).normalize(),MD=V(0,-1,0),LD=V(.4,.6,.5).normalize();
-let DAYF=1,ELEV=40,NIGHT=0,MA=-1,GLD=0;
+let DAYF=1,ELEV=40,NIGHT=0,MA=-1,GLD=0;var GRD={t:[1.025,1.005,.975],s:0,sh:[.88,.95,1.12],hi:[1.1,1.02,.88]};// (16/12/2026 · dk) étalonnage selon le moment de la journée (calculé par skyUpdate)
 
 // ---- ciel (shader) ----
 const SKYU={uTop:{value:new T.Color(0x3d7fd4)},uHor:{value:new T.Color(0xcfe0ef)},uGlow:{value:new T.Color(0xffd7a0)},uSun:{value:SUN},uSunI:{value:1},uNight:{value:0},
@@ -1984,6 +1984,11 @@ function skyUpdate(lat,lon){const d=new Date(),D=Math.PI/180,doy=(d-new Date(d.g
  const top=CNT[0].clone().lerp(CNT[1],t1).lerp(CNT[2],t2),hz=CHZ[0].clone().lerp(CHZ[1],t1).lerp(CHZ[2],t2),gl=t1*(1-t2);
  // (10/12/2026 · cz) golden hour : soleil entre ≈ 0 et 15° : lumière dorée, ombres plus froides (bleu lavande), horizon et brume dorés, ciel bleu plus doux
  GLD=SPACE.on?0:sm(-1.5,2.5,ELEV)*(1-sm(10,22,ELEV));if(GLD>0){hz.lerp(COL(0xf4c27c),GLD*.5);top.lerp(COL(0x5a78b8),GLD*.3)}
+ // (16/12/2026 · dk) étalonnage par moment : matin = lumière claire et un peu fraîche, midi = plus blanche, après-midi = plus chaude, golden hour (existante), crépuscule = bleu-violet, nuit = bleutée ; transitions continues
+ {const mo=clamp(-Math.sin(ha)*4,-1,1),mid=sm(38,55,ELEV),lowD=sm(4,12,ELEV)*(1-sm(30,42,ELEV)),wM=Math.max(0,mo)*lowD,wA=Math.max(0,-mo)*lowD,wT=sm(-10,-4,ELEV)*(1-sm(-3,1.5,ELEV)),nn=SPACE.on?0:NIGHT;
+  const a0=1.025+.045*GLD-.03*wM+.012*wA-.02*mid+.02*wT,a1=1.005+.012*GLD+.005*wM-.004*mid-.012*wT,a2=.975-.05*GLD+.045*wM-.015*wA+.012*mid+.045*wT;
+  GRD.t=[a0+(.97-a0)*nn,a1+(.99-a1)*nn,a2+(1.04-a2)*nn];GRD.s=.03*wM+.02*wA+.015*wT;
+  GRD.sh=[.88+.02*wM,.95+.02*wM,1.12-.02*wA];GRD.hi=[1.1-.06*wM+.05*wA-.05*mid,1.02,.88+.06*wM-.05*wA+.07*mid]}
  SKYU.uTop.value.copy(top);SKYU.uHor.value.copy(hz);SKYU.uGlow.value.copy(GLW).lerp(COL(0xfff1d0),t2*.7).multiplyScalar(sm(-11,-1,ELEV));SKYU.uSunI.value=sm(-3,1,ELEV);SKYU.uNight.value=NIGHT;SKYU.uDay.value=t2;SKYU.uTw.value=sm(-9,-1,ELEV)*(1-sm(3,10,ELEV));
  sc.fog.color.copy(hz).multiplyScalar(.96);if(GLD>0)sc.fog.color.lerp(COL(0xe6b48e),GLD*.3);if(MONT)sc.fog.color.lerp(COL(0xb8b2dc),.14*DAYF);FOG0.copy(sc.fog.color);FOGS.copy(GLW).lerp(COL(0xfff4e0),t2*.6);if(GLD>0)FOGS.lerp(COL(0xffbf6a),GLD*.6);
  const nl=ELEV<1&&MD.y>0;LD.copy(nl?MD:SUN);LD.y=Math.max(.12,LD.y);LD.normalize();
@@ -2031,10 +2036,12 @@ function fxInit(){VFX.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);VFX.sc=new T.S
  VFX.m.blur=sm('varying vec2 vU;uniform sampler2D tS;uniform vec2 uD;void main(){vec3 c=texture2D(tS,vU).rgb*.227;c+=(texture2D(tS,vU+uD*1.385).rgb+texture2D(tS,vU-uD*1.385).rgb)*.316;c+=(texture2D(tS,vU+uD*3.23).rgb+texture2D(tS,vU-uD*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}',{tS:{value:null},uD:{value:new T.Vector2()}});
  // rayons : flou radial des parties lumineuses vers le soleil
  VFX.m.rays=sm('varying vec2 vU;uniform sampler2D tS;uniform vec2 uSun;uniform float uK;void main(){vec2 d=(vU-uSun)/28.;vec2 p=vU;vec3 c=vec3(0.);float w=1.;for(int i=0;i<28;i++){p-=d;c+=texture2D(tS,p).rgb*w;w*=.94;}gl_FragColor=vec4(c*uK/9.,1.);}',{tS:{value:null},uSun:{value:new T.Vector2()},uK:{value:0}});
- VFX.m.comp=smv(VCOMP,`varying vec2 vU;varying float vPv;uniform sampler2D tS,tB1,tB2,tR,tL;uniform float uB,uSat,uCon,uVig,uR,uCl,uSc,uSp,uCA,uGn,uCt,uCd;uniform vec3 uTint,uSh,uHi;
+ VFX.m.comp=smv(VCOMP,`varying vec2 vU;varying float vPv;uniform sampler2D tS,tB1,tB2,tR,tL;uniform float uB,uSat,uCon,uVig,uR,uCl,uSc,uSp,uCA,uGn,uCt,uCd,uSpd,uAsp;uniform vec3 uTint,uSh,uHi;
 void main(){vec3 c=texture2D(tS,vU).rgb;
  // (14/12/2026 · dh) Montagne : léger décalage des couleurs sur les bords, clarté locale, courbe en S, teintes froides dans les ombres et chaudes dans les lumières, grain fin
  if(uCA>0.){vec2 o=(vU-.5)*uCA;c.r=texture2D(tS,vU+o).r;c.b=texture2D(tS,vU-o).b;}
+ // (16/12/2026 · dk) effet vitesse : flou radial sur les bords de l'image (5 lectures, seulement hors du centre), proportionnel à la vitesse
+ if(uSpd>0.){vec2 dd=vU-.5;dd.x*=uAsp;float w=smoothstep(.3,.8,length(dd))*uSpd;if(w>.002){vec2 o=(vU-.5)*(.022*w);vec3 a=c;for(int i=1;i<5;i++)a+=texture2D(tS,vU-o*float(i)).rgb;c=a*.2;}}
  if(uCl>0.)c+=clamp(c-texture2D(tL,vU).rgb,-.18,.18)*uCl;
  vec3 b=texture2D(tB1,vU).rgb*.65+texture2D(tB2,vU).rgb;c+=b*uB*(1.-c*.5)+texture2D(tR,vU).rgb*uR;
  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);c=(c-.5)*uCon+.5;
@@ -2044,7 +2051,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb;
  c*=uTint;vec2 q=vU-.5;c*=1.-uVig*dot(q,q)*1.5;
  if(uGn>0.)c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*uGn;
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
-  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uCt:{value:0},uCd:{value:1},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)}})}
+  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uCt:{value:0},uCd:{value:1},uSpd:{value:0},uAsp:{value:1.6},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)}})}
 function fxPost(hm){const lv=fxLevel();if(!lv)return;
  try{if(!VFX.sc)fxInit();const db=ren.getDrawingBufferSize(VFX.v2),W=db.x|0,H=db.y|0;
   if(VFX.w!==W||VFX.h!==H){VFX.w=W;VFX.h=H;if(VFX.tex)VFX.tex.dispose();VFX.tex=new T.FramebufferTexture(W,H,T.RGBAFormat);VFX.tex.minFilter=VFX.tex.magFilter=T.LinearFilter;
@@ -2061,17 +2068,44 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
   if(MONT&&!hm&&!SPACE.on&&!VEL.on){bl.set(1.5/W,0);pass(VFX.m.blur,VFX.tex,b);bl.set(0,1.5/b.height);pass(VFX.m.blur,b.texture,c);bl.set(2/c.width,0);pass(VFX.m.blur,c.texture,f);bl.set(0,2/f.height);pass(VFX.m.blur,f.texture,c)}
   const u=VFX.m.comp.uniforms;u.tS.value=VFX.tex;u.tL.value=c.texture;u.tB1.value=a.texture;u.tB2.value=d.texture;u.tR.value=e.texture;u.uR.value=rk;
   u.uB.value=(lv>1?(dk?1.05:.7):.45);u.uSat.value=lv>1?(dk?1.15:1.1):1.06;u.uCon.value=lv>1?1.06:1.03;u.uVig.value=lv>1?.42:.28;
-  u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:NIGHT>.5?[.97,.99,1.04]:[1.025+.045*GLD,1.005+.012*GLD,.975-.05*GLD]));if(!(SPACE.on||VEL.on))u.uSat.value+=.07*GLD;
+  u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:GRD.t));if(!(SPACE.on||VEL.on))u.uSat.value+=.07*GLD+GRD.s;
   if(MONT&&!hm&&!SPACE.on&&!VEL.on){u.uB.value=MTN.bk;u.uSat.value=MTN.sat+.07*GLD;u.uCon.value=MTN.con;u.uVig.value=MTN.vig;u.uCl.value=MTN.cl;u.uSc.value=MTN.sc;u.uSp.value=MTN.sp+.3*GLD;u.uCA.value=MTN.ca;u.uGn.value=MTN.gn;
-   u.uSh.value.set(.88,.95,1.12);u.uHi.value.set(1.1,1.02,.88).lerp(_ONE3,NIGHT>.5?1:0)}
+   u.uSh.value.set(...GRD.sh);u.uHi.value.set(...GRD.hi).lerp(_ONE3,NIGHT>.5?1:0)}
   else{u.uCl.value=u.uSc.value=u.uSp.value=u.uCA.value=u.uGn.value=0}
   if(CTR.on&&!hm&&!SPACE.on&&!VEL.on){u.uCt.value=CTR.k*(lv>1?1:.7);u.uCd.value=CTR.kd;u.uCon.value=1;u.uSc.value=0}else u.uCt.value=0;
+  {const tn=performance.now(),dt=Math.min(.2,(tn-(FXS.t||tn))/1e3);FXS.t=tn;const tg=SET.spd===0||hm||(typeof IN!=='undefined'&&IN.on)?0:sm(5.5,17,v)*.85;FXS.spd+=(tg-FXS.spd)*Math.min(1,dt*2);u.uSpd.value=FXS.spd<.01?0:FXS.spd;u.uAsp.value=W/H}
   VFX.q.material=VFX.m.comp;ren.setRenderTarget(null);ren.render(VFX.sc,VFX.cam)}
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
 const _ONE3=new T.Vector3(1,1,1);
+const FXS={t:0,spd:0};// (16/12/2026 · dk) état de l'effet vitesse (lissé)
 function fxSet(v){SET.fx=v;ssave();say('Effets visuels : '+fxName())}
+function spdSet(on){SET.spd=on?1:0;ssave();say('Effet vitesse : '+(on?'oui':'non')+(on&&!fxLevel()?' (demande les Effets visuels : Moyenne ou plus)':''))}
 const _FARH=[];
-function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MONT?1:0;TU.uSnA.value=MTN.snow;if(MONT&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
+// ---- neige soufflée sur les crêtes (16/12/2026 · dk, Montagne seulement, qualité Moyenne et au-dessus) : quelques voiles de neige poussés par le vent le long des arêtes enneigées lointaines.
+// 5 à 9 sprites au plus (1,5 à 4,7 km devant), un voile naît sur une crête (relief réel) puis grandit, dérive et s'efface en 10 à 17 s ; rien en été ni la nuit.
+const SNW={g:null,it:[],mat:null,tex:null,t:0,sp:0};
+function snwTexMake(){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');
+ for(let i=0;i<26;i++){const x=24+Math.pow(Math.random(),1.5)*200,y=34+Math.random()*28,r=14+Math.random()*26,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,96)}
+ g.globalCompositeOperation='destination-in';const m=g.createLinearGradient(0,0,256,0);m.addColorStop(0,'rgba(0,0,0,.9)');m.addColorStop(.12,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,256,96);
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+function snwTick(){const on=MONT&&!SPACE.on&&!VEL.on&&mode!=='home'&&QP.clouds&&SHW('clouds')&&DAYF>.2&&TU.uSnow.value<2600,tn=performance.now(),dt=Math.min(.25,(tn-(SNW.t||tn))/1e3);SNW.t=tn;
+ if(!on){if(SNW.g)SNW.g.visible=false;for(const q of SNW.it)q.age=q.life;return}
+ if(!SNW.g){SNW.g=new T.Group();SNW.g.frustumCulled=false;SNW.tex=snwTexMake();sc.add(SNW.g)}SNW.g.visible=true;
+ const N=QK==='ultra'?9:QK==='high'?7:5;cam.getWorldDirection(_snD);// direction de la caméra dans le plan XZ
+ const hl=Math.hypot(_snD.x,_snD.z)||1,fx=_snD.x/hl,fz=_snD.z/hl,wx=.82,wz=.57;// vent fixe, du sud-ouest vers le nord-est
+ const day=clamp(DAYF,0,1);
+ for(let i=SNW.it.length-1;i>=0;i--){const q=SNW.it[i];q.age+=dt;const px=q.x-cam.position.x,pz=q.z-cam.position.z,front=px*fx+pz*fz;
+  if(q.age>=q.life||front<500||Math.hypot(px,pz)>7000){SNW.g.remove(q.sp);q.sp.material.dispose();SNW.it.splice(i,1);continue}
+  const u=q.age/q.life,env=Math.sin(Math.PI*Math.min(1,u))**1.4;q.x+=wx*q.v*dt;q.z+=wz*q.v*dt;q.y+=q.rise*dt;q.sp.position.set(q.x,q.y,q.z);
+  const k=1+.6*u;q.sp.scale.set(q.sg*q.w*k,q.h*(1+.35*u),1);q.sp.material.opacity=q.a*env*day;q.sp.material.color.setRGB(1,.97+.03*(1-GLD),.92+.08*(1-GLD)).multiplyScalar(.7+.3*day)}
+ SNW.sp-=dt;if(SNW.it.length<N&&SNW.sp<=0){SNW.sp=.8+Math.random()*2.2;const snow=Math.max(1500,TU.uSnow.value-200);
+  for(let a=0;a<8;a++){const ang=(Math.random()-.5)*2.1,ca=Math.cos(ang),sa=Math.sin(ang),d=1500+Math.random()*3200,x=cam.position.x+(fx*ca-fz*sa)*d,z=cam.position.z+(fx*sa+fz*ca)*d,h=groundFar(x,z);
+   if(!isFinite(h)||h<snow)continue;const r=120,m4=(groundFar(x+r,z)+groundFar(x-r,z)+groundFar(x,z+r)+groundFar(x,z-r))/4;if(!isFinite(m4)||h-m4<14)continue;
+   const sp=new T.Sprite(new T.SpriteMaterial({map:SNW.tex,transparent:true,depthWrite:false,opacity:0,fog:true}));sp.renderOrder=2e6;sp.frustumCulled=false;SNW.g.add(sp);
+   const right=fx*wz-fz*wx;// le voile file sous le vent : à droite ou à gauche de l'écran
+   SNW.it.push({sp,x,y:h+40+Math.random()*50,z,v:7+Math.random()*7,rise:2+Math.random()*3,age:0,life:10+Math.random()*7,w:650+Math.random()*700,h:150+Math.random()*130,a:.2+Math.random()*.14,sg:right>=0?1:-1});break}}}
+const _snD=new T.Vector3();
+function renderScene(){cdgFrame();try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}try{snwTick()}catch(e){if(SNW.g)SNW.g.visible=false}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MONT?1:0;TU.uSnA.value=MTN.snow;if(MONT&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
  // caméra embarquée (07/12/2026 · cs) : plan proche à 3 cm, donc passe rapprochée raccourcie à 100 m (même précision de profondeur qu'avant, pas de scintillement de la route)
  const nr=CAM.nr&&!IN.on?CAM.nr:0,spl=nr?100:SPLIT,hd2=(spl*.77)**2;
  cam.near=spl*.985;cam.far=160000;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=false;
@@ -2132,7 +2166,7 @@ if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114)
 function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on&&!(typeof IN!=='undefined'&&IN.on)}
 const _grv=new T.Vector2();
 function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
- GRA.set(.09+.07*GLD,.12+.03*GLD,.26+.04*GLD,1);GRB.set(.025-.055*n+.045*GLD,.005-.015*n+.012*GLD,-.025+.065*n-.05*GLD,CTR.on?CTR.gt:1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),CTR.on?CTR.kt:0,Math.max(.1,.56-.17*GLD-.45*n))}
+ GRA.set(.09+.07*GLD+GRD.s,.12+.03*GLD,.26+.04*GLD,1);GRB.set(GRD.t[0]-1,GRD.t[1]-1,GRD.t[2]-1,CTR.on?CTR.gt:1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),CTR.on?CTR.kt:0,Math.max(.1,.56-.17*GLD-.45*n))}
 function fxName(){const l=fxLevel();return l?['aucun','doux','max'][l]:grOn()||(SET.fx!==0&&fxLevel()===0)?'couleurs (sans coût)':'aucun'}
 // ---- ombre douce sous les vélos (7 déc. 2026) : quand les vraies ombres sont coupées (Tablette / Basse par défaut), les vélos semblaient flotter.
 // Une tache sombre (ellipse douce + deux points plus sombres sous les roues), un seul dessin pour toi, les cyclistes PNJ et les coureurs de course
@@ -3767,6 +3801,11 @@ function genCell(a,b){const r=rng(a*73856093^b*19349663^0x5bd1e995),M=cellMask(a
   else if(kind===6){col=COL(0x6a8a4c).multiplyScalar(.85+rs*.3)}else if(kind===7){col=COL(0x8f9a72).multiplyScalar(.85+rs*.25)}else{const rr2=rng((i*31+j*17)^a^b);col=leafColor(rr2,y)}
   out.push({x,y,z,Ht,w:kind===3?Ht*.32:kind===2?Ht*.9:kind===5?Ht*.62:kind===6?Ht*.95:kind===7?Ht*1.25:Ht*(.85+rc*.3),kind,rot:rk*6.283,rk,v:(rs*3)|0,col})}
  return{list:out,photo:photoAny}}
+// (16/12/2026 · dk) teinte propre à chaque arbre : plages d'une centaine de mètres (même ton dans un bosquet) + écart individuel de teinte, saturation et clarté.
+// Calculé une seule fois à la construction de la cellule : aucun coût par image.
+const _hs={h:0,s:0,l:0};
+function treeTint(c,t){const n=Math.sin(t.x*.013+1.3)*Math.sin(t.z*.011+.7)+.5*Math.sin((t.x+t.z)*.033),u=(Math.sin(t.x*12.9898+t.z*78.233)*43758.5453)%1,w=(u<0?u+1:u)-.5;
+ c.getHSL(_hs);c.setHSL(_hs.h+n*.024+w*.034,clamp(_hs.s*(1+n*.1+w*.22),0,1),clamp(_hs.l*(1+w*.26+n*.1),0,1))}
 // constitue les maillages instanciés d'une cellule pour une bande de distance
 const _m4=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s3=V(),_p3=V();
 // maillages instanciés d'une cellule : LOD par arbre selon sa distance à la caméra
@@ -3777,7 +3816,7 @@ function cellMeshes(cell,cp){const G=new T.Group();G.matrixAutoUpdate=false;cons
  const sph=new T.Sphere(V((cell.a+.5)*VC,cell.y,(cell.b+.5)*VC),VC*.75+40);
  for(const key in groups){const arr=groups[key],con=key[0]==='c',near=key[1]!=='f',v=+key[key.length-1];
   {const im=new T.InstancedMesh(shareGeo((key[0]==='s'?TREEG.s:TREEG.g)[v],sph),VM.far,arr.length);im.matrixAutoUpdate=false;// arbres minuscules : un seul maillage, sans ombre
-   arr.forEach(([t,bo],k)=>{const wb=t.w*bo*.88,hb=t.Ht*(1+(bo-1)*.4);_q.setFromEuler(_e.set(0,t.rot,0));_m4.compose(_p3.set(t.x,t.y-.1,t.z),_q,_s3.set(wb,hb,wb));im.setMatrixAt(k,_m4);_fc.copy(t.col);if(MONT&&key[0]==='s'){_fc.multiplyScalar(.72);_fc.b*=1.1}im.setColorAt(k,_fc)});
+   arr.forEach(([t,bo],k)=>{const wb=t.w*bo*.88,hb=t.Ht*(1+(bo-1)*.4);_q.setFromEuler(_e.set(0,t.rot,0));_m4.compose(_p3.set(t.x,t.y-.1,t.z),_q,_s3.set(wb,hb,wb));im.setMatrixAt(k,_m4);_fc.copy(t.col);treeTint(_fc,t);if(MONT&&key[0]==='s'){_fc.multiplyScalar(.72);_fc.b*=1.1}im.setColorAt(k,_fc)});
    if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=false;G.add(im);continue}
  }
  G.userData.near=anyNear;return G}
@@ -4114,13 +4153,14 @@ function bldInvalidate(){BLD.ver++;BLD.lp.set(1e9,0,1e9)}
 // eau (13 novembre 2026) : trois couches de vagues qui défilent à des vitesses et des tailles différentes (lues en coordonnées du monde),
 // bleu profond vu de haut, reflet du ciel plus fort quand on la regarde à jour frisant (Fresnel)
 const waterMat=(()=>{const m=new T.MeshStandardMaterial({color:0x1d3b3c,roughness:.04,metalness:0,normalMap:TXR.waterN,normalScale:new T.Vector2(.6,.6),envMapIntensity:(QK==='high'||QK==='ultra')?1.8:1.3});
- m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.uTime;sh.vertexShader='varying vec3 vWw;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWw=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader='uniform float uT;varying vec3 vWw;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`
+ m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.uTime;sh.uniforms.uSV=GU.uSunV;sh.uniforms.uSC=GU.uSunC;sh.vertexShader='varying vec3 vWw;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWw=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader='uniform float uT;uniform vec3 uSV,uSC;varying vec3 vWw;vec3 gN=vec3(0.,1.,0.);\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`
    {vec2 p=vWw.xz;vec3 n1=texture2D(normalMap,p*.045+vec2(uT*.012,uT*.007)).xyz*2.-1.,n2=texture2D(normalMap,p*.11-vec2(uT*.017,-uT*.011)).xyz*2.-1.,n3=texture2D(normalMap,p*.006+vec2(uT*.003,0.)).xyz*2.-1.;
-    vec3 mn=normalize(vec3((n1.xy+n2.xy*.7+n3.xy*.2)*normalScale,1.));normal=normalize(vec3(mn.x,mn.z,-mn.y));normal=normalize((viewMatrix*vec4(normal,0.)).xyz);}`)
-   .replace('#include <output_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vd),0.,1.),4.);outgoingLight=mix(outgoingLight*vec3(.75,.95,.95),outgoingLight,fr*.6+.4);}
+    vec3 mn=normalize(vec3((n1.xy+n2.xy*.7+n3.xy*.2)*normalScale,1.));normal=normalize(vec3(mn.x,mn.z,-mn.y));normal=normalize((viewMatrix*vec4(normal,0.)).xyz);
+    vec3 n4=texture2D(normalMap,p*.9+vec2(uT*.05,-uT*.03)).xyz*2.-1.;vec3 m4=normalize(vec3((n1.xy*.5+n4.xy*1.3)*normalScale*1.5,1.));gN=normalize((viewMatrix*vec4(m4.x,m4.z,-m4.y,0.)).xyz);}`)
+   .replace('#include <output_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vd),0.,1.),4.);outgoingLight=mix(outgoingLight*vec3(.75,.95,.95),outgoingLight,fr*.6+.4);float gs=pow(max(dot(gN,normalize(uSV+vd)),0.),360.)*(1.-smoothstep(60.,300.,length(vViewPosition)));outgoingLight+=uSC*gs*3.4;}
    #include <output_fragment>`)};
- m.customProgramCacheKey=()=>'water2';return addCurv(m,'w2')})();
+ m.customProgramCacheKey=()=>'water3';return addCurv(m,'w3')})();
 TXR.waterN.repeat.set(1,1);
 const WAT={cells:new Map(),lp:V(1e9,0,1e9),ver:1};
 // niveau de l'eau : relief SRTM moyenné (≈ 30 m de précision, souvent trop haut au bord des rivières), puis gardé SOUS les routes proches :
@@ -4585,8 +4625,8 @@ const RHD={uHair:{value:new T.Color(0x3a2a1f)},uBeard:{value:.5},uFlush:{value:0
 // grain de peau, pores, lumière qui traverse la peau
 function headMatMH(){const m=new T.MeshPhysicalMaterial({roughness:.5,metalness:0,sheen:.35,sheenColor:new T.Color(0xff9a80),sheenRoughness:.55,clearcoat:.04,clearcoatRoughness:.35});
  m.extensions={derivatives:true};
- m.onBeforeCompile=sh=>{sh.uniforms.uSkin=RMH.uSkin;sh.uniforms.uHair=RHD.uHair;sh.uniforms.uBeard=RHD.uBeard;sh.uniforms.uFlush=RHD.uFlush;sh.uniforms.uNeckM=RHD.uNeckM;sh.uniforms.uChestM=RHD.uChestM;
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aFZ;attribute float aVP;attribute vec2 aNW;uniform mat4 uNeckM,uChestM;varying vec4 vFZ;varying float vVP;varying vec3 vHP;')
+ m.onBeforeCompile=sh=>{sh.uniforms.uSunV=GU.uSunV;sh.uniforms.uSunC=GU.uSunC;sh.uniforms.uSkin=RMH.uSkin;sh.uniforms.uHair=RHD.uHair;sh.uniforms.uBeard=RHD.uBeard;sh.uniforms.uFlush=RHD.uFlush;sh.uniforms.uNeckM=RHD.uNeckM;sh.uniforms.uChestM=RHD.uChestM;
+  sh.fragmentShader='uniform vec3 uSunV,uSunC;\n'+sh.fragmentShader;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aFZ;attribute float aVP;attribute vec2 aNW;uniform mat4 uNeckM,uChestM;varying vec4 vFZ;varying float vVP;varying vec3 vHP;')
    .replace('#include <defaultnormal_vertex>','objectNormal=normalize(objectNormal*(1.-aNW.x-aNW.y)+mat3(uNeckM)*objectNormal*aNW.x+mat3(uChestM)*objectNormal*aNW.y);\n#include <defaultnormal_vertex>')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvFZ=aFZ;vVP=aVP;vHP=position;')
    .replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\ntransformed=transformed*(1.-aNW.x-aNW.y)+(uNeckM*vec4(transformed,1.)).xyz*aNW.x+(uChestM*vec4(transformed,1.)).xyz*aNW.y;');
@@ -4605,7 +4645,7 @@ float AFh(float k){return clamp(1.3-length(fwidth(vHP))*k*1.2,0.,1.);}`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=vVP>.5?.3:mix(mix(.48+.1*vn3(vHP*150.),.32,vFZ.x),.85,vFZ.w);')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float hh=(vn3(vHP*700.)-.5)*.00009*AFh(700.)+(vn3(vHP*120.)-.5)*.00018;normal=pnArb(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh)));}')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.sheenColor*=1.-vFZ.w;material.specularColor*=.75;')
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{float hd=dot(normalize(normal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));reflectedLight.indirectDiffuse*=mix(.42,1.,smoothstep(-.95,.55,hd));reflectedLight.directDiffuse*=mix(.8,1.,smoothstep(-.9,.1,hd));}\nif(vVP<.5)'+SSS_GL('(1.-vFZ.w)'))};
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{float hd=dot(normalize(normal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));reflectedLight.indirectDiffuse*=mix(.42,1.,smoothstep(-.95,.55,hd));reflectedLight.directDiffuse*=mix(.8,1.,smoothstep(-.9,.1,hd));}\n{vec3 nr=normalize(normal);float rm=pow(1.-clamp(dot(nr,normalize(vViewPosition)),0.,1.),3.)*clamp(dot(nr,uSunV)*1.1+.3,0.,1.);reflectedLight.directDiffuse+=uSunC*diffuseColor.rgb*rm*1.3;}\nif(vVP<.5)'+SSS_GL('(1.-vFZ.w)'))};
  return m}
 function faceBuildMH(G,km){const g=mhHeadGeo(),mat=headMatMH(),mesh=new T.Mesh(g,mat);mesh.castShadow=true;G.add(mesh);
  // cou souple (16 nov. 2026) : le bas du cou de la tête prend les poids d'os (tête, cou, thorax) du corps au même endroit et se déforme
@@ -5076,9 +5116,10 @@ function riderMatHi(tex,geo){
  const m=new T.MeshPhysicalMaterial({map:tex,vertexColors:true,roughness:.7,metalness:0,sheen:.3,sheenColor:new T.Color(0xa8a8a8),sheenRoughness:.6,specularIntensity:.4});
  m.extensions={derivatives:true};
  m.onBeforeCompile=sh=>{
+  sh.uniforms.uSunV=GU.uSunV;sh.uniforms.uSunC=GU.uSunC;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aPS;varying vec2 vPS;varying vec3 vBP;varying float vU0;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvPS=aPS;vBP=position;vU0=uv.x;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPS;varying vec3 vBP;varying float vU0;\n'+GLNOISE+`
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSunV,uSunC;varying vec2 vPS;varying vec3 vBP;varying float vU0;\n'+GLNOISE+`
 float AF(float k){return clamp(1.3-length(fwidth(vBP))*k*1.2,0.,1.);}
 float rVein(vec3 p){float v=abs(vn3(vec3(p.x*26.,p.y*9.,p.z*26.))-.5),m=smoothstep(1.2,1.12,p.y)*smoothstep(.93,.99,p.y);return (1.-smoothstep(.0,.035,v))*m;}// veines de l'avant-bras
 float rHeight(){float sk=vPS.y,pt=vPS.x,y=vBP.y;vec3 p=vBP;float h=0.;
@@ -5130,7 +5171,7 @@ float rHeight(){float sk=vPS.y,pt=vPS.x,y=vBP.y;vec3 p=vBP;float h=0.;
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 {float y=vBP.y;bool sh2=(vPS.x<.5&&y<1.13)||(vPS.x>.5&&vPS.x<1.5&&y>.62);roughnessFactor=vPS.y>.5?.33+.2*vn3(vBP*45.)+.08*vn3(vBP*160.):sh2?.44:.74;}// peau légèrement luisante (sueur, jambes rasées)`)
   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(vPS.y>.5){material.sheenColor*=.15;material.roughness=max(material.roughness,.3);}else material.sheenColor*=.45;')
-  .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{float hd=dot(normalize(normal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));reflectedLight.indirectDiffuse*=mix(.42,1.,smoothstep(-.95,.55,hd));reflectedLight.directDiffuse*=mix(.8,1.,smoothstep(-.9,.1,hd));}\nif(vPS.y>.5)'+SSS_GL('1.')+'\nelse{reflectedLight.directSpecular*=.6;reflectedLight.directDiffuse*=.88;reflectedLight.indirectDiffuse*=.9;}')};// + faces tournées vers le bas plus sombres, tissu moins « brûlé » (17 nov. 2026)
+  .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{float hd=dot(normalize(normal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));reflectedLight.indirectDiffuse*=mix(.42,1.,smoothstep(-.95,.55,hd));reflectedLight.directDiffuse*=mix(.8,1.,smoothstep(-.9,.1,hd));}\n{vec3 nr=normalize(normal);float rm=pow(1.-clamp(dot(nr,normalize(vViewPosition)),0.,1.),3.)*clamp(dot(nr,uSunV)*1.1+.3,0.,1.);reflectedLight.directDiffuse+=uSunC*diffuseColor.rgb*rm*1.3;}\nif(vPS.y>.5)'+SSS_GL('1.')+'\nelse{reflectedLight.directSpecular*=.6;reflectedLight.directDiffuse*=.88;reflectedLight.indirectDiffuse*=.9;}')};// + faces tournées vers le bas plus sombres, tissu moins « brûlé » (17 nov. 2026)
  return m}
 // ---- vrai corps du joueur (16 novembre 2026, demande de Cyril : « un vrai corps, pas des morceaux collés ») ----
 // Maillage MakeHuman hm08 (CC0, makehumancommunity.org) avec les cibles « homme jeune, musclé, mince » et les poids d'os MakeHuman (CC0),
@@ -6830,7 +6871,7 @@ function regRender(){const box=document.querySelector('#s-reg .cards');box.inner
  hcard(box,'🩺 Diagnostic des blocages','Mesure ce qui ralentit l\'appli pendant une sortie, puis rapport à copier',diagPanel);
  hcard(box,'🎛️ Préférences','Sprints, voix, musique, météo, nuit, affichage, FC max',()=>{prefRender();showScr('s-pref')});
  hcard(box,'🖥️ Graphismes','Qualité actuelle : '+QPRE[QK].n+(SET.autoQ===0?'':' · automatique'),()=>mod('Qualité graphique<br><small>Actuelle : '+QPRE[QK].n+'. Changement immédiat, sans recharger.</small>',
-  ['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, animaux, passants…)',showMenu],['✨ Effets visuels : '+fxName(),()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette. En Automatique, Tablette et Basse ont des couleurs plus riches et une vignette calculées sans coût.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Annuler',()=>{}]])))}
+  ['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, animaux, passants…)',showMenu],['🎬 Effet vitesse (flou sur les bords) : '+(SET.spd===0?'non':'oui'),()=>{spdSet(SET.spd===0);regRender()}],['✨ Effets visuels : '+fxName(),()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette. En Automatique, Tablette et Basse ont des couleurs plus riches et une vignette calculées sans coût.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Annuler',()=>{}]])))}
 // ---- éléments affichés (19 nov. 2026, demande de Cyril) : arbres, herbe, animaux, passants, autres cyclistes, nuages ; gardé dans SET.show ----
 const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['cshad','🌥️ Ombres des nuages sur le sol'],['blob','⚫ Ombre douce sous les vélos (si les ombres sont coupées)'],['bld','🏠 Bâtiments (maisons, immeubles, églises)']];
 var CMPLT=null;// éléments coupés pendant une course en Montagne (ferme, sauvages, passants, herbe)
@@ -11391,7 +11432,7 @@ function drawMap(){const c=$('map');if(!c||!N)return;const W=c.width,g=c.getCont
  const lab=document.createElement('label');lab.textContent='Qualité ';lab.appendChild(sel);t.appendChild(lab);
  {const ab=document.createElement('button');const al=()=>{ab.textContent='🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui')};al();ab.onclick=()=>{autoQSet(SET.autoQ===0);al()};t.appendChild(ab)}
  {const sb=document.createElement('button');const sl=()=>{sb.textContent='🌑 Ombres : '+(shadowOn()?'oui':'non')};sl();sb.onclick=()=>{shadowSet(!shadowOn());sl()};t.appendChild(sb)}
- {const fs=document.createElement('select');[[-1,'Auto'],[0,'Aucun'],[1,'Doux'],[2,'Max']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if((SET.fx==null?-1:SET.fx)===v)o.selected=true;fs.appendChild(o)});fs.onchange=()=>fxSet(+fs.value);const l2=document.createElement('label');l2.textContent='Effets ';l2.appendChild(fs);t.appendChild(l2)}sel.onchange=()=>{qualitySet(sel.value);for(const o of sel.options)o.textContent=QPRE[o.value].n+(o.value==='tab'?' (Redmi Pad)':'')+(o.value===QK?' (actuelle)':'')};
+ {const fs=document.createElement('select');[[-1,'Auto'],[0,'Aucun'],[1,'Doux'],[2,'Max']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if((SET.fx==null?-1:SET.fx)===v)o.selected=true;fs.appendChild(o)});fs.onchange=()=>fxSet(+fs.value);const l2=document.createElement('label');l2.textContent='Effets ';l2.appendChild(fs);t.appendChild(l2);const sb=document.createElement('button');sb.className='b';sb.textContent='🎬 Effet vitesse : '+(SET.spd===0?'non':'oui');sb.onclick=()=>{spdSet(SET.spd===0);sb.textContent='🎬 Effet vitesse : '+(SET.spd===0?'non':'oui')};t.appendChild(sb)}sel.onchange=()=>{qualitySet(sel.value);for(const o of sel.options)o.textContent=QPRE[o.value].n+(o.value==='tab'?' (Redmi Pad)':'')+(o.value===QK?' (actuelle)':'')};
  {const eb=document.createElement('button');eb.textContent='🌳 Éléments affichés';eb.onclick=()=>{topShow(false);showMenu()};t.appendChild(eb)}
  {const tb=document.createElement('button');tb.textContent='🛞 Roues de contre-la-montre';tb.onclick=()=>{topShow(false);ttwMenu()};t.appendChild(tb)}
  {const sb2=document.createElement('button');sb2.textContent='🔧 Dérailleur et pédales';sb2.onclick=()=>{topShow(false);sensOpen()};t.appendChild(sb2)}
