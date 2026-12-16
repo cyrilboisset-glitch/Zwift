@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='16/12/2026 · dl';const ERRL=[];
+const VCT_VER='16/12/2026 · dm';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -8637,7 +8637,7 @@ function cmpVmax(r){const cv=CMP.cv,k0=SET.cornerFlat|0;if(!cv||!k0||SET.corner=
  for(let k=0;k<=look;k++){const kap=kA(idx+k);if(kap<.004)continue;let s0=k,e0=k;while(s0>-12&&kA(idx+s0-1)>=.004)s0--;while(e0<look+12&&kA(idx+e0+1)>=.004)e0++;
   if((0-s0)/Math.max(1,e0-s0+1)>.667)continue;const vc=Math.max(5,Math.sqrt(a/kap)),dd=Math.max(0,k*20-5),va=Math.sqrt(vc*vc+2*b*dd);if(va<vm)vm=va}
  return vm}
-const cGrade=d=>{const gp=CMP.gp;if(!gp)return 0;const n=gp.length;let i=Math.floor(d/50);i=COURSE.loop||CMP.laps>1?((i%n)+n)%n:clamp(i,0,n-1);return gp[i]}
+var CGF=null;const cGrade=d=>{if(CGF)return CGF(d);const gp=CMP.gp;if(!gp)return 0;const n=gp.length;let i=Math.floor(d/50);i=COURSE.loop||CMP.laps>1?((i%n)+n)%n:clamp(i,0,n-1);return gp[i]}
 // durée pour aller de d0 à d1 à la puissance P (descentes : moins de watts, vitesse plafonnée)
 function cDur(d0,d1,P,m,cda,tt){let t=0;for(let d=d0;d<d1;d+=50){const g=cGrade(d),k=tt?(g>.03?1.06:g<-.03?.55:1):(g<-.03?.5:1);t+=Math.min(50,d1-d)/steadyV(P*k,g,m,cda)}return t}
 // coach (Vélo Coach) : plus forte puissance qui vide la réserve W'bal à l'arrivée du tronçon ; CP réduite au-delà d'une heure (A = 0,12)
@@ -9424,14 +9424,71 @@ function cmpFinalWords(mine,rows,ld0,isStg){const S=isStg?cmpLoad():null,L=S&&S.
 // ---- coach (Vélo Coach) ----
 function cmpCoach(now,P){const C=CMP.coach,me=CMP.me,T=CMP.T;if(me.fin!=null)return;
  if(CMP.ttt){C.ci='ttt';const g=cGrade(me.d+30),tt=CMP.tt;C.tg=Math.round(tt&&tt.front?Math.min(me.fe*(g>.03?1.02:g<-.03?.6:1.25),me.fe+Math.max(0,me.wbal)/30):.82*me.fe*(g>.03?1.06:g<-.03?.7:1));return}
- let seg=null;if(CMP.kind==='clm')seg=[me.d,CMP.L,'l\'arrivée'];else{const c=CMP.climbs.find(c=>me.d<c.d1&&c.d0-me.d<Math.max(150,me.v*90));if(c)seg=[Math.max(me.d,c.d0),c.d1,'le sommet',c]}
+ let seg=null;if(CMP.kind==='clm')seg=[me.d,CMP.L,'à l\'arrivée'];else{const c=CMP.climbs.find(c=>me.d<c.d1&&c.d0-me.d<Math.max(150,me.v*90));if(c)seg=[Math.max(me.d,c.d0),c.d1,'au sommet',c]}
  if(!seg){C.ci=-1;return}
  const key=CMP.kind==='clm'?'clm':'c'+seg[3].i;if(C.ci!==key){C.ci=key;C.t=-1e9;C.ann=-1e9;C.lastTg=0}
  if(T-C.t>=30){C.t=T;const pc=cPacing(seg[0],seg[1],me.fe,Math.max(0,me.wbal),me.m,me.cda,CMP.kind==='clm',FTP);C.tg=Math.round(pc.P);C.dur=pc.t}
  const inside=me.d>=seg[0]-5;
- if(Math.abs(C.tg-C.lastTg)>=10||T-C.ann>=300){C.ann=T;C.lastTg=C.tg;cRadio((inside?'':'Au pied : ')+'vise <b>'+C.tg+' W</b> jusqu\'à '+seg[2]+' ('+fmt(C.dur)+'). Réserve '+Math.round(100*Math.max(0,me.wbal)/me.wp)+' %.',true)}
+ if(Math.abs(C.tg-C.lastTg)>=10||T-C.ann>=300){C.ann=T;C.lastTg=C.tg;cRadio((inside?'':'Au pied : ')+'vise <b>'+C.tg+' W</b> jusqu\''+seg[2]+' ('+rchDur(C.dur)+'). Réserve '+Math.round(100*Math.max(0,me.wbal)/me.wp)+' %.',true)}
  if(inside&&C.p30>C.tg*1.05&&T-C.over>60&&T-C.ann>20){C.over=T;cRadio('Lève le pied : '+Math.round(C.p30)+' W sur 30 s, cible '+C.tg+' W.',true)}}
 
+
+// ---- (16/12/2026 · dm) coach de sortie libre : même moteur que le coach de course (cible = CP + W'bal / durée jusqu'au sommet ou à l'arrivée), activable à tout moment ----
+// À l'activation, la réserve W'bal et la fatigue (kJ) sont recalculées sur TOUS les points déjà enregistrés de la sortie (REC.pts, 1 point par seconde) : la cible tient compte de ce qui a déjà été donné.
+const RCH={on:false,t0:0,wp:CWP,wbal:CWP,kj:0,fe:0,p30:0,sum:0,tt:0,T:0,t:-1e9,ann:-1e9,over:-1e9,und:-1e9,low:-1e9,tg:0,dur:0,lab:'',key:'',lastTg:0,btn:null,h:'',pl:false};
+const rchDur=t=>{t=Math.round(t);return t>=3600?Math.floor(t/3600)+' h '+String(Math.floor(t%3600/60)).padStart(2,'0'):fmt(t)};
+const rchLbl=()=>'🧠 Coach de sortie : '+(RCH.on?'oui':'non');
+function rchOk(){return mode==='ride'&&!!COURSE&&!!COURSE.edges&&!(typeof CMP!=='undefined'&&CMP.on)&&!(typeof VEL!=='undefined'&&VEL.on)}
+function rchMass(){return Math.max(45,+$('kg').value||75)+8}
+// historique de la sortie : réserve W', travail (kJ), moyenne, puissance des 30 dernières secondes
+function rchHist(){const pts=REC.on?REC.pts:[],r={wp:CWP,wbal:CWP},H={kj:0,t:0,sum:0,mn:CWP,p30:0};let pt=null;
+ for(const q of pts){if(pt){let dt=(q.t-pt.t)/1000;if(dt>0){dt=Math.min(dt,5);const P=q.pw||0;H.kj+=P*dt/1000;wbalStep(r,P,FTP*cmpFk(H.kj),dt);H.t+=dt;H.sum+=P*dt;if(r.wbal<H.mn)H.mn=r.wbal}}pt=q}
+ H.wbal=r.wbal;H.avg=H.t>0?H.sum/H.t:0;
+ {let a=0,n=0;for(let i=pts.length-1;i>=0&&n<30;i--,n++)a+=pts[i].pw||0;H.p30=n?a/n:0}
+ return H}
+// cible : puissance qui vide la réserve à la fin du tronçon (sommet de la prochaine montée chronométrée, sinon fin du parcours / du tour)
+function rchCompute(){const ps=cpfPos();cpfBuild(performance.now());if(!ps||!CPF.d||CPF.n<3)return null;
+ const d=ps.d,tot=CPF.tot,loop=!!COURSE.loop,rev=!!ps.rev,sg=rev?-1:1,kk=(ROUTE&&ROUTE.len)?tot/ROUTE.len:1;
+ const gAt=x=>{let D=d+sg*x;D=loop?((D%tot)+tot)%tot:clamp(D,0,tot);return sg*clamp((CPF.g[cpfAt(D)]||0)/100,-.2,.2)};
+ let x0=0,x1,lab,key,cl=null;
+ if(!rev)for(const c of COURSE.climbs||[]){const r0=c.s0*kk-d,r1=c.s1*kk-d;if(r1>20&&r0<Math.max(150,v*90)&&(!cl||r1<cl.r1))cl={c,r0,r1}}
+ if(cl){x0=Math.max(0,cl.r0);x1=cl.r1;lab='au sommet';key='c'+cl.c.s0}
+ else{let rem=rev?d:tot-d;lab=rev?'au départ':loop?'à la fin du tour':'à l\'arrivée';key='end';if(loop&&!rev&&rem<5000){rem+=tot;lab='à la fin du tour suivant'}x1=rem}
+ x1=Math.min(Math.max(x1,x0+50),x0+120000);
+ CGF=gAt;let pc;try{pc=cPacing(x0,x1,RCH.fe,Math.max(0,RCH.wbal),rchMass(),.32,false,FTP)}finally{CGF=null}
+ return{P:pc.P,t:pc.t,lab,key,inside:x0<=5,g30:gAt(30)}}
+function rchOn(){if(!rchOk())return say('Le coach marche en sortie libre, pendant que tu roules sur un parcours.');
+ const H=rchHist();Object.assign(RCH,{on:true,t0:REC.on?REC.t0:0,wbal:H.wbal,kj:H.kj,fe:FTP*cmpFk(H.kj),p30:H.p30,sum:H.sum,tt:H.t,T:0,t:-1e9,ann:-1e9,over:-1e9,und:-1e9,low:-1e9,tg:0,key:'',lastTg:0,h:''});
+ if(RCH.btn)RCH.btn.textContent=rchLbl();
+ const rs=Math.round(100*Math.max(0,H.wbal)/CWP),mn=Math.round(H.t/60);
+ cRadio(H.t<120?'Coach activé. Départ de sortie : réserve pleine.':'Coach activé. Depuis le départ : <b>'+(mn>=60?Math.floor(mn/60)+' h '+String(mn%60).padStart(2,'0'):mn+' min')+'</b>, <b>'+Math.round(H.avg)+' W</b> en moyenne, <b>'+Math.round(H.kj)+' kJ</b>. Réserve <b>'+rs+' %</b>'+(rs-Math.round(100*Math.max(0,H.mn)/CWP)>5?' (descendue à '+Math.round(100*Math.max(0,H.mn)/CWP)+' %)':'')+'.',true)}
+function rchOff(auto){if(!RCH.on)return;RCH.on=false;if(RCH.btn)RCH.btn.textContent=rchLbl();crStop();const e=$('cmr');if(e)e.style.display='none';if(!auto)say('Coach de sortie arrêté.')}
+function rchToggle(){RCH.on?rchOff():rchOn()}
+function rchTick(dt,P){const C=RCH;if(!C.on)return;
+ if(!rchOk()||(REC.on?REC.t0:0)!==C.t0){rchOff(true);return}
+ dt=Math.min(dt,.25);if(dt>0){C.kj+=P*dt/1000;C.fe=FTP*cmpFk(C.kj);wbalStep(C,P,C.fe,dt);C.p30+=(P-C.p30)*Math.min(1,dt/30);C.sum+=P*dt;C.tt+=dt;C.T+=dt}
+ const T=C.T,res=Math.round(100*Math.max(0,C.wbal)/CWP);
+ if(T-C.t>=30){C.t=T;const r=rchCompute();if(r){if(r.key!==C.key){C.key=r.key;C.ann=-1e9;C.lastTg=0}C.tg=Math.round(r.P);C.dur=r.t;C.lab=r.lab;C.inside=r.inside;C.g30=r.g30}}
+ if(!C.tg)return;
+ if(Math.abs(C.tg-C.lastTg)>=10||T-C.ann>=300){C.ann=T;C.lastTg=C.tg;cRadio((C.inside?'':'Au pied : ')+'vise <b>'+C.tg+' W</b> jusqu\''+C.lab+' ('+rchDur(C.dur)+'). Réserve '+res+' %.',true)}
+ else if(C.inside&&C.p30>C.tg*1.05&&T-C.over>60&&T-C.ann>20){C.over=T;cRadio('Lève le pied : '+Math.round(C.p30)+' W sur 30 s, cible '+C.tg+' W.',true)}
+ else if(C.inside&&C.p30<C.tg*.85&&res>=50&&(C.g30||0)>-.02&&v>2&&T-C.und>150&&T-C.ann>40){C.und=T;cRadio('Tu as de la marge : '+Math.round(C.p30)+' W sur 30 s, tu peux monter vers <b>'+C.tg+' W</b>.',true)}
+ else if(res<15&&P>C.fe&&T-C.low>180&&T-C.ann>30){C.low=T;cRadio('Réserve basse ('+res+' %) : redescends vers <b>'+Math.round(C.fe*.9)+' W</b> pour la reconstituer.',true)}}
+// bouton et panneau (à droite, sous la mini-carte) ; le bandeau du coach se place sous le HUD
+function rchUI(){const ok=rchOk(),e=cEl('rch');
+ if(!ok){e.style.display='none';if(RCH.pl){RCH.pl=false;const m=$('cmr');if(m)m.style.top=''}return}
+ e.style.cssText='position:fixed;top:calc(236px + var(--sa));right:calc(8px + var(--sr));z-index:7;pointer-events:auto;font:600 13px Arial;color:#f4efe6;display:block';
+ let h;
+ if(!RCH.on)h='<button class="rb" data-r="1" style="all:unset;cursor:pointer;background:rgba(15,14,13,.55);border:1px solid rgba(240,207,115,.55);border-radius:18px;padding:7px 14px;color:#f0cf73;font:700 14px Arial">🧠 Coach</button>';
+ else{const res=Math.round(100*Math.max(0,RCH.wbal)/CWP),tg=RCH.tg,p=Math.round(RCH.p30),col=!tg?'#f4efe6':p>tg*1.05?'#ff8a3d':p<tg*.85?'#6aaaf0':'#5cff8a';
+  h='<div style="background:rgba(15,14,13,.62);border:1px solid #5cff8a;border-radius:12px;padding:7px 11px;width:170px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#5cff8a">🧠 COACH</b><button data-r="1" style="all:unset;cursor:pointer;font:700 16px Arial;color:#f4efe6;padding:0 2px">✕</button></div>'
+   +'<div style="font:700 30px Barlow Condensed,Arial;color:'+col+';line-height:1.1">'+(tg?tg+' <span style="font-size:15px">W</span>':'…')+'</div>'
+   +'<div style="font-weight:400;font-size:12px;opacity:.85">'+(tg?'jusqu\''+esc(RCH.lab)+' · '+rchDur(RCH.dur):'calcul…')+'</div>'
+   +'<div style="height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin:6px 0 3px"><i style="display:block;height:100%;width:'+clamp(res,0,100)+'%;background:'+(res<20?'#ff5a4d':res<50?'#f0cf73':'#5cff8a')+';border-radius:3px"></i></div>'
+   +'<div style="font-weight:400;font-size:12px;opacity:.85">Réserve '+res+' % · '+p+' W sur 30 s<br>Sortie : '+Math.round(RCH.sum/Math.max(1,RCH.tt))+' W moy · '+Math.round(RCH.kj)+' kJ</div></div>'}
+ if(h!==RCH.h){RCH.h=h;e.innerHTML=h;e.querySelectorAll('[data-r]').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();rchToggle()};b.onpointerdown=ev=>ev.stopPropagation()})}
+ // bandeau du coach (#cmr) sous le HUD quand celui-ci est centré en haut
+ {const m=$('cmr'),hd=$('hud');if(m&&RCH.on&&document.body.classList.contains('hfr')&&hd&&hd.getClientRects().length){m.style.top=(hd.getBoundingClientRect().bottom+8)+'px';RCH.pl=true}else if(m&&RCH.pl){m.style.top='';RCH.pl=false}}}
 // ---- panneau de course ----
 // ---- classement de l'étape à droite : place, écart, place au général, danger, coupe, leader ----
 function cmpBoard(force){const e=cEl('cmk');if(!CMP.on||CMP.hold&&CMP.cd>5){e.style.display='none';return}const now=performance.now();if(!force&&now-(cmpBoard.t||0)<700)return;cmpBoard.t=now;
@@ -11250,7 +11307,7 @@ function glReload(){try{recSave&&recSave()}catch(e){}try{sessionStorage.v3skip='
 ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();GLL.lost=true;GLL.n++;console.warn('WebGL perdu');
  try{say('Affichage 3D interrompu par la tablette : reprise…')}catch(e){}const n=GLL.n;setTimeout(()=>{if(GLL.lost&&GLL.n===n&&!MR.on)glReload()},5000)},false);
 ren.domElement.addEventListener('webglcontextrestored',()=>{GLL.lost=false;console.warn('WebGL rendu');try{if(typeof homeRender==='function'&&mode==='home')homeRender()}catch(e){}},false);
-var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}}
+var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}try{rchUI()}catch(e){}}
  // carte de traçage ouverte ou affichage perdu : la 3D ne se dessine pas (mémoire et batterie pour la carte)
  if(GLL.lost||(MR.on&&!IN.on)){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
  const hm=mode==='home',riding=mode==='ride'||mode==='wk';RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
@@ -11337,7 +11394,7 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  TU.uCam.value.copy(cam.position);
  // trajet prévu, carrefours, cyclistes, piétons, enregistrement
  if(!hm){predTick(now);jxTick(dt);npcTick(dt,now,sprinting||surge);if(!SPACE.on){pedTick(dt,now,!!SP);fauTick(dt,now)}}else{jxTick(dt);npcTick(dt,now,false);if(!SPACE.on){pedTick(dt,now,false);fauTick(dt,now)}}
- if(riding)recTick(now,P,R.position.x,R.position.z,y);
+ if(riding){recTick(now,P,R.position.x,R.position.z,y);rchTick(dt,P)}
  // lumière, ciel
  if(now-skT>1500){skT=now;skyUpdate(LA,LO0);if(SPACE.on&&!hm)spaceLight();GU.uNight.value=sm(.25,.85,NIGHT);HEAD.intensity=NIGHT>.3?3.4*NIGHT:0;HEAD.distance=NIGHT>.3?120:70;HEAD.angle=NIGHT>.3?.5:.42}// phare renforcé la nuit
  if(hm){LD.set(-.5,.75,.42).normalize();SUNL.intensity=.55;SUNL.color.setHex(0xfff2dd);HL.intensity=.75;if(!loop.hlc)loop.hlc=[HL.color.clone(),HL.groundColor.clone()];HL.color.setHex(0xfff3e4);HL.groundColor.setHex(0xa08a70);shadowFollow(V(0,0,0))}// pièce : lumière d'ambiance chaude (le « sol » vert du ciel teintait le plafond)
@@ -11438,6 +11495,7 @@ function drawMap(){const c=$('map');if(!c||!N)return;const W=c.width,g=c.getCont
  {const ab=document.createElement('button');const al=()=>{ab.textContent='🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui')};al();ab.onclick=()=>{autoQSet(SET.autoQ===0);al()};t.appendChild(ab)}
  {const sb=document.createElement('button');const sl=()=>{sb.textContent='🌑 Ombres : '+(shadowOn()?'oui':'non')};sl();sb.onclick=()=>{shadowSet(!shadowOn());sl()};t.appendChild(sb)}
  {const fs=document.createElement('select');[[-1,'Auto'],[0,'Aucun'],[1,'Doux'],[2,'Max']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;if((SET.fx==null?-1:SET.fx)===v)o.selected=true;fs.appendChild(o)});fs.onchange=()=>fxSet(+fs.value);const l2=document.createElement('label');l2.textContent='Effets ';l2.appendChild(fs);t.appendChild(l2);const sb=document.createElement('button');sb.className='b';sb.textContent='🎬 Effet vitesse : '+(SET.spd===0?'non':'oui');sb.onclick=()=>{spdSet(SET.spd===0);sb.textContent='🎬 Effet vitesse : '+(SET.spd===0?'non':'oui')};t.appendChild(sb)}sel.onchange=()=>{qualitySet(sel.value);for(const o of sel.options)o.textContent=QPRE[o.value].n+(o.value==='tab'?' (Redmi Pad)':'')+(o.value===QK?' (actuelle)':'')};
+ {const cb=document.createElement('button');cb.className='b';RCH.btn=cb;cb.textContent=rchLbl();cb.onclick=()=>{rchToggle()};t.appendChild(cb)}
  {const eb=document.createElement('button');eb.textContent='🌳 Éléments affichés';eb.onclick=()=>{topShow(false);showMenu()};t.appendChild(eb)}
  {const tb=document.createElement('button');tb.textContent='🛞 Roues de contre-la-montre';tb.onclick=()=>{topShow(false);ttwMenu()};t.appendChild(tb)}
  {const sb2=document.createElement('button');sb2.textContent='🔧 Dérailleur et pédales';sb2.onclick=()=>{topShow(false);sensOpen()};t.appendChild(sb2)}
