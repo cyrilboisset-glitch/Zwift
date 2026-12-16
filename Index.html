@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='15/12/2026 · di';const ERRL=[];
+const VCT_VER='16/12/2026 · dj';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2023,12 +2023,15 @@ const VFX={tex:null,w:0,h:0,rt:[],sc:null,cam:null,m:{},v2:new T.Vector2(),z:new
 function fxLevel(){if(VFX.fail)return 0;const v=SET.fx;return v==null||v===-1?(QK==='high'||QK==='ultra'||(MONT&&QK==='med')?2:QK==='med'?1:0):v}// (14/12/2026 · dh) Montagne : effets au maximum dès Moyenne
 function fxInit(){VFX.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);VFX.sc=new T.Scene();VFX.q=new T.Mesh(new T.PlaneGeometry(2,2));VFX.q.frustumCulled=false;VFX.sc.add(VFX.q);
  const V='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',sm=(f,u)=>new T.ShaderMaterial({vertexShader:V,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
+ // (16/12/2026 · dj) contraste qui garde les tons moyens : le pivot est la luminosité MEDIANE de 25 points de l'image (le pixel médian ne change pas), calculée dans le vertex shader (4 sommets)
+ const VCOMP='varying vec2 vU;varying float vPv;uniform sampler2D tS;uniform float uCt;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);float L[25];float pv=.4;if(uCt>0.){for(int i=0;i<5;i++)for(int j=0;j<5;j++){L[i*5+j]=dot(texture2D(tS,vec2(.1+.2*float(i),.1+.2*float(j))).rgb,vec3(.299,.587,.114));}for(int a=0;a<25;a++){int cl=0,ce=0;for(int b=0;b<25;b++){if(L[b]<L[a])cl++;if(L[b]<=L[a])ce++;}if(cl<=12&&ce>=13)pv=L[a];}}vPv=pv;}',
+ smv=(v,f,u)=>new T.ShaderMaterial({vertexShader:v,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
  // parties lumineuses (seuil progressif) : ciel près du soleil, lave, néons, cristaux, feux d'artifice…
  VFX.m.bright=sm('varying vec2 vU;uniform sampler2D tS;uniform float uThr;void main(){vec3 c=texture2D(tS,vU).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(uThr,uThr+.22,l),1.);}',{tS:{value:null},uThr:{value:.74}});
  VFX.m.blur=sm('varying vec2 vU;uniform sampler2D tS;uniform vec2 uD;void main(){vec3 c=texture2D(tS,vU).rgb*.227;c+=(texture2D(tS,vU+uD*1.385).rgb+texture2D(tS,vU-uD*1.385).rgb)*.316;c+=(texture2D(tS,vU+uD*3.23).rgb+texture2D(tS,vU-uD*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}',{tS:{value:null},uD:{value:new T.Vector2()}});
  // rayons : flou radial des parties lumineuses vers le soleil
  VFX.m.rays=sm('varying vec2 vU;uniform sampler2D tS;uniform vec2 uSun;uniform float uK;void main(){vec2 d=(vU-uSun)/28.;vec2 p=vU;vec3 c=vec3(0.);float w=1.;for(int i=0;i<28;i++){p-=d;c+=texture2D(tS,p).rgb*w;w*=.94;}gl_FragColor=vec4(c*uK/9.,1.);}',{tS:{value:null},uSun:{value:new T.Vector2()},uK:{value:0}});
- VFX.m.comp=sm(`varying vec2 vU;uniform sampler2D tS,tB1,tB2,tR,tL;uniform float uB,uSat,uCon,uVig,uR,uCl,uSc,uSp,uCA,uGn;uniform vec3 uTint,uSh,uHi;
+ VFX.m.comp=smv(VCOMP,`varying vec2 vU;varying float vPv;uniform sampler2D tS,tB1,tB2,tR,tL;uniform float uB,uSat,uCon,uVig,uR,uCl,uSc,uSp,uCA,uGn,uCt,uCd;uniform vec3 uTint,uSh,uHi;
 void main(){vec3 c=texture2D(tS,vU).rgb;
  // (14/12/2026 · dh) Montagne : léger décalage des couleurs sur les bords, clarté locale, courbe en S, teintes froides dans les ombres et chaudes dans les lumières, grain fin
  if(uCA>0.){vec2 o=(vU-.5)*uCA;c.r=texture2D(tS,vU+o).r;c.b=texture2D(tS,vU-o).b;}
@@ -2036,11 +2039,12 @@ void main(){vec3 c=texture2D(tS,vU).rgb;
  vec3 b=texture2D(tB1,vU).rgb*.65+texture2D(tB2,vU).rgb;c+=b*uB*(1.-c*.5)+texture2D(tR,vU).rgb*uR;
  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);c=(c-.5)*uCon+.5;
  if(uSc>0.){vec3 cc=clamp(c,0.,1.);c=mix(c,cc*cc*(3.-2.*cc),uSc);}
+ if(uCt>0.){float l0=dot(c,vec3(.299,.587,.114)),g=smoothstep(.12,.45,l0)*(1.-smoothstep(.75,1.,l0));c*=clamp(1.+uCt*g*(l0<vPv?uCd:1.)*(l0-vPv)/max(l0,.02),.5,1.6);}
  if(uSp>0.){l=dot(c,vec3(.299,.587,.114));c=mix(c,c*uSh,uSp*(1.-smoothstep(0.,.5,l)));c=mix(c,c*uHi,uSp*smoothstep(.45,.95,l));}
  c*=uTint;vec2 q=vU-.5;c*=1.-uVig*dot(q,q)*1.5;
  if(uGn>0.)c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*uGn;
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
-  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)}})}
+  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uCt:{value:0},uCd:{value:1},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)}})}
 function fxPost(hm){const lv=fxLevel();if(!lv)return;
  try{if(!VFX.sc)fxInit();const db=ren.getDrawingBufferSize(VFX.v2),W=db.x|0,H=db.y|0;
   if(VFX.w!==W||VFX.h!==H){VFX.w=W;VFX.h=H;if(VFX.tex)VFX.tex.dispose();VFX.tex=new T.FramebufferTexture(W,H,T.RGBAFormat);VFX.tex.minFilter=VFX.tex.magFilter=T.LinearFilter;
@@ -2061,6 +2065,7 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
   if(MONT&&!hm&&!SPACE.on&&!VEL.on){u.uB.value=MTN.bk;u.uSat.value=MTN.sat+.07*GLD;u.uCon.value=MTN.con;u.uVig.value=MTN.vig;u.uCl.value=MTN.cl;u.uSc.value=MTN.sc;u.uSp.value=MTN.sp+.3*GLD;u.uCA.value=MTN.ca;u.uGn.value=MTN.gn;
    u.uSh.value.set(.88,.95,1.12);u.uHi.value.set(1.1,1.02,.88).lerp(_ONE3,NIGHT>.5?1:0)}
   else{u.uCl.value=u.uSc.value=u.uSp.value=u.uCA.value=u.uGn.value=0}
+  if(CTR.on&&!hm&&!SPACE.on&&!VEL.on){u.uCt.value=CTR.k*(lv>1?1:.7);u.uCd.value=CTR.kd;u.uCon.value=1;u.uSc.value=0}else u.uCt.value=0;
   VFX.q.material=VFX.m.comp;ren.setRenderTarget(null);ren.render(VFX.sc,VFX.cam)}
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
 const _ONE3=new T.Vector3(1,1,1);
@@ -2119,7 +2124,7 @@ if(uCSA.z>0.){vec3 cw=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec
 var GRA=new T.Vector4(),GRB=new T.Vector4(),GRC=new T.Vector4(),MIST=new T.Vector4();GRA.clone=GRB.clone=GRC.clone=MIST.clone=function(){return this};
 (()=>{const C=T.ShaderChunk;C.encodings_pars_fragment='uniform vec4 uGRA,uGRB,uGRC;\n'+C.encodings_pars_fragment;
  C.encodings_fragment+=`
-if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uGRA.x);c*=(1.-uGRA.y+uGRA.y*c)*uGRB.w;c*=1.+uGRB.xyz;
+if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uGRA.x);if(uGRC.z>0.){float l0=dot(c,vec3(.299,.587,.114)),g=smoothstep(.12,.45,l0)*(1.-smoothstep(.75,1.,l0));c*=clamp(1.+uGRC.z*g*(l0<uGRC.w?.5:1.)*(l0-uGRC.w)/max(l0,.02),.5,1.6)*uGRB.w;}else c*=(1.-uGRA.y+uGRA.y*c)*uGRB.w;c*=1.+uGRB.xyz;
  vec2 q=gl_FragCoord.xy*uGRC.xy-.5;c*=1.-uGRA.z*dot(q,q)*1.5;gl_FragColor.rgb=c;}
 `;
  const U={uGRA:{value:GRA},uGRB:{value:GRB},uGRC:{value:GRC},uMist:{value:MIST}};for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms)Object.assign(T.ShaderLib[k].uniforms,U);
@@ -2127,7 +2132,7 @@ if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114)
 function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on&&!(typeof IN!=='undefined'&&IN.on)}
 const _grv=new T.Vector2();
 function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
- GRA.set(.09+.07*GLD,.12+.03*GLD,.26+.04*GLD,1);GRB.set(.025-.055*n+.045*GLD,.005-.015*n+.012*GLD,-.025+.065*n-.05*GLD,1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),0,0)}
+ GRA.set(.09+.07*GLD,.12+.03*GLD,.26+.04*GLD,1);GRB.set(.025-.055*n+.045*GLD,.005-.015*n+.012*GLD,-.025+.065*n-.05*GLD,CTR.on?CTR.gt:1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),CTR.on?CTR.kt:0,Math.max(.1,.56-.17*GLD-.45*n))}
 function fxName(){const l=fxLevel();return l?['aucun','doux','max'][l]:grOn()||(SET.fx!==0&&fxLevel()===0)?'couleurs (sans coût)':'aucun'}
 // ---- ombre douce sous les vélos (7 déc. 2026) : quand les vraies ombres sont coupées (Tablette / Basse par défaut), les vélos semblaient flotter.
 // Une tache sombre (ellipse douce + deux points plus sombres sous les roues), un seul dessin pour toi, les cyclistes PNJ et les coureurs de course
@@ -2823,6 +2828,7 @@ function buildJunction(n){const J=jcOf(n),nd=NET.ND[n];if(J.arms.length<2)return
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g}
 
 // ====================== terrain : grilles monde (proche/moyen/lointain/horizon) + couloir + imagerie ======================
+var CTR={k:.8,kd:.5,kt:.4,gt:.95,get on(){return typeof SET!=='undefined'&&SET.ctr!==0}};// (16/12/2026 · dj) contraste qui ne change pas la luminosité moyenne : k = force (effets après rendu), kt = force sans effets (Tablette / Basse), gt = gain final sans effets
 var MTN={bth:.92,bk:.5,ray:.6,cl:.7,sc:.12,con:1.04,sat:1.2,vig:.38,mist:1e-4,sun:1.15,hl:.9,snow:.45,ca:.002,sp:.45,gn:.012};// (14/12/2026 · dh) réglages du rendu Montagne
 const TU={uSnA:{value:.62},uMont:{value:0},uDetQ:{value:0},uDesnow:{value:1},tDet:{value:TXR.det},uSnow:{value:2600},uCam:{value:new T.Vector3()},uPhoto:{value:0},uCurv:{value:6.83e-8},
  tR:{value:null},uRU:{value:new T.Vector2(0,1e-9)},uRV:{value:new T.Vector3()},
