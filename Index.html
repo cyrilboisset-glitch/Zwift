@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='16/12/2026 · dk';const ERRL=[];
+const VCT_VER='16/12/2026 · dl';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2029,7 +2029,7 @@ function fxLevel(){if(VFX.fail)return 0;const v=SET.fx;return v==null||v===-1?(Q
 function fxInit(){VFX.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);VFX.sc=new T.Scene();VFX.q=new T.Mesh(new T.PlaneGeometry(2,2));VFX.q.frustumCulled=false;VFX.sc.add(VFX.q);
  const V='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',sm=(f,u)=>new T.ShaderMaterial({vertexShader:V,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
  // (16/12/2026 · dj) contraste qui garde les tons moyens : le pivot est la luminosité MEDIANE de 25 points de l'image (le pixel médian ne change pas), calculée dans le vertex shader (4 sommets)
- const VCOMP='varying vec2 vU;varying float vPv;uniform sampler2D tS;uniform float uCt;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);float L[25];float pv=.4;if(uCt>0.){for(int i=0;i<5;i++)for(int j=0;j<5;j++){L[i*5+j]=dot(texture2D(tS,vec2(.1+.2*float(i),.1+.2*float(j))).rgb,vec3(.299,.587,.114));}for(int a=0;a<25;a++){int cl=0,ce=0;for(int b=0;b<25;b++){if(L[b]<L[a])cl++;if(L[b]<=L[a])ce++;}if(cl<=12&&ce>=13)pv=L[a];}}vPv=pv;}',
+ const VCOMP='varying vec2 vU;varying float vPv;uniform sampler2D tP;uniform float uCt;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);float pv=.4;if(uCt>0.){vec4 q=texture2D(tP,vec2(.5));pv=q.r+q.g/255.;}vPv=pv;}';
  smv=(v,f,u)=>new T.ShaderMaterial({vertexShader:v,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
  // parties lumineuses (seuil progressif) : ciel près du soleil, lave, néons, cristaux, feux d'artifice…
  VFX.m.bright=sm('varying vec2 vU;uniform sampler2D tS;uniform float uThr;void main(){vec3 c=texture2D(tS,vU).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(uThr,uThr+.22,l),1.);}',{tS:{value:null},uThr:{value:.74}});
@@ -2051,7 +2051,7 @@ void main(){vec3 c=texture2D(tS,vU).rgb;
  c*=uTint;vec2 q=vU-.5;c*=1.-uVig*dot(q,q)*1.5;
  if(uGn>0.)c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*uGn;
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
-  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uCt:{value:0},uCd:{value:1},uSpd:{value:0},uAsp:{value:1.6},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)}})}
+  {tS:{value:null},tB1:{value:null},tB2:{value:null},tR:{value:null},tL:{value:null},uB:{value:.5},uSat:{value:1.08},uCon:{value:1.04},uVig:{value:.3},uR:{value:0},uCl:{value:0},uSc:{value:0},uCt:{value:0},uCd:{value:1},uSpd:{value:0},uAsp:{value:1.6},uSp:{value:0},uCA:{value:0},uGn:{value:0},uTint:{value:new T.Vector3(1,1,1)},uSh:{value:new T.Vector3(.88,.95,1.12)},uHi:{value:new T.Vector3(1.1,1.02,.88)},tP:{value:null}})}
 function fxPost(hm){const lv=fxLevel();if(!lv)return;
  try{if(!VFX.sc)fxInit();const db=ren.getDrawingBufferSize(VFX.v2),W=db.x|0,H=db.y|0;
   if(VFX.w!==W||VFX.h!==H){VFX.w=W;VFX.h=H;if(VFX.tex)VFX.tex.dispose();VFX.tex=new T.FramebufferTexture(W,H,T.RGBAFormat);VFX.tex.minFilter=VFX.tex.magFilter=T.LinearFilter;
@@ -2066,6 +2066,11 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
    if(VFX.p.z<1&&Math.abs(x)<1.4&&Math.abs(y)<1.4){rk=(1-Math.min(1,Math.hypot(x,y)/1.6))*clamp(DAYF,0,1)*(MONT?MTN.ray:.9);VFX.m.rays.uniforms.uSun.value.set((x+1)/2,(y+1)/2);VFX.m.rays.uniforms.uK.value=1;pass(VFX.m.rays,d.texture,e)}}
   // (14/12/2026 · dh) Montagne : image floue à grande échelle (1/4 puis 1/8) pour la clarté locale
   if(MONT&&!hm&&!SPACE.on&&!VEL.on){bl.set(1.5/W,0);pass(VFX.m.blur,VFX.tex,b);bl.set(0,1.5/b.height);pass(VFX.m.blur,b.texture,c);bl.set(2/c.width,0);pass(VFX.m.blur,c.texture,f);bl.set(0,2/f.height);pass(VFX.m.blur,f.texture,c)}
+  // (16/12/2026 · dl) le pivot du contraste (mediane de 25 points) etait recalcule a chaque image : il sautait des que la vue changeait et la luminosite de toute l'image pompait. Il est maintenant lisse dans le temps (constante 1,6 s) dans une texture 1 x 1 a deux canaux (16 bits)
+  if(CTR.on&&!hm&&!SPACE.on&&!VEL.on){if(!VFX.pm){const mk=()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});VFX.pr=[mk(),mk()];VFX.pi=0;VFX.pn=0;
+    VFX.pm=new T.ShaderMaterial({vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 vU;uniform sampler2D tS,tP;uniform float uA,uI;void main(){float L[25];for(int i=0;i<5;i++)for(int j=0;j<5;j++){L[i*5+j]=dot(texture2D(tS,vec2(.1+.2*float(i),.1+.2*float(j))).rgb,vec3(.299,.587,.114));}float pv=.4;for(int a=0;a<25;a++){int cl=0,ce=0;for(int b=0;b<25;b++){if(L[b]<L[a])cl++;if(L[b]<=L[a])ce++;}if(cl<=12&&ce>=13)pv=L[a];}pv=clamp(pv,.22,.75);vec4 q=texture2D(tP,vec2(.5));float o=q.r+q.g/255.;float n=uI>.5?pv:o+(pv-o)*uA;n=clamp(n,.22,.75);float hi=floor(n*255.)/255.;gl_FragColor=vec4(hi,fract(n*255.),0.,1.);}',uniforms:{tS:{value:null},tP:{value:null},uA:{value:1},uI:{value:1}},depthTest:false,depthWrite:false})}
+   const pn=performance.now(),gap=VFX.pt?pn-VFX.pt:1e9;VFX.pt=pn;const mu=VFX.pm.uniforms,i0=VFX.pi,i1=1-i0;mu.tS.value=VFX.tex;mu.tP.value=VFX.pr[i0].texture;mu.uI.value=(VFX.pn<2||gap>1500)?1:0;mu.uA.value=1-Math.exp(-Math.min(.1,FDT)/1.6);VFX.pn++;
+   VFX.q.material=VFX.pm;ren.setRenderTarget(VFX.pr[i1]);ren.render(VFX.sc,VFX.cam);VFX.pi=i1;VFX.m.comp.uniforms.tP.value=VFX.pr[i1].texture}
   const u=VFX.m.comp.uniforms;u.tS.value=VFX.tex;u.tL.value=c.texture;u.tB1.value=a.texture;u.tB2.value=d.texture;u.tR.value=e.texture;u.uR.value=rk;
   u.uB.value=(lv>1?(dk?1.05:.7):.45);u.uSat.value=lv>1?(dk?1.15:1.1):1.06;u.uCon.value=lv>1?1.06:1.03;u.uVig.value=lv>1?.42:.28;
   u.uTint.value.set(...(SPACE.on||VEL.on?[1,1,1]:GRD.t));if(!(SPACE.on||VEL.on))u.uSat.value+=.07*GLD+GRD.s;
@@ -11245,7 +11250,7 @@ function glReload(){try{recSave&&recSave()}catch(e){}try{sessionStorage.v3skip='
 ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();GLL.lost=true;GLL.n++;console.warn('WebGL perdu');
  try{say('Affichage 3D interrompu par la tablette : reprise…')}catch(e){}const n=GLL.n;setTimeout(()=>{if(GLL.lost&&GLL.n===n&&!MR.on)glReload()},5000)},false);
 ren.domElement.addEventListener('webglcontextrestored',()=>{GLL.lost=false;console.warn('WebGL rendu');try{if(typeof homeRender==='function'&&mode==='home')homeRender()}catch(e){}},false);
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}}
+var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}}
  // carte de traçage ouverte ou affichage perdu : la 3D ne se dessine pas (mémoire et batterie pour la carte)
  if(GLL.lost||(MR.on&&!IN.on)){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
  const hm=mode==='home',riding=mode==='ride'||mode==='wk';RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
