@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='16/12/2026 · dm';const ERRL=[];
+const VCT_VER='17/12/2026 · dn';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2200,6 +2200,12 @@ function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
 // route, reprise de zéro (15/12/2026, demande de Cyril : « simplifie au maximum l'aspect de la route ») : 8,2 m de large (u), 26 m de long (v).
 // Chaussée unie : une seule texture de 128 × 256 px par type de marquage (couleur plate, accotements, traits blancs), aucun grain, relief ni calcul par pixel.
 function roadTexS(mode){const W=128,H=256,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
+ if(mode===3){// gravel : piste claire, deux ornières, bande herbeuse au milieu et sur les bords, cailloux
+  g.fillStyle='rgb(92,101,66)';g.fillRect(0,0,W,H);g.fillStyle='rgb(166,150,120)';g.fillRect(.55*mx,0,(7.65-.55)*mx,H);
+  g.fillStyle='rgb(140,124,98)';g.fillRect(1.9*mx,0,1.0*mx,H);g.fillRect(5.3*mx,0,1.0*mx,H);g.fillStyle='rgba(104,112,74,.6)';g.fillRect(3.55*mx,0,1.1*mx,H);
+  let sd=12345;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let n=0;n<900;n++){const x=(.6+rn()*7)*mx,y=rn()*H,a=rn();g.fillStyle=a<.5?'rgba(204,190,160,.55)':a<.8?'rgba(110,96,74,.5)':'rgba(236,226,204,.45)';g.fillRect(x,y,1+(rn()<.3?1:0),1)}
+  return k}
  g.fillStyle='rgb(128,121,105)';g.fillRect(0,0,W,H);// accotements
  g.fillStyle='rgb(77,78,82)';g.fillRect(.55*mx,0,(7.65-.55)*mx,H);// chaussée
  g.fillStyle='rgb(236,234,224)';const paint=(u0,wm,v0,lm)=>g.fillRect(u0*mx,v0*my,Math.max(2,wm*mx),lm*my);
@@ -2207,7 +2213,7 @@ function roadTexS(mode){const W=128,H=256,k=mkCanvas(W,H),g=k.getContext('2d'),m
  if(mode===0)for(const v0 of[0,6.5,13,19.5]){paint(.8,.15,v0,3);paint(7.25,.15,v0,3)}// rives
  return k}
 // largeur et marquage réels de la route du parcours (lus sur les tronçons IGN / OSM qu'elle suit) : 0 complet, 1 médiane seule, 2 aucun
-TXR.roadM=[0,1,2].map(m=>{const t=texOf(roadTexS(m),true,true);t.anisotropy=Math.min(4,MAXANI);return t});
+TXR.roadM=[0,1,2,3].map(m=>{const t=texOf(roadTexS(m),true,true);t.anisotropy=Math.min(4,MAXANI);return t});
 TXR.road=TXR.roadM[0];
 
 // atlas des murs 4x2 (256 px) : 0 enduit 1 pierre 2 brique 3 bois 4 parpaing 5 bardage métal 6 uni 7 volets
@@ -2337,34 +2343,100 @@ const ORG=crsOrigin();let N=0,TOT=0,X,Z,H,G,TX,TZ,DA,E0,SD,EOF,LNK,LA=ORG[0],LO0
 let BB={x0:0,x1:0,z0:0,z1:0};const SEG=5,CHK=240;
 const ll2xz=(lat,lon)=>[(lon-LO0)*KX,-(lat-LA)*110574];
 const xz2ll=(x,z)=>[LA-z/110574,LO0+x/KX];
-const NET={E:[],ND:[],ready:false};let CHUNKS=[];
+const NET={E:[],ND:[],ready:false};let CHUNKS=[],SF=null;
 // décodage d'entiers delta (même principe que les polylignes Google)
 // routes du parcours actif : la trace du GPX (une route, ou deux pour une boucle afin que départ et arrivée se rejoignent).
 // Altitude tous les 20 m : celle du GPX, sinon 300 m en attendant le relief réel (finishTrack la recale ensuite sur le relief).
+// ====================== revêtement : route / gravel / mix (17/12/2026) ======================
+// Choisi avant le calcul d'un itinéraire (Courses, Mes parcours, trace sur la carte) : juste route, juste gravel, ou un mix avec un pourcentage de gravel.
+// Route = profil « fastbike » de BRouter ; gravel = profil « gravel » (repli sur « trekking » s'il n'existe pas sur le serveur) ; mix = les deux itinéraires sont calculés
+// puis assemblés : là où ils se séparent, on prend la variante gravel ou la variante route, jusqu'à approcher la part de gravel choisie (le résultat dépend des pistes qui existent).
+// La surface de chaque tronçon est LUE dans les étiquettes des voies renvoyées par BRouter (surface=, tracktype=, highway=) : c'est une mesure, pas une promesse.
+const SRFB={fb:false};
+const GRV={crr:.009};// ⚠ HYPOTHÈSE [CHOIX] : résistance au roulement sur gravel (0,004 sur route) ; ordre de grandeur pour des pneus de 38 à 45 mm sur piste roulante
+const SRF_U=new Set(['unpaved','gravel','fine_gravel','compacted','dirt','ground','earth','grass','sand','mud','pebblestone','dirt/sand','woodchips','clay','grass_paver']);
+const SRF_P=new Set(['asphalt','paved','concrete','concrete:plates','concrete:lanes','paving_stones','sett','cobblestone','metal','wood','chipseal','bricks']);
+const srfMode=()=>SET.surf==='gravel'||SET.surf==='mix'?SET.surf:'road',srfPct=()=>clamp(+SET.surfP||50,5,95);
+function srfOfTags(t){const m={};for(const kv of String(t||'').split(/\s+/)){const i=kv.indexOf('=');if(i>0)m[kv.slice(0,i)]=kv.slice(i+1)}
+ const s=m.surface;if(s){if(SRF_U.has(s))return 1;if(SRF_P.has(s))return 0}
+ if(m.tracktype)return m.tracktype==='grade1'?0:1;
+ const h=m.highway;return h==='track'||h==='path'||h==='bridleway'?1:0}
+// un itinéraire BRouter : [lat, lon, altitude, gravel (1) / route (0) / null si inconnu] ; la surface vient des messages de la réponse
+async function brRoute(pts,prof,ms){const r=await fetchT(mrUrl(pts,prof),{},ms||35000);
+ if(!r.ok){const e=new Error('calcul de route refusé ('+r.status+')');e.st=r.status;throw e}
+ const j=await r.json(),f=j&&j.features&&j.features[0],c=f&&f.geometry&&f.geometry.coordinates;if(!Array.isArray(c)||c.length<2)throw new Error('réponse du calcul de route illisible');
+ const co=c.map(q=>[q[1],q[0],typeof q[2]==='number'?q[2]:null,null]);co.known=false;
+ const M=f.properties&&f.properties.messages;
+ if(Array.isArray(M)&&M.length>1&&Array.isArray(M[0])){const ix=M[0].indexOf('WayTags'),id=M[0].indexOf('Distance');
+  if(ix>=0&&id>=0){const cd=[0];for(let i=1;i<co.length;i++)cd.push(cd[i-1]+famDist(co[i-1],co[i]));let tot=0;for(let k=1;k<M.length;k++)tot+=+M[k][id]||0;
+   if(tot>0&&cd[cd.length-1]>0){const sc=cd[cd.length-1]/tot,ends=[],gr=[];let a=0;for(let k=1;k<M.length;k++){a+=(+M[k][id]||0)*sc;ends.push(a);gr.push(srfOfTags(M[k][ix]))}
+    let k=0;for(let i=0;i<co.length-1;i++){const dm=(cd[i]+cd[i+1])/2;while(k<ends.length-1&&dm>=ends[k])k++;co[i][3]=gr[k]}co[co.length-1][3]=co[co.length-2][3];co.known=true}}}
+ return co}
+async function brGravel(wps){try{return await brRoute(wps,'gravel')}catch(e){if(e&&(e.st||/^HTTP \d+/.test(e.message||''))){SRFB.fb=true;return await brRoute(wps,'trekking')}throw e}}// le serveur a répondu par une erreur (profil absent ?) : repli ; pas de repli si le réseau est coupé
+// mix : on part de l'itinéraire route, et aux endroits où l'itinéraire gravel s'en écarte (puis le rejoint) on prend la variante gravel tant que ça rapproche de la part voulue
+function spliceMix(Rt,Gv,want){
+ if(!Rt.known||!Gv.known)return want>=.5?Gv:Rt;
+ const key=p=>Math.round(p[0]*1e5)+','+Math.round(p[1]*1e5),len=(c,a,b)=>{let d=0;for(let i=a;i<b;i++)d+=famDist(c[i],c[i+1]);return d},grv=(c,a,b)=>{let d=0;for(let i=a;i<b;i++)if(c[i][3]===1)d+=famDist(c[i],c[i+1]);return d};
+ const mR=new Map();Rt.forEach((p,i)=>{const k=key(p);let a=mR.get(k);if(!a){a=[];mR.set(k,a)}a.push(i)});
+ const A=[[0,0]];let lr=0;for(let gi=1;gi<Gv.length-1;gi++){const a=mR.get(key(Gv[gi]));if(!a)continue;let ri=-1;for(const x of a)if(x>lr){ri=x;break}if(ri>0&&ri<Rt.length-1){A.push([gi,ri]);lr=ri}}
+ A.push([Gv.length-1,Rt.length-1]);
+ const Z=[];for(let k=0;k+1<A.length;k++){const[g0,r0]=A[k],[g1,r1]=A[k+1];if(g1<=g0||r1<=r0)continue;
+  let same=g1-g0===r1-r0;for(let t=0;same&&t<=g1-g0;t++)if(key(Gv[g0+t])!==key(Rt[r0+t]))same=false;
+  Z.push({g0,g1,r0,r1,same,lg:len(Gv,g0,g1),lr:len(Rt,r0,r1),gg:grv(Gv,g0,g1),gr:grv(Rt,r0,r1)})}
+ if(!Z.length)return want>=.5?Gv:Rt;
+ let tot=0,gv=0;for(const z of Z){tot+=z.lr;gv+=z.gr}
+ const use=new Uint8Array(Z.length),cand=Z.map((z,i)=>i).filter(i=>!Z[i].same&&Z[i].gg-Z[i].gr>1).sort((a,b)=>Z[b].gg/Math.max(1,Z[b].lg)-Z[a].gg/Math.max(1,Z[a].lg));
+ for(const i of cand){const z=Z[i],ns=(gv+z.gg-z.gr)/Math.max(1,tot+z.lg-z.lr),cs=gv/Math.max(1,tot);if(Math.abs(ns-want)<Math.abs(cs-want)){use[i]=1;gv+=z.gg-z.gr;tot+=z.lg-z.lr}}
+ const out=[];for(let k=0;k<Z.length;k++){const z=Z[k],part=use[k]?Gv.slice(z.g0,z.g1+1):Rt.slice(z.r0,z.r1+1);if(k<Z.length-1)part.pop();for(const q of part)out.push(q)}
+ out.known=true;out.mix={want,got:gv/Math.max(1,tot)};return out}
+// part de gravel (0 à 1) d'un itinéraire, null si la surface est inconnue
+function srfShare(c){let t=0,g=0,k=false;for(let i=0;i+1<c.length;i++){const f=c[i][3];if(f!==0&&f!==1)continue;k=true;const d=famDist(c[i],c[i+1]);t+=d;if(f)g+=d}return k&&t>0?g/t:null}
+// tronçons de même surface : les petits (< min m) sont absorbés par leur voisin (moins de morceaux de route à construire)
+function srfCompact(Rn,min){Rn=Rn.map(r=>r.slice());while(Rn.length>1){let k=-1,m=1e12;for(let i=0;i<Rn.length;i++)if(Rn[i][1]<min&&Rn[i][1]<m){m=Rn[i][1];k=i}if(k<0)break;const t=k>0?k-1:1;Rn[t][1]+=Rn[k][1];Rn.splice(k,1);for(let i=Rn.length-1;i>0;i--)if(Rn[i][0]===Rn[i-1][0]){Rn[i-1][1]+=Rn[i][1];Rn.splice(i,1)}}return Rn}
+// surface d'un parcours enregistré : « r1200;g800;r3400 » (lettre + mètres), calculée à l'import d'après les points qui portent l'indicateur gravel
+function srfCompute(P,xy){if(!P.some(q=>q[3]===1))return null;const Rn=[];for(let i=1;i<P.length;i++){const len=Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]),f=P[i-1][3]===1?1:0;if(Rn.length&&Rn[Rn.length-1][0]===f)Rn[Rn.length-1][1]+=len;else Rn.push([f,len])}
+ const C=srfCompact(Rn,120);let tot=0,g=0;for(const r of C){tot+=r[1];if(r[0])g+=r[1]}if(!(g>0)||tot<=0)return null;
+ return{sf:C.map(r=>(r[0]?'g':'r')+Math.round(r[1])).join(';'),gp:Math.round(100*g/tot)}}
+function srfScaled(str,L){const Rn=String(str).split(';').map(x=>[x[0]==='g'?1:0,+x.slice(1)||0]).filter(r=>r[1]>0);let tot=0;for(const r of Rn)tot+=r[1];if(tot<=0)return null;const k=L/tot,o=[];let a=0;Rn.forEach((r,i)=>{const b=i===Rn.length-1?Infinity:a+r[1]*k;o.push([a,b,r[0]]);a=b});return o}
+function srfPart(SR,s0,s1){if(!SR)return undefined;const o=[];for(const r of SR){const a=Math.max(r[0],s0),b=Math.min(r[1],s1);if(b>a)o.push([a-s0,b-s0,r[2]])}return o.some(x=>x[2]===1)?o:undefined}
+// surface sous le cycliste (0 route, 1 gravel)
+function srfNow(){if(!SF||!NET.ready||typeof RID==='undefined'||RID.e==null)return 0;try{return SF[sampleAt(RID.e,RID.u)[0]]|0}catch(e){return 0}}
+function sfbTick(){let el=$('sfb');const on=!!SF&&NET.ready&&mode!=='home'&&!VEL.on&&srfNow()===1;
+ if(!el){if(!on)return;el=document.createElement('div');el.id='sfb';el.style.cssText='position:fixed;left:10px;bottom:76px;z-index:30;pointer-events:none;padding:4px 10px;border-radius:12px;background:rgba(122,78,34,.85);color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #0008;display:none';el.textContent='🪨 Gravel';document.body.appendChild(el)}
+ el.style.display=on?'block':'none'}
+// choix du revêtement dans les écrans de génération
+function srfHTML(){const m=srfMode(),p=srfPct();
+ return '<h3>Revêtement</h3><div class="chips" id="srfm">'+[['road','🛣️ Route'],['gravel','🪨 Gravel'],['mix','🔀 Mix']].map(([k,t])=>'<button data-v="'+k+'"'+(m===k?' class="on"':'')+'>'+t+'</button>').join('')+'</div>'+
+  (m==='mix'?famSlider('srfp','Part de gravel',5,95,5,p,'%')+'<small id="srfn">'+p+' % gravel · '+(100-p)+' % route</small><br>':'')+
+  '<small>'+(m==='road'?'Routes goudronnées.':m==='gravel'?'Pistes, chemins et routes non goudronnées quand il y en a (profil gravel de BRouter) ; le reste est de la route.':'On part de l\'itinéraire route et on remplace des morceaux par des variantes gravel, jusqu\'à approcher la part choisie. Le résultat dépend des pistes qui existent sur place : la part obtenue est affichée.')+'</small>'}
+function srfBind(e,redraw){e.querySelectorAll('#srfm [data-v]').forEach(b=>b.onclick=()=>{SET.surf=b.dataset.v;ssave();redraw()});
+ const sl=e.querySelector('#srfp');if(sl)sl.oninput=()=>{SET.surfP=+sl.value;ssave();const v=e.querySelector('#srfpv'),n=e.querySelector('#srfn');if(v)v.textContent=sl.value+' %';if(n)n.textContent=sl.value+' % gravel · '+(100-sl.value)+' % route'}}
+function srfInfo(c){const m=srfMode();if(m==='road'&&!(c&&c.gp))return '';let t=' · 🪨 <b>'+((c&&c.gp)||0)+' % gravel</b>';if(m==='mix')t+=' (demandé '+srfPct()+' %)';if(SRFB.fb){t+='<br><small style="color:#ffb547">Le profil gravel n\'existe pas sur ce serveur : itinéraire « petites routes » à la place.</small>';SRFB.fb=false}else if(c&&!c.sf&&m!=='road')t+='<br><small>Aucune piste trouvée (ou surface non renvoyée par le serveur) : parcours 100 % route.</small>';return t}
 function netSrc(){const c=CRS.cur,pts=c?crsPts(c):null;
  if(!pts||pts.length<2)return[{a:0,b:1,P:[[0,0],[0,1000]],zs:[300,300],u:1}];// aucun parcours : petite route fictive, jamais construite en 3D
  const P=pts.map(p=>ll2xz(p[0],p[1])),hasE=pts.some(p=>p[2]),cd=[0];for(let i=1;i<P.length;i++)cd.push(cd[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
  const L=cd[cd.length-1],loop=L>600&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<120;
  if(loop){P.push(P[0].slice());pts.push(pts[0]);cd.push(L+Math.hypot(P[0][0]-P[P.length-2][0],P[0][1]-P[P.length-2][1]))}
- let j=0;const zAt=d=>{while(j>0&&cd[j]>d)j--;while(j<cd.length-2&&cd[j+1]<d)j++;const t=clamp((d-cd[j])/((cd[j+1]-cd[j])||1),0,1);return pts[j][2]+(pts[j+1][2]-pts[j][2])*t};
- const part=(i0,i1,a,b)=>{const zs=[];for(let d=cd[i0];d<cd[i1];d+=20)zs.push(hasE?zAt(d):300);zs.push(hasE?zAt(cd[i1]):300);if(zs.length<2)zs.push(zs[0]);return{a,b,P:P.slice(i0,i1+1),zs,u:1}};
+ const SR=c&&c.sf?srfScaled(c.sf,L):null;let j=0;const zAt=d=>{while(j>0&&cd[j]>d)j--;while(j<cd.length-2&&cd[j+1]<d)j++;const t=clamp((d-cd[j])/((cd[j+1]-cd[j])||1),0,1);return pts[j][2]+(pts[j+1][2]-pts[j][2])*t};
+ const part=(i0,i1,a,b)=>{const zs=[];for(let d=cd[i0];d<cd[i1];d+=20)zs.push(hasE?zAt(d):300);zs.push(hasE?zAt(cd[i1]):300);if(zs.length<2)zs.push(zs[0]);return{a,b,P:P.slice(i0,i1+1),zs,u:1,sf:srfPart(SR,cd[i0],cd[i1])}};
  if(loop){let m=1;while(m<P.length-2&&cd[m]<cd[cd.length-1]/2)m++;return[part(0,m,0,1),part(m,P.length-1,1,0)]}
  return[part(0,P.length-1,0,1)]}
 // import d'un GPX : points simplifiés (≥ 3 m d'écart, tolérance 1 m) pour tenir dans le stockage du navigateur
 function crsImport(name,ll){const n0=ll.length;const P=ll.filter((p,i)=>i===0||Math.hypot((p[0]-ll[i-1][0])*111000,(p[1]-ll[i-1][1])*78000)>.5);
  const la0=P[0][0],kx=111320*Math.cos(la0*Math.PI/180),xy=P.map(p=>[(p[1]-P[0][1])*kx,(p[0]-la0)*110574]),keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;
  const st=[[0,P.length-1]];while(st.length){const[a,b]=st.pop();if(b<=a+1)continue;let dm=0,im=-1;const ax=xy[a][0],ay=xy[a][1],dx=xy[b][0]-ax,dy=xy[b][1]-ay,l=Math.hypot(dx,dy)||1;
-  for(let i=a+1;i<b;i++){const d=Math.abs((xy[i][0]-ax)*dy-(xy[i][1]-ay)*dx)/l;if(d>dm){dm=d;im=i}}
+  const cl=Math.hypot(dx,dy)<1;// départ et arrivée confondus (boucle) : on écarte les points du départ, sinon toute la boucle était réduite à deux points
+  for(let i=a+1;i<b;i++){const d=cl?Math.hypot(xy[i][0]-ax,xy[i][1]-ay):Math.abs((xy[i][0]-ax)*dy-(xy[i][1]-ay)*dx)/l;if(d>dm){dm=d;im=i}}
   if(dm>1||Math.hypot(dx,dy)>60){if(im<0)im=(a+b)>>1;keep[im]=1;st.push([a,im],[im,b])}}
  const Q=P.filter((p,i)=>keep[i]);let km=0,dp=0;
  for(let i=1;i<P.length;i++){km+=Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1])/1000;const dz=P[i][2]-P[i-1][2];if(dz>0)dp+=dz}
- const c={id:Date.now().toString(36),name:name||'Parcours',pts:Q.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)+','+(+p[2]||0).toFixed(1)).join(';'),km:+km.toFixed(1),dp:Math.round(dp),date:Date.now(),n0};
+ const c={id:Date.now().toString(36),name:name||'Parcours',pts:Q.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)+','+(+p[2]||0).toFixed(1)).join(';'),km:+km.toFixed(1),dp:Math.round(dp),date:Date.now(),n0};{const sc=srfCompute(P,xy);if(sc){c.sf=sc.sf;c.gp=sc.gp}}
  CRS.list.push(c);try{localStorage.v3crs=JSON.stringify(CRS.list);localStorage.v3cur=c.id}catch(e){CRS.list.pop();return null}return c}
 // ====================== créer une trace sur la carte (14 novembre 2026, repris du générateur de traces de GOATout) ======================
 // on pose des points sur une carte (OpenStreetMap, Leaflet) ; l'itinéraire vélo est calculé par BRouter (en ligne ; seuls les points posés sont envoyés) ;
 // boucle, inverser, annuler, ma position, recherche d'un lieu, distance, D+, pente maxi, profil ; puis « Rouler » : la trace devient un parcours en 3D (Mes parcours)
 const MR={on:false,map:null,pts:[],route:null,prof:'fastbike',loop:false,line:null,mk:[],seq:0,t:0,msg:'',pos:null};
-const MRPROF={fastbike:'🚴 Route',trekking:'🌲 Petites routes',safety:'🛡️ Tranquille',droit:'📏 Droite'};
+const MRPROF={fastbike:'🚴 Route',gravel:'🪨 Gravel',mix:'🔀 Mix',trekking:'🌲 Petites routes',safety:'🛡️ Tranquille',droit:'📏 Droite'};
 function mrDist(a,b){const kx=Math.cos((a[0]+b[0])/2*Math.PI/180);return Math.hypot((b[0]-a[0])*111195,(b[1]-a[1])*111195*kx)}
 function mrLen(c){let d=0;for(let i=1;i<c.length;i++)d+=mrDist(c[i-1],c[i]);return d}
 function mrDeniv(c){const al=c.map(x=>x[2]).filter(a=>typeof a==='number');let up=0,ref=al[0];if(al.length>1)for(const a of al){if(a-ref>=2){up+=a-ref;ref=a}else if(ref-a>=2)ref=a}return al.length>1?Math.round(up):null}
@@ -2374,9 +2446,9 @@ function mrPenteMax(c){const cd=[0];for(let i=1;i<c.length;i++)cd.push(cd[i-1]+m
 function mrUrl(pts,prof){return 'https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join('|')+'&profile='+encodeURIComponent(prof)+'&alternativeidx=0&format=geojson'}
 async function mrCalc(pts,prof){
  if(prof==='droit'||pts.length<2)return{coords:pts.map(p=>[p[0],p[1],null]),straight:true};
- const r=await fetch(mrUrl(pts,prof));if(!r.ok)throw new Error('le calcul de route a échoué ('+r.status+')');
- const j=await r.json(),f=j&&j.features&&j.features[0],c=f&&f.geometry&&f.geometry.coordinates;if(!Array.isArray(c)||c.length<2)throw new Error('réponse du calcul de route illisible');
- return{coords:c.map(q=>[q[1],q[0],typeof q[2]==='number'?q[2]:null])}}
+ // route, gravel ou mix (les deux itinéraires sont assemblés selon la part de gravel choisie) ; la surface de chaque tronçon vient des étiquettes des voies
+ let co;if(prof==='gravel')co=await brGravel(pts);else if(prof==='mix'){const[Rt,Gv]=await Promise.all([brRoute(pts,'fastbike'),brGravel(pts)]);co=spliceMix(Rt,Gv,srfPct()/100)}else co=await brRoute(pts,prof);
+ return{coords:co}}
 function mrEl(){let o=$('mr');if(o)return o;o=document.createElement('div');o.id='mr';
  o.style.cssText='position:fixed;inset:0;z-index:210;background:#0b1118;color:#eef3f8;display:none;font:14px system-ui';
  o.innerHTML='<div id="mrMap" style="position:absolute;inset:0"></div>'+
@@ -2388,6 +2460,7 @@ function mrEl(){let o=$('mr');if(o)return o;o=document.createElement('div');o.id
    '<div id="mrInfo" style="font:600 13px/1.3 system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;min-height:18px"></div>'+
    '<canvas id="mrPf" width="700" height="50" style="width:100%;height:34px;margin:3px 0;display:block"></canvas>'+
    '<div id="mrRow" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span id="mrChips" style="display:contents"></span>'+
+   '<span id="mrMxW" style="display:none;align-items:center;gap:4px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000"><input id="mrMx" type="range" min="5" max="95" step="5" style="width:110px"><b id="mrMxv"></b></span>'+
    '<button id="mrUndo">↶ Annuler</button><button id="mrLoop">🔁 Boucle</button><button id="mrRev">⇄ Inverser</button><button id="mrClr">🗑️ Effacer</button>'+
     '<input id="mrName" maxlength="40" placeholder="Nom de la trace" style="flex:1;min-width:110px;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(20,28,38,.55);color:#eef3f8;font:inherit">'+
    '<button id="mrRide" class="on" style="flex:1;min-width:150px">▶ Rouler</button><button id="mrSave">💾</button><button id="mrGpx">⬇ GPX</button><button id="mrHide" title="Masquer les commandes">▾</button></div></div><button id="mrShow" style="display:none;position:absolute;z-index:1000;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:rgba(14,19,26,.55)">▴ Commandes</button>';
@@ -2399,6 +2472,7 @@ function mrEl(){let o=$('mr');if(o)return o;o=document.createElement('div');o.id
  $('mrHide').onclick=()=>{$('mrBox').style.display='none';$('mrShow').style.display='block'};$('mrShow').onclick=()=>{$('mrBox').style.display='';$('mrShow').style.display='none'};$('mrRide').onclick=()=>mrSave(true);$('mrSave').onclick=()=>mrSave(false);$('mrGpx').onclick=mrGpx;
  $('mrChips').innerHTML=Object.entries(MRPROF).map(([k,t])=>'<button data-p="'+k+'">'+t+'</button>').join('');
  $('mrChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;MR.prof=b.dataset.p;mrChange()};
+ $('mrMx').oninput=()=>{SET.surfP=+$('mrMx').value;ssave();$('mrMxv').textContent=$('mrMx').value+' % gravel'};$('mrMx').onchange=()=>mrChange();
  return o}
 const MRBASE=[
  {n:'Rues',u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',o:{maxZoom:19,attribution:'© Esri, HERE, OpenStreetMap'}},
@@ -2433,15 +2507,16 @@ function mrChange(keep){if(!keep)MR.route=null;mrDraw();clearTimeout(MR.t);
   catch(e){if(id!==MR.seq)return;MR.route={coords:pts.map(p=>[p[0],p[1],null]),straight:true};MR.msg='⚠️ '+e.message+' : ligne droite entre les points (pas d\'altitude : relief ajouté ensuite par l\'appli).'}
   mrDraw()},keep?0:450)}
 function mrDraw(){if(!MR.map)return;MR.grp.clearLayers();MR.mk=[];
- const route=MR.route&&MR.route.coords;if(route&&route.length>1){const ll=route.map(c=>[c[0],c[1]]);L.polyline(ll,{color:'#fff',weight:9,opacity:.85,interactive:false}).addTo(MR.grp);L.polyline(ll,{color:'#ff6a13',weight:5,opacity:.97,interactive:false}).addTo(MR.grp)}
+ const route=MR.route&&MR.route.coords;if(route&&route.length>1){const ll=route.map(c=>[c[0],c[1]]);L.polyline(ll,{color:'#fff',weight:9,opacity:.85,interactive:false}).addTo(MR.grp);{let a=0;while(a<route.length-1){const f=route[a][3]===1?1:0;let b=a+1;while(b<route.length-1&&(route[b][3]===1?1:0)===f)b++;L.polyline(ll.slice(a,b+1),{color:f?'#8b4a1c':'#ff6a13',weight:5,opacity:.97,interactive:false}).addTo(MR.grp);a=b}}}
  else if(MR.pts.length>1)L.polyline(MR.pts,{color:'#ff6a13',weight:3,dashArray:'6 6',interactive:false}).addTo(MR.grp);
  MR.pts.forEach((p,i)=>{const col=i===0?'#2ecc71':i===MR.pts.length-1&&!MR.loop?'#111':'#ff6a13';
   const m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:'<div style="width:22px;height:22px;border-radius:50%;background:'+col+';border:3px solid #fff;color:#fff;font:700 11px/16px system-ui;text-align:center;box-shadow:0 1px 4px #0008">'+(i+1)+'</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(MR.grp);
   m.on('dragend',()=>{const q=m.getLatLng();MR.pts[i]=[q.lat,q.lng];mrChange()});m.on('click',e=>{L.DomEvent.stopPropagation(e);MR.pts.splice(i,1);mrChange()})});
  for(const b of document.querySelectorAll('#mrChips button'))b.className=b.dataset.p===MR.prof?'on':'';
  $('mrLoop').className=MR.loop?'on':'';
- const c=route||null,km=c?mrLen(c)/1000:0,dp=c?mrDeniv(c):null,pm=c&&dp!=null?mrPenteMax(c):null;
- $('mrInfo').innerHTML=(MR.msg?'<div style="color:#ffb547">'+esc(MR.msg)+'</div>':'')+(c&&c.length>1?'<b style="font-size:17px">'+km.toFixed(1).replace('.',',')+' km</b>'+(dp!=null?' · <b>'+dp+' m D+</b> · pente maxi '+pm.toFixed(0)+' %':' · altitude à venir')+(MR.loop?' · boucle':''):(MR.pts.length?'Touche la carte pour ajouter des points (au moins 2). Glisse un point pour le déplacer, touche-le pour le retirer.':'Touche la carte pour poser le départ, puis les points de passage. Cherche d\'abord ton lieu avec 🔎 ou 📍.'));
+ {const w=$('mrMxW');if(w){w.style.display=MR.prof==='mix'?'flex':'none';$('mrMx').value=srfPct();$('mrMxv').textContent=srfPct()+' % gravel'}}
+ const c=route||null,km=c?mrLen(c)/1000:0,dp=c?mrDeniv(c):null,pm=c&&dp!=null?mrPenteMax(c):null,gsh=c&&c.length>1?srfShare(c):null;
+ $('mrInfo').innerHTML=(MR.msg?'<div style="color:#ffb547">'+esc(MR.msg)+'</div>':'')+(c&&c.length>1?'<b style="font-size:17px">'+km.toFixed(1).replace('.',',')+' km</b>'+(dp!=null?' · <b>'+dp+' m D+</b> · pente maxi '+pm.toFixed(0)+' %':' · altitude à venir')+(MR.loop?' · boucle':'')+(gsh!=null&&(gsh>.004||MR.prof==='gravel'||MR.prof==='mix')?' · 🪨 <b>'+Math.round(gsh*100)+' % gravel</b> (en marron)':''):(MR.pts.length?'Touche la carte pour ajouter des points (au moins 2). Glisse un point pour le déplacer, touche-le pour le retirer.':'Touche la carte pour poser le départ, puis les points de passage. Cherche d\'abord ton lieu avec 🔎 ou 📍.'));
  const cv=$('mrPf'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
  if(c&&dp!=null){const al=c.map(x=>x[2]),cd=[0];for(let i=1;i<c.length;i++)cd.push(cd[i-1]+mrDist(c[i-1],c[i]));const mn=Math.min(...al),mx=Math.max(...al),sp=Math.max(30,mx-mn),T=cd[cd.length-1]||1;
   g.beginPath();g.moveTo(0,H);for(let i=0;i<c.length;i++)g.lineTo(cd[i]/T*W,H-6-(al[i]-mn)/sp*(H-14));g.lineTo(W,H);g.closePath();g.fillStyle='rgba(255,106,19,.35)';g.fill();
@@ -2450,7 +2525,7 @@ function mrDraw(){if(!MR.map)return;MR.grp.clearLayers();MR.mk=[];
  const ok=!!(c&&c.length>1);for(const id of['mrRide','mrSave','mrGpx'])$(id).disabled=!ok;$('mrUndo').disabled=!MR.pts.length;$('mrRev').disabled=MR.pts.length<2}
 function mrName(){const n=($('mrName').value||'').trim().slice(0,40);return n||('Trace '+new Date().toLocaleDateString('fr-FR'))}
 function mrSave(ride){const c=MR.route&&MR.route.coords;if(!c||c.length<2)return;const nm=mrName(),prev=(()=>{try{return localStorage.v3cur}catch(e){return null}})();
- const q=c.map(p=>[p[0],p[1],typeof p[2]==='number'?p[2]:0]),cs=crsImport(nm,q);
+ const q=c.map(p=>[p[0],p[1],typeof p[2]==='number'?p[2]:0,p[3]]),cs=crsImport(nm,q);
  if(!cs){MR.msg='Stockage plein : supprime un ancien parcours (Rouler → Mes parcours).';return mrDraw()}
  if(ride){say('Parcours « '+nm+' » créé ('+nf(cs.km,1)+' km) : préparation…');mrClose();
   // 21 nov. 2026 (Cyril : après « Rouler » depuis la carte, écran et profil noirs ; il devait exporter le GPX puis le réimporter) :
@@ -2530,10 +2605,10 @@ function crsRealOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='blo
   if(G.s!=='myth')h+='<h3>Type</h3><div class="chips" id="cgt">'+['clm','p','v','m'].map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
   else h+='<small>Routes de montagne atypiques : falaises, lacets, corniches, vues spectaculaires (Stelvio, Gavia, Transfăgărășan, Trollstigen, Sa Calobra, Great Ocean Road…). Tirage au hasard parmi celles qui ressemblent à la distance et au dénivelé choisis.</small>';
   if(G.s==='place'){h+='<div class="cd"><div class="chips"><input id="cgq" type="text" placeholder="Ville, col, adresse… ou 45.19, 5.72" value="'+esc(G.pq)+'" style="flex:1;min-width:180px;'+ino+'"><button id="cgf">🔎 Chercher</button></div>'+(G.pr&&G.pr.length>1?'<div class="chips" id="cgr">'+G.pr.map((r,n)=>'<button data-i="'+n+'">'+esc(r.name.slice(0,70))+'</button>').join('')+'</div>':'')+(G.place?'<div>✅ '+esc(G.place.name.slice(0,90))+'</div>':'<small>Aucun lieu choisi.</small>')+'<br><small>Montagne : montée jusqu\'à ce lieu. Autres types : parcours au départ de ce lieu.</small></div>'}
-  h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
+  h+=srfHTML();h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
   h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgo">🌍 Calculer un parcours</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Retour à Mes parcours</button>';
   e.innerHTML=h;e.scrollTop=0;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
-  on('cmx',close);on('cgb',()=>{close();crsMenu()});
+  on('cmx',close);on('cgb',()=>{close();crsMenu()});srfBind(e,draw);
   e.querySelectorAll('#cgt [data-v]').forEach(b=>b.onclick=()=>{G.t=b.dataset.v;dflt();draw()});
   e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;G.s=v;if(v==='myth')G.t='y';else if(G.t==='y')G.t='m';dflt();draw()});
   const k=$('cgk'),d=$('cgd');if(k)k.oninput=()=>{G.km=+k.value;$('cgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{G.dp=+d.value;$('cgdv').textContent=d.value+' m'};
@@ -2544,7 +2619,7 @@ function crsRealOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='blo
   try{drop(G.cand);G.cand=null;const c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,'📍 '):await famBuild(G.t,G.km,G.dp,G.used,G.s==='myth'?'🏔️ ':'🌍 ');G.cand=c;G.n++;cand()}
   catch(x){say('Création impossible : '+(x&&x.message||x)+' (Internet requis)');draw()}};
  const cand=()=>{const c=G.cand;if(!c)return draw();
-  let h='<button class="x" id="cmx">✕</button><h2>🌍 Proposition n° '+G.n+'</h2><small>Demandé : '+Math.round(G.km)+' km · '+Math.round(G.dp)+' m D+ · obtenu : <b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+</b></small>'+cmpPrevHtml(c);
+  let h='<button class="x" id="cmx">✕</button><h2>🌍 Proposition n° '+G.n+'</h2><small>Demandé : '+Math.round(G.km)+' km · '+Math.round(G.dp)+' m D+ · obtenu : <b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+</b>'+srfInfo(c)+'</small>'+cmpPrevHtml(c);
   h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgok">✅ Garder dans Mes parcours</button><button class="go" id="cgrd">▶ Garder et l\'utiliser</button><button id="cgre">🔄 Autre parcours (mêmes distance et dénivelé)</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Changer les réglages</button>';
   e.innerHTML=h;e.scrollTop=0;cmpPrevBind(e);const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   on('cmx',close);on('cgb',()=>{drop(G.cand);G.cand=null;draw()});on('cgre',()=>gen($('cgre')));
@@ -2552,7 +2627,7 @@ function crsRealOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='blo
   on('cgrd',()=>{G.cand=null;e.style.display='none';say('🌍 '+c.name+' : '+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+');crsSwitch(c.id)})};
  draw()}
 function crsMenu(){if(!CRS.list.length)return mod('Aucun parcours pour l\'instant<br><small>Importe un fichier GPX : il devient ton parcours en 3D. Ou crée un parcours imaginaire à ta mesure.</small>',[['📂 Importer un GPX',()=>$('gf').click()],['🗺️ Tracer sur la carte',mrOpen],['🌍 Créer un vrai parcours (célèbres, mythiques…)',crsRealOpen],['✨ Créer un parcours',genCourseOpen],['Fermer',()=>{}]]);
- mod('Mes parcours<br><small>Touche un parcours pour le choisir ou le supprimer.</small>',[...CRS.list.slice().reverse().map(c=>[(CRS.cur&&CRS.cur.id===c.id?'✓ ':'')+(c.gen?'✨ ':'')+c.name+' · '+nf(c.km,1)+' km'+(c.dp?' · '+c.dp+' m D+':''),()=>
+ mod('Mes parcours<br><small>Touche un parcours pour le choisir ou le supprimer.</small>',[...CRS.list.slice().reverse().map(c=>[(CRS.cur&&CRS.cur.id===c.id?'✓ ':'')+(c.gen?'✨ ':'')+c.name+' · '+nf(c.km,1)+' km'+(c.dp?' · '+c.dp+' m D+':'')+(c.gp?' · 🪨 '+c.gp+' %':''),()=>
    mod(esc(c.name)+'<br><small>'+nf(c.km,1)+' km'+(c.dp?' · '+c.dp+' m D+':'')+'</small>',[...(CRS.cur&&CRS.cur.id===c.id?[['▶ Rouler',()=>nav('ride')]]:[['✓ Choisir ce parcours',()=>crsUse(c.id)]]),['🗑️ Supprimer',()=>mod('Supprimer « '+esc(c.name)+' » ?',[['Supprimer',()=>{crsDelete(c.id);say('Parcours supprimé')}],['Annuler',()=>{}]])],['Retour',crsMenu]])]),
   ['📂 Importer un GPX',()=>$('gf').click()],['🗺️ Tracer sur la carte',mrOpen],['🌍 Créer un vrai parcours (célèbres, mythiques…)',crsRealOpen],['✨ Créer un parcours',genCourseOpen],['Fermer',()=>{}]])}
 // ====================== parcours imaginaires : tracé inventé selon la distance et le dénivelé voulus ======================
@@ -2599,14 +2674,15 @@ function initNetwork(){
  for(const e of src){const P=e.P,zs=e.zs;
   const cd=[0];for(let i=1;i<P.length;i++)cd.push(cd[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
   const L=cd[cd.length-1];let n=Math.floor(L/SEG)+1;const last=L-(n-1)*SEG>.6;if(last)n++;
-  per.push({e,P,cd,L,n,zs});tot+=n}
+  per.push({e,P,cd,L,n,zs,sf:e.sf});tot+=n}
  N=tot;X=new Float32Array(N);Z=new Float32Array(N);H=new Float32Array(N);G=new Float32Array(N);TX=new Float32Array(N);TZ=new Float32Array(N);DA=new Float32Array(N);E0=new Float32Array(N);SD=new Float32Array(N);
- EOF=new Int32Array(N);LNK=new Uint8Array(N);
+ EOF=new Int32Array(N);LNK=new Uint8Array(N);SF=new Uint8Array(N);
  NET.E=[];NET.ND=[];let i0=0;TOT=0;
- for(let k=0;k<per.length;k++){const{e,P,cd,L,n,zs}=per[k],i1=i0+n-1;
+ for(let k=0;k<per.length;k++){const{e,P,cd,L,n,zs,sf}=per[k],i1=i0+n-1;
   for(let q=0,j=0;q<n;q++){const d=q===n-1?L:q*SEG;while(j<cd.length-2&&cd[j+1]<d)j++;const t=Math.min(1,(d-cd[j])/(cd[j+1]-cd[j]||1)),i=i0+q;
    X[i]=P[j][0]+(P[j+1][0]-P[j][0])*t;Z[i]=P[j][1]+(P[j+1][1]-P[j][1])*t;SD[i]=d;EOF[i]=k;LNK[i]=q<n-1?1:0;
    const zf=d/20,zk=Math.min(zs.length-2,Math.floor(zf));E0[i]=zs.length>1?zs[zk]+(zs[zk+1]-zs[zk])*Math.min(1,zf-zk):(zs[0]||300)}
+  if(sf){let r=0;for(let q=0;q<n;q++){const d=SD[i0+q];while(r<sf.length-1&&d>=sf[r][1])r++;SF[i0+q]=sf[r][2]}}// surface (0 route, 1 gravel)
   // lissage léger, extrémités fixes (elles portent les carrefours)
   for(let p=0;p<2;p++){const a=X.slice(i0,i1+1),b=Z.slice(i0,i1+1);for(let q=3;q<n-3;q++){let sx=0,sz=0;for(let m=-3;m<=3;m++){sx+=a[q+m];sz+=b[q+m]}X[i0+q]=sx/7;Z[i0+q]=sz/7}}
   roundCorners(i0,n);
@@ -2619,7 +2695,8 @@ function initNetwork(){
  for(const E of NET.E)E.cls=(E.u>=q3?3:E.u>=q2?2:E.u>=q1?1:0)+(E.id%4)*.12;
  BB={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};for(let i=0;i<N;i++){BB.x0=Math.min(BB.x0,X[i]);BB.x1=Math.max(BB.x1,X[i]);BB.z0=Math.min(BB.z0,Z[i]);BB.z1=Math.max(BB.z1,Z[i])}
  // morceaux de ≤ 240 échantillons (1,2 km), jamais à cheval sur deux routes
- CHUNKS=[];for(const E of NET.E){for(let a=E.i0;a<E.i1;a+=CHK){const b=Math.min(E.i1,a+CHK),m=(a+b)>>1;let r=0;for(const j of[a,b])r=Math.max(r,Math.hypot(X[j]-X[m],Z[j]-Z[m]));CHUNKS.push({e:E.id,i0:a,i1:b,cx:X[m],cz:Z[m],r})}}
+ CHUNKS=[];for(const E of NET.E){let a=E.i0;while(a<E.i1){let b=Math.min(E.i1,a+CHK);const f=SF[a];for(let j=a+1;j<=b;j++)if(SF[j]!==f){b=j;break}// un morceau change aussi à chaque changement de surface
+  const m=(a+b)>>1;let r=0;for(const j of[a,b])r=Math.max(r,Math.hypot(X[j]-X[m],Z[j]-Z[m]));CHUNKS.push({e:E.id,i0:a,i1:b,cx:X[m],cz:Z[m],r,g:f});a=b}}
  finishTrack(null);buildRoadHash();buildCoarse();NET.ready=true}
 const nodeDeg=n=>NET.ND[n]?NET.ND[n].ed.length:0;
 // virages adoucis : rayon mini RMIN (plus de virage à angle droit). Les points trop anguleux et leurs voisins sont lissés
@@ -3454,7 +3531,7 @@ function roadAttr(i,w,mk){if(!RDW){RDW=new Float32Array(N);RMK=new Uint8Array(N)
 // marquage d'après la largeur réelle (les petites routes de 4 m comptées « 2 voies » n'ont pas de ligne médiane)
 function roadMarkOf(w,lanes,main,kind){if(kind==='c'||kind==='s')return 2;if(main||w>=6.5||lanes>=3)return 0;if(w>=5.2)return 1;return 2}
 function roadScale(i,Ed){if(!RDW)return 1;let s=0,c=0;for(let k=-8;k<=8;k++){const j=clamp(i+k,Ed.i0,Ed.i1);if(RDW[j]){s+=RDW[j];c++}}return c?clamp((s/c+1.1)/8.2,.55,1.15):1}
-function chunkMark(c){if(!RMK)return 0;const ch=CHUNKS[c],n=[0,0,0];for(let i=ch.i0;i<=ch.i1;i++)if(RMK[i]<3)n[RMK[i]]++;return n[0]+n[1]+n[2]?n.indexOf(Math.max(...n)):0}
+function chunkMark(c){if(CHUNKS[c]&&CHUNKS[c].g)return 3;if(!RMK)return 0;const ch=CHUNKS[c],n=[0,0,0];for(let i=ch.i0;i<=ch.i1;i++)if(RMK[i]<3)n[RMK[i]]++;return n[0]+n[1]+n[2]?n.indexOf(Math.max(...n)):0}
 const OFFR=[-4.3,-4.1,4.1,4.3],YR=[-.32,.035,.035,-.32];// profil plat (reprise de zéro, 15/12/2026) : chaussée à +3,5 cm, talus de 20 cm de chaque côté
 function buildRoadChunk(c){const ch=CHUNKS[c],Ed=NET.E[ch.e],i0=ch.i0,i1=ch.i1,C=OFFR.length,bias0=Ed.cls*.012;
  const P=[],U=[],idx=[];
@@ -5456,7 +5533,7 @@ function drvSound(front){if(!AC||AC.state!=='running'||MUTE||mode==='home')retur
  n.buffer=b;const g2=AC.createGain(),f2=AC.createBiquadFilter();f2.type='highpass';f2.frequency.value=2200;g2.gain.value=.05;n.connect(f2);f2.connect(g2);g2.connect(AC.destination);n.start(t+(front?.28:.18))}catch(e){}}
 
 // ====================== application : état, home trainer (FTMS), cardio, séances ERG, test FTP, interface ======================
-let mode='home',conn=false,pw=0,cad=0,v=0,s=0,tt=0,play=false,yaw=0,pit=.28,dist=7,keys={},lastSim=0,lastG=9,done=false;
+let mode='home',conn=false,pw=0,cad=0,v=0,s=0,tt=0,play=false,yaw=0,pit=.28,dist=7,keys={},lastSim=0,lastG=9,done=false,CRRN=.004,lastCrr=.004;
 let cp,q=Promise.resolve(),lastT=-1,lastBi=-1,hr=0,wk=null,wt=0,WT=1,ix=1,wpz=0,best=0,sA=0,sT=0,bad=0,stepI=-1,FTP=200;
 try{FTP=+localStorage.ftp||200;$('kg').value=+localStorage.kg||80}catch(e){}
 const save=()=>{try{localStorage.ftp=FTP;localStorage.kg=$('kg').value}catch(e){}};
@@ -5464,7 +5541,7 @@ var CAST={host:false,view:false,fwd:false,pc:null,ch:null,state:''};// cast tél
 const wcp=a=>CAST.fwd?(castSend({t:'cp',a:Array.from(a instanceof ArrayBuffer?new Uint8Array(a):a)}),q):!cp?q:q=q.then(()=>(cp.writeValueWithResponse||cp.writeValue).call(cp,new Uint8Array(a))).catch(e=>say('Commande refusée : '+e.message));
 // simulation de pente (FTMS 0x11) : vent 0, pente en 0,01 %, Crr 0,0040, Cw 0,19
 // l'aspiration réduit le coefficient de traînée envoyé au home trainer (Cw 0,19 kg/m sans abri)
-const sim=(g,dr)=>{const b=new DataView(new ArrayBuffer(7));b.setUint8(0,17);b.setInt16(1,0,true);b.setInt16(3,Math.round(Math.max(-.2,Math.min(.2,g))*10000),true);b.setUint8(5,40);b.setUint8(6,Math.max(5,Math.round(19*(1-(dr||0)))));wcp(b.buffer)};
+const sim=(g,dr)=>{const b=new DataView(new ArrayBuffer(7));b.setUint8(0,17);b.setInt16(1,0,true);b.setInt16(3,Math.round(Math.max(-.2,Math.min(.2,g))*10000),true);b.setUint8(5,Math.round(CRRN*1e4));lastCrr=CRRN;b.setUint8(6,Math.max(5,Math.round(19*(1-(dr||0)))));wcp(b.buffer)};
 // mode ERG (FTMS 0x05) : cible bornée à la plage de puissance annoncée par le home trainer
 let PRNG=null,ergT=0,CPERR=0,HRBELT=false;
 // cadence de l'avatar = cadence du home trainer quand il la transmet (champ « cadence instantanée » FTMS), sinon estimée
@@ -5921,11 +5998,11 @@ addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeou
 const CPF={t:-1e9,d:null,y:null,g:null,n:0,tot:0,off:null};
 const GCOL=g=>g<-6?'#2f6fc4':g<-2?'#4a9be0':g<2?'#4cc35a':g<4?'#b5d63a':g<6?'#f2c230':g<8?'#f08a24':g<10?'#e0402a':'#9c1f3c';
 function cpfBuild(now){if(now-CPF.t<8000&&CPF.d)return;CPF.t=now;const ed=COURSE.edges,off=[];let tot=0;for(const[e]of ed){off.push(tot);tot+=NET.E[e].len}
- const step=Math.max(10,tot/900),n=Math.floor(tot/step)+1,d=new Float32Array(n),y=new Float32Array(n),g=new Float32Array(n),P={};let k=0;
+ const step=Math.max(10,tot/900),n=Math.floor(tot/step)+1,d=new Float32Array(n),y=new Float32Array(n),g=new Float32Array(n),sf=new Uint8Array(n),P={};let k=0;
  for(let q=0;q<n;q++){const D=Math.min(tot,q*step);while(k<ed.length-1&&D>off[k]+NET.E[ed[k][0]].len)k++;const E=NET.E[ed[k][0]],u=clamp(D-off[k],0,E.len);
-  posAt(E.id,ed[k][1]>0?u:E.len-u,ed[k][1],P);d[q]=D;y[q]=P.y}
+  posAt(E.id,ed[k][1]>0?u:E.len-u,ed[k][1],P);d[q]=D;y[q]=P.y;if(SF)sf[q]=SF[sampleAt(E.id,ed[k][1]>0?u:E.len-u)[0]]}
  const w=Math.max(1,Math.round(60/step));for(let q=0;q<n;q++){const a=Math.max(0,q-w),b=Math.min(n-1,q+w);g[q]=b>a?(y[b]-y[a])/(d[b]-d[a])*100:0}
- Object.assign(CPF,{d,y,g,n,tot,off})}
+ Object.assign(CPF,{d,y,g,n,tot,off,sf})}
 function cpfPos(){const ed=COURSE.edges;for(let k=0;k<ed.length;k++)if(ed[k][0]===RID.e){const E=NET.E[RID.e];return{d:CPF.off[k]+(ed[k][1]>0?RID.u:E.len-RID.u),rev:RID.dir!==ed[k][1]}}return null}
 function cpfAt(D){const q=clamp(Math.round(D/(CPF.tot/(CPF.n-1||1))),0,CPF.n-1);return q}
 $('pfz').onclick=e=>{e.stopPropagation();SET.profAll=SET.profAll?0:1;ssave();$('pfz').textContent=SET.profAll?'⤡ Section':'⤢ Entier'};
@@ -5933,10 +6010,11 @@ function profCourse(x,w,h,now){cpfBuild(now);const ps=cpfPos();if(!ps||CPF.n<3)r
  // fenêtre affichée : parcours entier, ou 1 km derrière / 4 km devant dans le sens de marche
  let d0,d1;if(all){d0=0;d1=CPF.tot}else{const ah=4000,bh=1000;d0=ps.rev?ps.d-ah:ps.d-bh;d1=ps.rev?ps.d+bh:ps.d+ah;if(!loop){if(d0<0){d1-=d0;d0=0}if(d1>CPF.tot){d0=Math.max(0,d0-(d1-CPF.tot));d1=CPF.tot}}}
  const wrap=D=>loop?((D%CPF.tot)+CPF.tot)%CPF.tot:clamp(D,0,CPF.tot),flip=!all&&ps.rev,X2=D=>{const f=(D-d0)/(d1-d0);return(flip?1-f:f)*w};
- let lo=1e9,hi=-1e9;const cols=Math.max(40,Math.floor(w/(3*dpr))),cw=w/cols;const Y=[],G=[];
- for(let c=0;c<=cols;c++){const f=c/cols,D=d0+(flip?1-f:f)*(d1-d0),q=cpfAt(wrap(D));Y.push(CPF.y[q]);G.push(CPF.g[q]);lo=Math.min(lo,CPF.y[q]);hi=Math.max(hi,CPF.y[q])}
+ let lo=1e9,hi=-1e9;const cols=Math.max(40,Math.floor(w/(3*dpr))),cw=w/cols;const Y=[],G=[],SG=[];
+ for(let c=0;c<=cols;c++){const f=c/cols,D=d0+(flip?1-f:f)*(d1-d0),q=cpfAt(wrap(D));Y.push(CPF.y[q]);G.push(CPF.g[q]);SG.push(CPF.sf?CPF.sf[q]:0);lo=Math.min(lo,CPF.y[q]);hi=Math.max(hi,CPF.y[q])}
  if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}const top=16*dpr,Y2=v=>h-2-(v-lo)/(hi-lo)*(h-top-4);
  for(let c=0;c<cols;c++){const yy=Math.min(Y2(Y[c]),Y2(Y[c+1]));x.fillStyle=GCOL(G[c]);x.fillRect(c*cw,yy,cw+.6,h-yy)}
+ for(let c=0;c<cols;c++)if(SG[c]){x.fillStyle='#a0642a';x.fillRect(c*cw,h-5*dpr,cw+.6,5*dpr)}// bande marron = gravel
  x.beginPath();for(let c=0;c<=cols;c++){const yy=Y2(Y[c]);c?x.lineTo(c*cw,yy):x.moveTo(0,yy)}x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.2*dpr;x.stroke();
  // sprints et côtes du parcours
  for(const c of SPRA[1]){const a=X2(c-sprL()),b=X2(c);x.fillStyle='#22c55e';x.fillRect(Math.min(a,b),top-5*dpr,Math.max(3*dpr,Math.abs(b-a)),4*dpr);x.fillStyle='#fff';x.fillRect(b-dpr*.5,top-7*dpr,dpr,8*dpr)}
@@ -8039,7 +8117,7 @@ function velFrame(now,dt,P){const riding=mode==='ride'||mode==='wk';
  LD.set(.18,1,.25).normalize();SUNL.intensity=1.25;SUNL.color.setHex(0xfff4e8);HL.intensity=.55;HL.color.setHex(0x9fb8ff);
  // physique : piste plate, aspiration derrière les autres coureurs
  const m=Math.max(40,(+$('kg').value||80)-EQ.mass),sprinting=P>FTP*1.45,surge=riding?standLogic(dt,P,0,v):false,stand=(sprinting||surge)&&v>1.2;
- RDRAFT=0;for(const o of VEL.npc){const d=velGap(o.u,VEL.u);if(d>0&&d<15&&Math.abs(o.w-VEL.wc)<.95)RDRAFT=Math.max(RDRAFT,Math.min(.5,.42*Math.exp(-(d-.4)/2.9)))}
+ CRRN=.004;RDRAFT=0;for(const o of VEL.npc){const d=velGap(o.u,VEL.u);if(d>0&&d<15&&Math.abs(o.w-VEL.wc)<.95)RDRAFT=Math.max(RDRAFT,Math.min(.5,.42*Math.exp(-(d-.4)/2.9)))}
  if(riding){const cda=EQ.cda*(stand?1.12:1)*(1-RDRAFT),F=EQ.eff*P/Math.max(v,1.2)-.004*EQ.crr*m*9.81-.5*1.2*.32*cda*v*v;v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));if(P<5&&v<.25)v=0;
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn&&now-lastSim>1500&&(Math.abs(lastG)>.002||Math.abs(RDRAFT-lastDr)>.06)){sim(0,RDRAFT);lastG=0;lastDr=RDRAFT;lastSim=now}}}
  else v=$('sp')?$('sp').value/3.6:8;
@@ -8177,7 +8255,7 @@ function audioTick(P){if(!AC||AC.state!=='running'||performance.now()-aT<120)ret
  const now=performance.now(),gust=.82+.12*Math.sin(now/1300)+.08*Math.sin(now/530+1.7);AU.wind.f.frequency.setTargetAtTime(320+vv*1300,t,.3);
  AU.wind.gain.setTargetAtTime(on?(.03+.22*vv*vv)*gust*(1-1.4*(typeof RDRAFT==='number'?RDRAFT:0)):0,t,.25);AU.rumb.gain.setTargetAtTime(on&&out?Math.max(0,vv-.75)*.5*gust:0,t,.4);
  // pneus sur la route : bruit grave qui monte avec la vitesse (plus granuleux sur les petites routes sans marquage)
- const rough=typeof RMK!=='undefined'&&RMK&&RMK[sampleAt(RID.e,RID.u)[0]]===2;AU.roll.f.frequency.setTargetAtTime(180+vv*520+(rough?400:0),t,.2);AU.roll.gain.setTargetAtTime(on&&out&&v>.5?Math.min(.09,.012+v*.0045)*(rough?1.5:1):0,t,.2);
+ const gvl=!VEL.on&&srfNow()===1,rough=gvl||typeof RMK!=='undefined'&&RMK&&RMK[sampleAt(RID.e,RID.u)[0]]===2;AU.roll.f.frequency.setTargetAtTime(180+vv*520+(gvl?900:rough?400:0),t,.2);AU.roll.gain.setTargetAtTime(on&&out&&v>.5?Math.min(.1,.012+v*.0045)*(gvl?2.2:rough?1.5:1):0,t,.2);
  // foule : pendant les sprints et les 300 derniers mètres des montées
  const crowd=on&&out&&(SP||(typeof KOM!=='undefined'&&KOM&&ROUTE&&ROUTE.cum&&KOM.c.s1-ROUTE.cum[Math.min(ROUTE.k,ROUTE.cum.length-1)]<300));
  AU.crowd.gain.setTargetAtTime(crowd?.07*(.75+.25*Math.sin(now/240)):0,t,crowd?.4:1.2);AU.crowd.f.frequency.setTargetAtTime(850+200*Math.sin(now/900),t,.5)}
@@ -9877,10 +9955,10 @@ function cmpStageGen(i,res,gcOnly,kf){const S0=cmpLoad();if(!S0||S0.over||i<S0.i
   if(G.s!=='myth')h+='<h3>Type</h3><div class="chips" id="cgt">'+ts.map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
   h+='<h3>Où ?</h3><div class="chips" id="cgs"><button data-v="fam"'+(G.s==='fam'?' class="on"':'')+'>🏆 Lieu célèbre (tiré au sort)</button><button data-v="place"'+(G.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(G.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques</button></div>';
   if(G.s==='place'){h+='<div class="cd"><div class="chips"><input id="cgq" type="text" placeholder="Ville, col, adresse… ou 45.19, 5.72" value="'+esc(G.pq)+'" style="flex:1;min-width:180px;'+ino+'"><button id="cgf">🔎 Chercher</button></div>'+(G.pr&&G.pr.length>1?'<div class="chips" id="cgr">'+G.pr.map((r,n)=>'<button data-i="'+n+'">'+esc(r.name.slice(0,70))+'</button>').join('')+'</div>':'')+(G.place?'<div>✅ '+esc(G.place.name.slice(0,90))+'</div>':'<small>Aucun lieu choisi.</small>')+'<br><small>Montagne : montée jusqu\'à ce lieu. Autres types : parcours au départ de ce lieu.</small></div>'}
-  h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
+  h+=srfHTML();h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
   h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgo">🌍 Créer et choisir pour l\'étape '+(i+1)+'</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Retour</button>';
   e.innerHTML=h;e.scrollTop=0;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
-  on('cmx',()=>e.style.display='none');on('cgb',back);
+  on('cmx',()=>e.style.display='none');on('cgb',back);srfBind(e,draw);
   e.querySelectorAll('#cgt [data-v]').forEach(b=>b.onclick=()=>{G.t=b.dataset.v;dflt();draw()});
   e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;G.s=v;if(v==='myth')G.t='y';else if(G.t==='y')G.t=clmK?'clm':'m';dflt();draw()});
   const k=$('cgk'),d=$('cgd');if(k)k.oninput=()=>{G.km=+k.value;$('cgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{G.dp=+d.value;$('cgdv').textContent=d.value+' m'};
@@ -9893,7 +9971,7 @@ function cmpStageGen(i,res,gcOnly,kf){const S0=cmpLoad();if(!S0||S0.over||i<S0.i
   try{drop(G.cand);G.cand=null;const pre='🏆 Étape '+(i+1)+' · ',c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,pre):await famBuild(G.t,G.km,G.dp,G.used,pre);G.cand=c;G.n=(G.n||0)+1;cand()}
   catch(x){say('Création impossible : '+(x&&x.message||x));draw()}};
  const cand=()=>{const c=G.cand;if(!c)return draw();
-  let h='<button class="x" id="cmx">✕</button><h2>🌍 Étape '+(i+1)+' : proposition n° '+G.n+'</h2><small>Demandé : '+Math.round(G.km)+' km · '+Math.round(G.dp)+' m D+ · obtenu : <b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+</b></small>'+cmpPrevHtml(c);
+  let h='<button class="x" id="cmx">✕</button><h2>🌍 Étape '+(i+1)+' : proposition n° '+G.n+'</h2><small>Demandé : '+Math.round(G.km)+' km · '+Math.round(G.dp)+' m D+ · obtenu : <b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+</b>'+srfInfo(c)+'</small>'+cmpPrevHtml(c);
   h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgok">✅ Garder ce parcours</button><button id="cgre">🔄 Autre parcours (mêmes distance et dénivelé)</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Changer les réglages</button>';
   e.innerHTML=h;e.scrollTop=0;cmpPrevBind(e);const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   on('cmx',()=>{drop(G.cand);e.style.display='none'});on('cgb',()=>{drop(G.cand);G.cand=null;draw()});on('cgre',()=>gen($('cgre')));
@@ -10071,6 +10149,7 @@ function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector
  // distances et pentes
  const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+Math.hypot((P[i][0]-P[i-1][0])*110574,(P[i][1]-P[i-1][1])*111320*Math.cos(P[i][0]*Math.PI/180)));
  const A=P.map((q,i)=>{let a=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(P.length-1,i+3);j++){a+=P[j][2]||0;n++}return a/n});
+ const SFd=c.sf?srfScaled(c.sf,D[D.length-1]):null,fl=i=>{if(!SFd)return 0;const m=(D[i-1]+D[i])/2;for(const r of SFd)if(m>=r[0]&&m<r[1])return r[2];return 0};
  const gcol=g=>g<-.01?'#4aa3ff':g<.02?'#3ecf6a':g<.04?'#e8d84a':g<.06?'#f2a23a':g<.08?'#ee6a3a':'#b3243a';
  const gAt=i=>{const j=Math.max(0,i-4),k=Math.min(P.length-1,i+4),dd=D[k]-D[j];return dd>10?(A[k]-A[j])/dd:0};
  let dp=0;for(let i=1;i<A.length;i++)if(A[i]>A[i-1])dp+=A[i]-A[i-1];
@@ -10080,13 +10159,14 @@ function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector
  const sBin={};let sTot=0;{let a=0,b=0;for(let i=1;i<P.length;i++){const m=(D[i-1]+D[i])/2;while(a<P.length-1&&D[a]<m-50)a++;while(b<P.length-1&&D[b]<m+50)b++;const dd=D[b]-D[a];if(dd<40)continue;const g=(A[b]-A[a])/dd*100;if(g>=8){const k=Math.floor(g*2)/2,len=D[i]-D[i-1];sBin[k]=(sBin[k]||0)+len;sTot+=len}}}
  const fd=m=>m>=1000?nf(m/1000,2)+' km':Math.round(m)+' m';
  const binTxt=Object.keys(sBin).map(Number).sort((x,y)=>x-y).map(k=>'<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border-radius:9px;background:'+gcol(k/100+.0001)+'33;border:1px solid '+gcol(k/100+.0001)+'">'+nf(k,1)+'–'+nf(k+.5,1)+' % : <b>'+fd(sBin[k])+'</b></span>').join('');
- const ps=el.nextElementSibling&&el.nextElementSibling.classList.contains('cps')?el.nextElementSibling:null;if(ps)ps.innerHTML='⛰️ Pente maxi <b style="color:'+(sMx>=.1?'#ee6a3a':'#f4efe6')+'">'+nf(sMx*100,1)+' %</b> sur 100 m (km '+nf(D[iMx]/1000,1)+')'+(sMi<-.02?' · 📉 descente maxi <b>'+nf(sMi*100,1)+' %</b>':'')+(sTot>0?'<br>Au-dessus de 8 % : <b>'+fd(sTot)+'</b> au total, par tranche de 0,5 % :<br>'+binTxt:'<br><small>Aucun passage au-dessus de 8 %.</small>');
+ const ps=el.nextElementSibling&&el.nextElementSibling.classList.contains('cps')?el.nextElementSibling:null;if(ps)ps.innerHTML=(c.gp?'🪨 Gravel <b>'+c.gp+' %</b> (en marron sur la carte et sous le profil) · 🛣️ Route '+(100-c.gp)+' %<br>':'')+'⛰️ Pente maxi <b style="color:'+(sMx>=.1?'#ee6a3a':'#f4efe6')+'">'+nf(sMx*100,1)+' %</b> sur 100 m (km '+nf(D[iMx]/1000,1)+')'+(sMi<-.02?' · 📉 descente maxi <b>'+nf(sMi*100,1)+' %</b>':'')+(sTot>0?'<br>Au-dessus de 8 % : <b>'+fd(sTot)+'</b> au total, par tranche de 0,5 % :<br>'+binTxt:'<br><small>Aucun passage au-dessus de 8 %.</small>');
  // carte
  const W=cv.width,H=cv.height,g=cv.getContext('2d');let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;for(const q of P){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])}
  const mx=lo=>(lo+180)/360,my=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2};
  const bw=Math.max(1e-9,mx(lo1)-mx(lo0)),bh=Math.max(1e-9,my(la0)-my(la1));let z=17;while(z>3&&(bw*256*2**z>W*.86||bh*256*2**z>H*.86))z--;
  const sc=256*2**z,cx=(mx(lo0)+mx(lo1))/2*sc,cy=(my(la0)+my(la1))/2*sc,ox=cx-W/2,oy=cy-H/2,X=q=>mx(q[1])*sc-ox,Y=q=>my(q[0])*sc-oy;
  const trace=()=>{g.lineJoin=g.lineCap='round';g.lineWidth=7;g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();P.forEach((q,i)=>i?g.lineTo(X(q),Y(q)):g.moveTo(X(q),Y(q)));g.stroke();
+  if(SFd){g.lineWidth=9;g.strokeStyle='#8b4a1c';for(let i=1;i<P.length;i++)if(fl(i)){g.beginPath();g.moveTo(X(P[i-1]),Y(P[i-1]));g.lineTo(X(P[i]),Y(P[i]));g.stroke()}}
   g.lineWidth=4;for(let i=1;i<P.length;i++){g.strokeStyle=gcol(gAt(i));g.beginPath();g.moveTo(X(P[i-1]),Y(P[i-1]));g.lineTo(X(P[i]),Y(P[i]));g.stroke()}
   const dot=(q,col,t)=>{g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X(q),Y(q),9,0,6.283);g.fill();g.stroke();g.fillStyle='#fff';g.font='700 11px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,X(q),Y(q)+.5)};
   dot(P[0],'#22a85a','D');dot(P[P.length-1],'#d7263d','A')};
@@ -10107,6 +10187,7 @@ function cmpPrevDraw(el,c){const cv=el.querySelector('.cpm'),pv=el.querySelector
  for(let k=0;k<=3;k++){const a=a0+(a1-a0)*k/3,y=PY(a);pg.beginPath();pg.moveTo(pl,y);pg.lineTo(w-pr,y);pg.stroke();pg.fillText(Math.round(a)+' m',pl-4,y+4)}
  pg.textAlign='center';const stepKm=L>60000?10:L>25000?5:L>10000?2:1;for(let km=0;km*1000<=L;km+=stepKm)pg.fillText(km+' km',PX(km*1000),h-pb+14);
  for(let i=1;i<P.length;i++){pg.fillStyle=gcol(gAt(i));pg.beginPath();pg.moveTo(PX(D[i-1]),h-pb);pg.lineTo(PX(D[i-1]),PY(A[i-1]));pg.lineTo(PX(D[i]),PY(A[i]));pg.lineTo(PX(D[i]),h-pb);pg.fill()}
+ if(SFd)for(let i=1;i<P.length;i++)if(fl(i)){pg.fillStyle='#a0642a';pg.fillRect(PX(D[i-1]),h-pb-7,Math.max(1,PX(D[i])-PX(D[i-1])+.6),7)}
  pg.strokeStyle='#fff';pg.lineWidth=1.5;pg.beginPath();A.forEach((a,i)=>i?pg.lineTo(PX(D[i]),PY(a)):pg.moveTo(PX(D[i]),PY(a)));pg.stroke();
  pg.fillStyle='#f4efe6';pg.font='700 13px Arial';pg.textAlign='left';pg.fillText(nf(L/1000,1)+' km · '+Math.round(dp)+' m D+ · '+Math.round(Math.min(...A))+'–'+Math.round(Math.max(...A))+' m · max '+nf(sMx*100,1)+' %',pl,18);
  if(sMx>.005){const mxp=PX(D[iMx]),myp=PY(A[iMx]);pg.strokeStyle='#fff';pg.fillStyle='#d7263d';pg.lineWidth=2;pg.beginPath();pg.arc(mxp,myp,6,0,6.283);pg.fill();pg.stroke();pg.font='700 11px Arial';pg.textAlign=mxp>w*.75?'right':mxp<w*.25?'left':'center';pg.fillStyle='#fff';pg.fillText(nf(sMx*100,1)+' %',mxp,myp-11)}}
@@ -10701,9 +10782,11 @@ const FAMT={y:{l:'🏔️ Paysage mythique',km:[5,90,1],dp:[0,2500,10],d:[15,700
 const FAMDEF=['clm','p','v','m','v','p','m','v'];
 function famSt(sel){const n=sel.ns||4;sel.st=sel.st||[];while(sel.st.length<n){const t=FAMDEF[sel.st.length%FAMDEF.length],d=FAMT[t].d;sel.st.push({t,km:d[0],dp:d[1]})}sel.st.length=n;return sel.st}
 function famDist(a,b){const kx=Math.cos((a[0]+b[0])/2*Math.PI/180);return Math.hypot((b[0]-a[0])*111195,(b[1]-a[1])*111195*kx)}
-async function famRoute(wps){const url=mrUrl(wps,'fastbike');const r=await fetchT(url,{},35000);if(!r.ok)throw new Error('calcul de route refusé ('+r.status+')');
- const j=await r.json(),c=j&&j.features&&j.features[0]&&j.features[0].geometry&&j.features[0].geometry.coordinates;if(!Array.isArray(c)||c.length<2)throw new Error('réponse du calcul de route illisible');
- return c.map(q=>[q[1],q[0],typeof q[2]==='number'?q[2]:null])}
+// opt 'score' : un seul appel (pour comparer plusieurs départs) ; sinon route, gravel ou mix selon le choix (SET.surf, SET.surfP)
+async function famRoute(wps,opt){const md=srfMode();
+ if(md==='road'||(opt==='score'&&md==='mix'))return brRoute(wps,'fastbike');
+ if(md==='gravel')return brGravel(wps);
+ const[Rt,Gv]=await Promise.all([brRoute(wps,'fastbike'),brGravel(wps)]);return spliceMix(Rt,Gv,srfPct()/100)}
 function famStats(c){let d=0,up=0,ref=null;for(let i=1;i<c.length;i++)d+=famDist(c[i-1],c[i]);for(const p of c){if(p[2]==null)continue;if(ref==null)ref=p[2];if(p[2]-ref>=2){up+=p[2]-ref;ref=p[2]}else if(ref-p[2]>=2)ref=p[2]}return{km:d/1000,dp:Math.round(up)}}
 // garde la fin (montée) ou le début de la trace sur la distance voulue
 function famCut(c,km,fromEnd){const m=km*1000;let tot=0;const cd=[0];for(let i=1;i<c.length;i++){tot+=famDist(c[i-1],c[i]);cd.push(tot)}if(tot<=m*1.1)return c;
@@ -10720,11 +10803,11 @@ async function famBuildMyth(km,dp,used,prefix){let last=null;
    if(st0.km<e[3]*.55||st0.km>e[3]*1.7)throw new Error('route inattendue ('+nf(st0.km,1)+' km pour '+nf(e[3],1)+' attendus)');
    if(e[4]>300&&st0.dp<e[4]*.4)throw new Error('dénivelé inattendu ('+st0.dp+' m pour '+e[4]+' attendus)');
    coords=famCut(coords,km,e[4]/e[3]>45)}const st=famStats(coords);if(st.km<1)throw new Error('trace trop courte');
-   const keepCur=localStorage.v3cur;const c=crsImport((prefix||'🏔️ ')+e[0],coords.map(p=>[p[0],p[1],p[2]==null?0:p[2]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
+   const keepCur=localStorage.v3cur;const c=crsImport((prefix||'🏔️ ')+e[0],coords.map(p=>[p[0],p[1],p[2]==null?0:p[2],p[3]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
    if(!c)throw new Error('stockage plein : supprime des parcours dans « Mes parcours »');c.fam=e[0];c.reg=e[1];try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){}return c}
   catch(x){last=x;console.warn('paysage mythique',e[0],x&&x.message||x)}}
  throw last||new Error('aucun paysage mythique disponible')}
-async function famBuild(type,km,dp,used,prefix){if(type==='y')return famBuildMyth(km,dp,used,prefix);
+async function famBuild(type,km,dp,used,prefix){SRFB.fb=false;if(type==='y')return famBuildMyth(km,dp,used,prefix);
  if(type==='m'){let last=null;for(let t=0;t<4;t++){try{return await famBuild1(type,km,dp,used,prefix)}catch(x){last=x;console.warn('montée',x&&x.message||x)}}throw last}
  return famBuild1(type,km,dp,used,prefix)}
 async function famBuild1(type,km,dp,used,prefix){const e=famPick(type,km,dp,used);if(!e)throw new Error('aucun lieu pour ce type d\'étape');used.add(e[0]);let coords,place=e[0],reg=e[1];
@@ -10733,18 +10816,20 @@ async function famBuild1(type,km,dp,used,prefix){const e=famPick(type,km,dp,used
   if(want<S){let i=1;while(i<W.length-1&&cum[i]<want)i++;const t=(want-cum[i-1])/Math.max(1,cum[i]-cum[i-1]);const q=[W[i-1][0]+(W[i][0]-W[i-1][0])*t,W[i-1][1]+(W[i][1]-W[i-1][1])*t];W=W.slice(0,i);W.push(q)}
   coords=await famRoute(W);coords=famCut(coords,km,false)}
  const st=famStats(coords);if(st.km<1)throw new Error('trace trop courte');
- const keepCur=localStorage.v3cur;const c=crsImport((prefix||'🌍 ')+place,coords.map(p=>[p[0],p[1],p[2]==null?0:p[2]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
+ const keepCur=localStorage.v3cur;const c=crsImport((prefix||'🌍 ')+place,coords.map(p=>[p[0],p[1],p[2]==null?0:p[2],p[3]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
  if(!c)throw new Error('stockage plein : supprime des parcours dans « Mes parcours »');c.fam=place;c.reg=reg;try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){}used.add(place);return c}
 // ---- montée vers un sommet dont on ne connaît pas le pied, et parcours autour d'un lieu quelconque (version u) ----
 // BRouter est interrogé depuis plusieurs directions (en parallèle) ; on garde la route dont la longueur et le D+ ressemblent le plus à ceux attendus
-async function famBest(cands,score){const R=await Promise.allSettled(cands.map(w=>famRoute(w)));let best=null;
+async function famBest(cands,score){const R=await Promise.allSettled(cands.map(w=>famRoute(w,'score')));let best=null;
  R.forEach((r,i)=>{if(r.status!=='fulfilled'||r.value.length<2)return;const st=famStats(r.value),sc=score(st,r.value);if(!best||sc<best.sc)best={sc,c:r.value,st,w:cands[i],i}});
- if(!best){const f=R.find(r=>r.status==='rejected');throw new Error(f&&f.reason&&f.reason.message||'aucune route trouvée')}return best}
+ if(!best){const f=R.find(r=>r.status==='rejected');throw new Error(f&&f.reason&&f.reason.message||'aucune route trouvée')}
+ if(srfMode()==='mix'){try{const c2=await famRoute(best.w);if(c2&&c2.length>1)best=Object.assign({},best,{c:c2,st:famStats(c2)})}catch(x){}}// mix : le départ retenu est recalculé avec route + gravel
+ return best}
 function famOff(la,lo,km,deg){const a=deg*Math.PI/180;return[la+Math.cos(a)*km/111.195,lo+Math.sin(a)*km/(111.195*Math.cos(la*Math.PI/180))]}
 async function famClimb(top,kmE,dpE,kmWant){const d=Math.max(2,Math.min(kmE,60)*.62),o=Math.random()*60,C=[0,1,2,3,4,5].map(i=>[famOff(top[0],top[1],d,o+i*60),top]);
  const b=await famBest(C,st=>Math.abs(st.km-kmE)/kmE+Math.abs(st.dp-dpE)/Math.max(dpE,150));
  const z=b.c[b.c.length-1];if(famDist(z,top)>900)throw new Error('pas de route jusqu\'au col');if(b.st.km<kmE*.25||b.st.dp<Math.min(dpE*.2,120))throw new Error('montée trop courte');return famCut(b.c,kmWant,true)}
-async function famPlaceBuild(type,km,dp,pl,prefix){const la=pl.lat,lo=pl.lon,o=Math.random()*90;let coords;
+async function famPlaceBuild(type,km,dp,pl,prefix){SRFB.fb=false;const la=pl.lat,lo=pl.lon,o=Math.random()*90;let coords;
  if(type==='m'){const d=Math.max(2,Math.min(km,60)*.62),C=[0,1,2,3,4,5].map(i=>[famOff(la,lo,d,o+i*60),[la,lo]]);
   const b=await famBest(C,st=>Math.abs(st.dp-dp)/Math.max(dp,150)+Math.max(0,km*.6-st.km)/km*2);coords=famCut(b.c,km,true)}
  else if(type==='clm'){const d=km/1.25,C=[0,1,2,3].map(i=>[[la,lo],famOff(la,lo,d,o+i*90)]);
@@ -10752,7 +10837,7 @@ async function famPlaceBuild(type,km,dp,pl,prefix){const la=pl.lat,lo=pl.lon,o=M
  else{const mk=(R,th)=>[[la,lo],famOff(la,lo,R,th),famOff(la,lo,R,th+60),[la,lo]],R0=km/4.05,C=[0,1,2,3].map(i=>mk(R0,o+i*90)),sc=st=>Math.abs(st.km-km)/km*.7+Math.abs(st.dp-dp)/Math.max(dp,150);
   let b=await famBest(C,sc);if(Math.abs(b.st.km-km)/km>.12){try{const R1=R0*km/Math.max(3,b.st.km),th=o+b.i*90,b2=await famBest([mk(R1,th)],sc);if(b2.sc<b.sc)b=b2}catch(x){}}coords=b.c}
  const st=famStats(coords);if(st.km<1)throw new Error('trace trop courte');
- const keepCur=localStorage.v3cur;const c=crsImport((prefix||'📍 ')+pl.name.split(',')[0].slice(0,40),coords.map(q=>[q[0],q[1],q[2]==null?0:q[2]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
+ const keepCur=localStorage.v3cur;const c=crsImport((prefix||'📍 ')+pl.name.split(',')[0].slice(0,40),coords.map(q=>[q[0],q[1],q[2]==null?0:q[2],q[3]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
  if(!c)throw new Error('stockage plein : supprime des parcours dans « Mes parcours »');c.fam=pl.name;c.reg='Lieu choisi';try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){}return c}
 // recherche d'un lieu quelconque : coordonnées collées, lien de carte, Nominatim puis Photon
 async function famGeocode(q){q=(q||'').trim();if(!q)return[];
@@ -10769,12 +10854,13 @@ function famSlider(id,lab,min,max,step,val,unit){return '<label class="fsl"><spa
 function famSingleHTML(sel){const g=sel.g=sel.g||{t:sel.k==='clm'||sel.k==='ttt'?'clm':'v',km:60,dp:600};if(sel.k==='clm'||sel.k==='ttt')g.t='clm';else if(g.t==='clm')g.t='v';if(!g.s)g.s='fam';if(g.s==='myth')g.t='y';else if(g.t==='y')g.t=(sel.k==='clm'||sel.k==='ttt')?'clm':'v';const T0=FAMT[g.t];g.km=clamp(g.km,T0.km[0],T0.km[1]);g.dp=clamp(g.dp,T0.dp[0],T0.dp[1]);
  const ts=sel.k==='clm'||sel.k==='ttt'?['clm']:['p','v','m'];
  if(!g.s)g.s='fam';return '<h3>🌍 Générer un vrai parcours</h3><div class="cd"><div class="chips" id="fgs"><button data-v="fam"'+(g.s==='fam'?' class="on"':'')+'>🏆 Lieux célèbres du cyclisme ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+')</button><button data-v="place"'+(g.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(g.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques ('+FAM_MY.length+')</button></div>'+(g.s==='place'?famPlaceHTML(sel):'')+(g.s==='myth'?'':'<div class="chips" id="fgt">'+ts.map(t=>'<button data-v="'+t+'"'+(g.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>')+
-  famSlider('fgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(g.km),'km')+famSlider('fgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(g.dp),'m')+
+  srfHTML()+famSlider('fgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(g.km),'km')+famSlider('fgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(g.dp),'m')+
   '<div class="chips" style="margin-top:8px"><button id="fgo">🌍 Générer et utiliser ce parcours</button></div><small>'+(g.s==='myth'?'Route de montagne atypique tirée au hasard (falaises, lacets, vues spectaculaires), la plus proche de la distance et du dénivelé choisis.':g.s==='place'?'Parcours calculé autour du lieu choisi.':'Lieu tiré au hasard parmi les classiques, étapes de grands tours et cols célèbres.')+' Route calculée en ligne (BRouter) : Internet nécessaire.</small></div>'}
-function famStagesHTML(sel){const st=famSt(sel);return '<h3>Réglage de chaque étape</h3>'+st.map((s,i)=>{const T0=FAMT[s.t];s.km=clamp(s.km,T0.km[0],T0.km[1]);s.dp=clamp(s.dp,T0.dp[0],T0.dp[1]);
+function famStagesHTML(sel){const st=famSt(sel);return srfHTML()+'<h3>Réglage de chaque étape</h3>'+st.map((s,i)=>{const T0=FAMT[s.t];s.km=clamp(s.km,T0.km[0],T0.km[1]);s.dp=clamp(s.dp,T0.dp[0],T0.dp[1]);
   return '<div class="cd fst" data-i="'+i+'" style="margin-bottom:8px"><b>Étape '+(i+1)+'</b><div class="chips">'+['clm','ttt','p','v','m'].map(t=>'<button data-t="'+t+'"'+(s.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>'+
    famSlider('fsk'+i,'Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(s.km),'km')+famSlider('fsd'+i,'Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(s.dp),'m')+'</div>'}).join('')}
 function famBind(e,sel){
+ srfBind(e,()=>cmpOpen());
  const fs=$('fps');if(fs){const q=$('fpq'),run=async()=>{sel.pq=q.value;fs.disabled=true;fs.textContent='⏳';try{const L=await famGeocode(q.value);sel.pr=L;if(!L.length)say('Lieu introuvable.');else if(L.length===1)sel.place=L[0];else say(L.length+' lieux trouvés : choisis-en un.')}catch(x){say(x.message||'Recherche impossible.')}cmpOpen()};fs.onclick=run;q.onkeydown=ev=>{if(ev.key==='Enter')run()};q.oninput=()=>{sel.pq=q.value}}
  e.querySelectorAll('#fpr [data-i]').forEach(b=>b.onclick=()=>{sel.place=sel.pr[+b.dataset.i];sel.pr=null;cmpOpen()});
  e.querySelectorAll('#fgs [data-v]').forEach(b=>b.onclick=()=>{const g=sel.g,v=b.dataset.v,clmK=sel.k==='clm'||sel.k==='ttt';g.s=v;if(v==='myth')g.t='y';else if(g.t==='y')g.t=clmK?'clm':'m';const d=FAMT[g.t].d;g.km=d[0];g.dp=d[1];cmpOpen()});
@@ -10784,7 +10870,7 @@ function famBind(e,sel){
  if(sel.g&&$('fgo')){const g=sel.g;e.querySelectorAll('#fgt [data-v]').forEach(b=>b.onclick=()=>{g.t=b.dataset.v;const d=FAMT[g.t].d;g.km=d[0];g.dp=d[1];cmpOpen()});
   const k=$('fgk'),d=$('fgd');if(k)k.oninput=()=>{g.km=+k.value;$('fgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{g.dp=+d.value;$('fgdv').textContent=d.value+' m'};
   const go=$('fgo');if(go)go.onclick=async()=>{go.disabled=true;go.textContent='⏳ Calcul de la route…';
-   try{if(g.s==='place'&&!sel.place){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';return say('Choisis d\'abord un lieu (recherche ci-dessus).')}const c=g.s==='place'?await famPlaceBuild(g.t,g.km,g.dp,sel.place,'📍 '):await famBuild(g.t,g.km,g.dp,new Set(),'🌍 ');say('🌍 '+c.fam+' : '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+');crsSwitch(c.id);setTimeout(()=>cmpOpen(),600)}catch(x){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';say('🌍 Génération impossible : '+(x&&x.message||x)+' (Internet requis)')}}}}
+   try{if(g.s==='place'&&!sel.place){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';return say('Choisis d\'abord un lieu (recherche ci-dessus).')}const c=g.s==='place'?await famPlaceBuild(g.t,g.km,g.dp,sel.place,'📍 '):await famBuild(g.t,g.km,g.dp,new Set(),'🌍 ');say('🌍 '+c.fam+' : '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+'+(c.gp?' · 🪨 '+c.gp+' % gravel':''));crsSwitch(c.id);setTimeout(()=>cmpOpen(),600)}catch(x){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';say('🌍 Génération impossible : '+(x&&x.message||x)+' (Internet requis)')}}}}
 async function cmpStageNew(sel){let list=[];const n=sel.ns||4,st=famSt(sel);
  if(sel.src==='mine'){const ids=sel.pick.filter(id=>CRS.list.some(q=>q.id===id));if(ids.length<3||ids.length>8)return say('Coche de 3 à 8 parcours.');
   list=ids.map(id=>{const q=CRS.list.find(c=>c.id===id);return{id,name:q.name,kind:'race',km:q.km}});list[0].kind='clm'}
@@ -11307,7 +11393,7 @@ function glReload(){try{recSave&&recSave()}catch(e){}try{sessionStorage.v3skip='
 ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();GLL.lost=true;GLL.n++;console.warn('WebGL perdu');
  try{say('Affichage 3D interrompu par la tablette : reprise…')}catch(e){}const n=GLL.n;setTimeout(()=>{if(GLL.lost&&GLL.n===n&&!MR.on)glReload()},5000)},false);
 ren.domElement.addEventListener('webglcontextrestored',()=>{GLL.lost=false;console.warn('WebGL rendu');try{if(typeof homeRender==='function'&&mode==='home')homeRender()}catch(e){}},false);
-var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}try{rchUI()}catch(e){}}
+var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}try{rchUI()}catch(e){}try{sfbTick()}catch(e){}}
  // carte de traçage ouverte ou affichage perdu : la 3D ne se dessine pas (mémoire et batterie pour la carte)
  if(GLL.lost||(MR.on&&!IN.on)){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
  const hm=mode==='home',riding=mode==='ride'||mode==='wk';RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
@@ -11345,8 +11431,8 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  WX.head=hm?0:wxHead(pos.tx,pos.tz);
  if(riding&&LDG.on){v=0;ldgTick(now)}
  else if(riding&&CMP.on&&CMP.hold){v=0}
- else if(riding){const m=Math.max(40,(+$('kg').value||80)-EQ.mass),a=Math.atan(gP),cda=EQ.cda*(tuck?.82:stand?1.12:1)*(ttp&&!tuck?.84:1)*(1-RDRAFT),va=v+WX.head,// vitesse de l'air (vent de face > 0)
-  F=EQ.eff*P*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-.004*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
+ else if(riding){CRRN=!hm&&SF&&srfNow()?GRV.crr:.004;const m=Math.max(40,(+$('kg').value||80)-EQ.mass),a=Math.atan(gP),cda=EQ.cda*(tuck?.82:stand?1.12:1)*(ttp&&!tuck?.84:1)*(1-RDRAFT),va=v+WX.head,// vitesse de l'air (vent de face > 0)
+  F=EQ.eff*P*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-CRRN*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
   gW=clamp(.5*1.2*.32*cda*(va*Math.abs(va)-v*v)/(m*9.81),-.08,.08);// le vent envoyé au home trainer sous forme de pente équivalente
   v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));{const vb=v;if((CRN.on||CRN.sp)&&v>CRN.vmax){v=Math.max(CRN.vmax,v-5.5*dt);CRN.br=1}else CRN.br=0;/* freinage avant les virages */BRK.a+=((vb-v)/Math.max(dt,1e-3)-BRK.a)*Math.min(1,dt*6)}if(wkA&&P>30&&v<3.33)v=Math.min(3.33,v+dt*1.5);if(P<5&&v<.25&&gP>-.015)v=0;// séance adoucie : au moins 12 km/h quand on pédale
   const ah=riderAhead();if(ah&&ah.d<.6&&(RLAT>1||CMP.ab&&CMP.ab.r===ah.o&&CMP.ab.mode==='wheel')&&v>ah.o.v)v=ah.o.v;// on ne rentre pas dans la roue de devant
@@ -11355,7 +11441,7 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn&&!(CMP.ea&&CMP.ea.on)){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
    const cap=[0,.08,.12][SET.brk|0]||0,tg=cap*clamp((BRK.a-.4)/2.6,0,1)*(v>6?1:0),rt=cap/.5*dt;BRK.s+=clamp(tg-BRK.s,-rt,rt);if(!cap)BRK.s=0;
-   const kn=CMP.on&&CMP.neu&&CMP.neu.on?(CMP.neu.k||0):1,gs=CMP.on&&CMP.fin?-.05:(g+gW+BRK.s)*kn,drs=CMP.on&&CMP.fin?0:RDRAFT*kn,fast=BRK.s>.002||tg>0;/* km fictif : home trainer relâché (relief ignoré), la résistance remonte sur les 150 derniers mètres */if(now-lastSim>(fast||kn<1?120:1500)&&(Math.abs(gs-lastG)>(fast?.004:.002)||Math.abs(drs-lastDr)>.06)){sim(gs,drs);lastG=gs;lastDr=drs;lastSim=now}}}
+   const kn=CMP.on&&CMP.neu&&CMP.neu.on?(CMP.neu.k||0):1,gs=CMP.on&&CMP.fin?-.05:(g+gW+BRK.s)*kn,drs=CMP.on&&CMP.fin?0:RDRAFT*kn,fast=BRK.s>.002||tg>0;/* km fictif : home trainer relâché (relief ignoré), la résistance remonte sur les 150 derniers mètres */if(now-lastSim>(fast||kn<1?120:1500)&&(Math.abs(gs-lastG)>(fast?.004:.002)||Math.abs(drs-lastDr)>.06||Math.abs(CRRN-lastCrr)>.0004)){sim(gs,drs);lastG=gs;lastDr=drs;lastSim=now}}}
  }else if(mode==='explore'){let ds=0;if(play)ds+=$('sp').value/3.6*dt;if(keys.ArrowUp)ds+=(keys.Shift?400:40)*dt;if(keys.ArrowDown&&!loop.ud){loop.ud=1;uTurn()}if(!keys.ArrowDown)loop.ud=0;
   advance(RID,ds,riderChoose);histTick();s+=ds;v=ds/Math.max(dt,1e-3)}
  else{v=7.5;if(!dr)yaw+=(Math.sin(now/7000)*.7-yaw)*.01}
