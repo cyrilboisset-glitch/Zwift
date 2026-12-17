@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='17/12/2026 · dn';const ERRL=[];
+const VCT_VER='17/12/2026 · dp';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2601,22 +2601,22 @@ function crsRealOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='blo
  const close=()=>{drop(G.cand);G.cand=null;e.style.display='none'};
  const draw=()=>{const T0=FAMT[G.t];G.km=clamp(G.km,T0.km[0],T0.km[1]);G.dp=clamp(G.dp,T0.dp[0],T0.dp[1]);
   let h='<button class="x" id="cmx">✕</button><h2>🌍 Créer un vrai parcours</h2><small>Route calculée sur de vraies routes (Internet nécessaire). Le parcours est ajouté à Mes parcours.</small>';
-  h+='<h3>Où ?</h3><div class="chips" id="cgs"><button data-v="fam"'+(G.s==='fam'?' class="on"':'')+'>🏆 Lieux célèbres ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+')</button><button data-v="myth"'+(G.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques ('+FAM_MY.length+')</button><button data-v="place"'+(G.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button></div>';
-  if(G.s!=='myth')h+='<h3>Type</h3><div class="chips" id="cgt">'+['clm','p','v','m'].map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
-  else h+='<small>Routes de montagne atypiques : falaises, lacets, corniches, vues spectaculaires (Stelvio, Gavia, Transfăgărășan, Trollstigen, Sa Calobra, Great Ocean Road…). Tirage au hasard parmi celles qui ressemblent à la distance et au dénivelé choisis.</small>';
+  h+='<h3>Où ?</h3><div class="chips" id="cgs"><button data-v="fam"'+(G.s==='fam'?' class="on"':'')+'>🏆 Lieux célèbres ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+')</button><button data-v="myth"'+(G.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques ('+FAM_MY.length+')</button><button data-v="grav"'+(G.s==='grav'?' class="on"':'')+'>🪨 Gravel célèbres ('+FAM_GR.length+')</button><button data-v="place"'+(G.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button></div>';
+  if(G.s!=='myth'&&G.s!=='grav')h+='<h3>Type</h3><div class="chips" id="cgt">'+['clm','p','v','m'].map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
+  else h+=G.s==='grav'?GRAVTXT:'<small>Routes de montagne atypiques : falaises, lacets, corniches, vues spectaculaires (Stelvio, Gavia, Transfăgărășan, Trollstigen, Sa Calobra, Great Ocean Road…). Tirage au hasard parmi celles qui ressemblent à la distance et au dénivelé choisis.</small>';
   if(G.s==='place'){h+='<div class="cd"><div class="chips"><input id="cgq" type="text" placeholder="Ville, col, adresse… ou 45.19, 5.72" value="'+esc(G.pq)+'" style="flex:1;min-width:180px;'+ino+'"><button id="cgf">🔎 Chercher</button></div>'+(G.pr&&G.pr.length>1?'<div class="chips" id="cgr">'+G.pr.map((r,n)=>'<button data-i="'+n+'">'+esc(r.name.slice(0,70))+'</button>').join('')+'</div>':'')+(G.place?'<div>✅ '+esc(G.place.name.slice(0,90))+'</div>':'<small>Aucun lieu choisi.</small>')+'<br><small>Montagne : montée jusqu\'à ce lieu. Autres types : parcours au départ de ce lieu.</small></div>'}
   h+=srfHTML();h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
   h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgo">🌍 Calculer un parcours</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Retour à Mes parcours</button>';
   e.innerHTML=h;e.scrollTop=0;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   on('cmx',close);on('cgb',()=>{close();crsMenu()});srfBind(e,draw);
   e.querySelectorAll('#cgt [data-v]').forEach(b=>b.onclick=()=>{G.t=b.dataset.v;dflt();draw()});
-  e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;G.s=v;if(v==='myth')G.t='y';else if(G.t==='y')G.t='m';dflt();draw()});
+  e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;G.s=v;if(v==='myth')G.t='y';else if(v==='grav'){G.t='g';gravOn()}else if(G.t==='y'||G.t==='g')G.t='m';dflt();draw()});
   const k=$('cgk'),d=$('cgd');if(k)k.oninput=()=>{G.km=+k.value;$('cgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{G.dp=+d.value;$('cgdv').textContent=d.value+' m'};
   const q=$('cgq');if(q){q.oninput=()=>{G.pq=q.value};const fs=$('cgf'),run=async()=>{G.pq=q.value;fs.disabled=true;fs.textContent='⏳';try{const L=await famGeocode(q.value);G.pr=L;if(!L.length)say('Lieu introuvable.');else if(L.length===1)G.place=L[0];else say(L.length+' lieux trouvés : choisis-en un.')}catch(x){say(x.message||'Recherche impossible.')}draw()};fs.onclick=run;q.onkeydown=ev=>{if(ev.key==='Enter')run()}}
   e.querySelectorAll('#cgr [data-i]').forEach(b=>b.onclick=()=>{G.place=G.pr[+b.dataset.i];G.pr=null;draw()});
   on('cgo',()=>{if(G.s==='place'&&!G.place)return say('Choisis d\'abord un lieu (recherche, puis touche un résultat).');G.used=new Set();gen($('cgo'))})};
  const gen=async btn=>{if(btn){btn.disabled=true;btn.textContent='⏳ Calcul de la route…'}
-  try{drop(G.cand);G.cand=null;const c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,'📍 '):await famBuild(G.t,G.km,G.dp,G.used,G.s==='myth'?'🏔️ ':'🌍 ');G.cand=c;G.n++;cand()}
+  try{drop(G.cand);G.cand=null;const c=G.s==='place'?await famPlaceBuild(G.t,G.km,G.dp,G.place,'📍 '):await famBuild(G.t,G.km,G.dp,G.used,G.s==='myth'?'🏔️ ':G.s==='grav'?'🪨 ':'🌍 ');G.cand=c;G.n++;cand()}
   catch(x){say('Création impossible : '+(x&&x.message||x)+' (Internet requis)');draw()}};
  const cand=()=>{const c=G.cand;if(!c)return draw();
   let h='<button class="x" id="cmx">✕</button><h2>🌍 Proposition n° '+G.n+'</h2><small>Demandé : '+Math.round(G.km)+' km · '+Math.round(G.dp)+' m D+ · obtenu : <b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+</b>'+srfInfo(c)+'</small>'+cmpPrevHtml(c);
@@ -2626,10 +2626,10 @@ function crsRealOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='blo
   on('cgok',()=>{G.cand=null;e.style.display='none';say('Ajouté à Mes parcours : '+c.name+' · '+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+');crsMenu()});
   on('cgrd',()=>{G.cand=null;e.style.display='none';say('🌍 '+c.name+' : '+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+');crsSwitch(c.id)})};
  draw()}
-function crsMenu(){if(!CRS.list.length)return mod('Aucun parcours pour l\'instant<br><small>Importe un fichier GPX : il devient ton parcours en 3D. Ou crée un parcours imaginaire à ta mesure.</small>',[['📂 Importer un GPX',()=>$('gf').click()],['🗺️ Tracer sur la carte',mrOpen],['🌍 Créer un vrai parcours (célèbres, mythiques…)',crsRealOpen],['✨ Créer un parcours',genCourseOpen],['Fermer',()=>{}]]);
+function crsMenu(){if(!CRS.list.length)return mod('Aucun parcours pour l\'instant<br><small>Importe un fichier GPX : il devient ton parcours en 3D. Ou crée un parcours imaginaire à ta mesure.</small>',[['📂 Importer un GPX',()=>$('gf').click()],['🗺️ Tracer sur la carte',mrOpen],['🌍 Créer un vrai parcours (célèbres, mythiques, gravel…)',crsRealOpen],['✨ Créer un parcours',genCourseOpen],['Fermer',()=>{}]]);
  mod('Mes parcours<br><small>Touche un parcours pour le choisir ou le supprimer.</small>',[...CRS.list.slice().reverse().map(c=>[(CRS.cur&&CRS.cur.id===c.id?'✓ ':'')+(c.gen?'✨ ':'')+c.name+' · '+nf(c.km,1)+' km'+(c.dp?' · '+c.dp+' m D+':'')+(c.gp?' · 🪨 '+c.gp+' %':''),()=>
    mod(esc(c.name)+'<br><small>'+nf(c.km,1)+' km'+(c.dp?' · '+c.dp+' m D+':'')+'</small>',[...(CRS.cur&&CRS.cur.id===c.id?[['▶ Rouler',()=>nav('ride')]]:[['✓ Choisir ce parcours',()=>crsUse(c.id)]]),['🗑️ Supprimer',()=>mod('Supprimer « '+esc(c.name)+' » ?',[['Supprimer',()=>{crsDelete(c.id);say('Parcours supprimé')}],['Annuler',()=>{}]])],['Retour',crsMenu]])]),
-  ['📂 Importer un GPX',()=>$('gf').click()],['🗺️ Tracer sur la carte',mrOpen],['🌍 Créer un vrai parcours (célèbres, mythiques…)',crsRealOpen],['✨ Créer un parcours',genCourseOpen],['Fermer',()=>{}]])}
+  ['📂 Importer un GPX',()=>$('gf').click()],['🗺️ Tracer sur la carte',mrOpen],['🌍 Créer un vrai parcours (célèbres, mythiques, gravel…)',crsRealOpen],['✨ Créer un parcours',genCourseOpen],['Fermer',()=>{}]])}
 // ====================== parcours imaginaires : tracé inventé selon la distance et le dénivelé voulus ======================
 // placé en plein Atlantique (aucune vraie route, aucune donnée à télécharger) ; se roule dans les mondes Aventure, Space ou Néon
 const GEN_LL=[14.5,-38];
@@ -9046,8 +9046,8 @@ function cmpOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='block';
  if(sel.k!=='stage'){h+='<h3>Parcours</h3>'+(c?'<div class="cd"><b>'+esc(c.name)+'</b>'+nf(c.km,1)+' km · '+nf(c.dp||0)+' m D+'+(lp?' · boucle':'')+'<div class="chips" style="margin-top:8px"><button id="cmch">⇄ Changer de parcours</button></div></div>':'<div class="cd">Aucun parcours : importe un GPX ou crée un parcours (Mes parcours).</div>')+(c?cmpPrevHtml(c):'');
   if(lp&&sel.k==='race')h+='<h3>Nombre de tours</h3><div class="chips" id="cmlp">'+[1,2,3].map(n=>'<button data-v="'+n+'"'+(sel.laps===n?' class="on"':'')+'>'+n+' tour'+(n>1?'s':'')+(c?' ('+nf(c.km*n,0)+' km)':'')+'</button>').join('')+'</div>';h+=famSingleHTML(sel)}
  else{h+='<h3>Nombre d\'étapes</h3><div class="chips" id="cmns">'+[3,4,5,6,7,8].map(n=>'<button data-v="'+n+'"'+(sel.ns===n?' class="on"':'')+'>'+n+' étapes</button>').join('')+'</div>';
-  h+='<h3>Étapes</h3><div class="chips" id="cmsrc"><button data-v="gen"'+(sel.src==='gen'?' class="on"':'')+'>✨ Créées par l\'appli</button><button data-v="real"'+(sel.src==='real'?' class="on"':'')+'>🌍 Lieux célèbres (vrai GPX)</button><button data-v="place"'+(sel.src==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(sel.src==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques</button><button data-v="mine"'+(sel.src==='mine'?' class="on"':'')+'>📚 Mes parcours</button></div>';
-  if(sel.src==='gen'||sel.src==='real'||sel.src==='place'||sel.src==='myth')h+=(sel.src==='place'?famPlaceHTML(sel):'')+famStagesHTML(sel)+(sel.src==='myth'?'<small>Une route de montagne atypique différente pour chaque étape ('+FAM_MY.length+' routes : Stelvio, Gavia, Transfăgărășan, Trollstigen, Sa Calobra, corniches…), la plus proche de la distance et du dénivelé de l\'étape. Routes calculées en ligne : Internet nécessaire.</small>':sel.src==='real'?'<small>Un lieu différent pour chaque étape ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+' cols, étapes de grands tours et classiques célèbres). Routes calculées en ligne : Internet nécessaire.</small>':sel.src==='place'?'<small>Toutes les étapes partent autour du lieu choisi (différentes directions). Routes calculées en ligne : Internet nécessaire.</small>':'<small>Parcours imaginaires (Space seulement).</small>');
+  h+='<h3>Étapes</h3><div class="chips" id="cmsrc"><button data-v="gen"'+(sel.src==='gen'?' class="on"':'')+'>✨ Créées par l\'appli</button><button data-v="real"'+(sel.src==='real'?' class="on"':'')+'>🌍 Lieux célèbres (vrai GPX)</button><button data-v="place"'+(sel.src==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(sel.src==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques</button><button data-v="grav"'+(sel.src==='grav'?' class="on"':'')+'>🪨 Gravel célèbres</button><button data-v="mine"'+(sel.src==='mine'?' class="on"':'')+'>📚 Mes parcours</button></div>';
+  if(sel.src==='gen'||sel.src==='real'||sel.src==='place'||sel.src==='myth'||sel.src==='grav')h+=(sel.src==='place'?famPlaceHTML(sel):'')+famStagesHTML(sel)+(sel.src==='grav'?'<small>Un lieu de gravel différent pour chaque étape ('+FAM_GR.length+' régions et classiques : Strade Bianche, Toscane, Girona, Vercors, Rallarvegen, Unbound…). Le revêtement est réglé sur gravel. Routes calculées en ligne : Internet nécessaire.</small>':sel.src==='myth'?'<small>Une route de montagne atypique différente pour chaque étape ('+FAM_MY.length+' routes : Stelvio, Gavia, Transfăgărășan, Trollstigen, Sa Calobra, corniches…), la plus proche de la distance et du dénivelé de l\'étape. Routes calculées en ligne : Internet nécessaire.</small>':sel.src==='real'?'<small>Un lieu différent pour chaque étape ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+' cols, étapes de grands tours et classiques célèbres). Routes calculées en ligne : Internet nécessaire.</small>':sel.src==='place'?'<small>Toutes les étapes partent autour du lieu choisi (différentes directions). Routes calculées en ligne : Internet nécessaire.</small>':'<small>Parcours imaginaires (Space seulement).</small>');
   else if(false)h+='<h3>Longueur des étapes</h3><div class="chips" id="cmln">'+[['c','Courtes (10–26 km)'],['m','Moyennes (15–38 km)'],['l','Longues (24–62 km)']].map(([v,t])=>'<button data-v="'+v+'"'+(sel.len===v?' class="on"':'')+'>'+t+'</button>').join('')+'</div><small>Plat, vallonné, contre-la-montre et montagne. Les parcours créés s\'ajoutent à « Mes parcours » (nom 🏆).</small>';
   else h+='<div class="lst">'+(CRS.list.length?CRS.list.map(q=>'<label><input type="checkbox" data-id="'+q.id+'"'+(sel.pick.includes(q.id)?' checked':'')+'> '+esc(q.name)+' <small>'+nf(q.km,1)+' km · '+nf(q.dp||0)+' m D+</small></label>').join(''):'<small>Aucun parcours enregistré.</small>')+'</div><small>Coche de 3 à 8 parcours, dans l\'ordre des étapes. La première étape cochée est un contre-la-montre, les suivantes sont des courses en ligne.</small>'}
  h+='<h3>📻 Voix du directeur sportif</h3><div class="chips" id="cmvc"></div>';
@@ -9063,7 +9063,7 @@ function cmpOpen(){const e=cEl('cmp');e.className='cmp';e.style.display='block';
   ttwBind(e,cmpOpen)}
 e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel.k=b.dataset.k;cmpOpen()});
  e.querySelectorAll('#cmdf [data-v]').forEach(b=>b.onclick=()=>{sel.diff=b.dataset.v==='auto'?'auto':+b.dataset.v;cmpOpen()});e.querySelectorAll('#cmlp [data-v]').forEach(b=>b.onclick=()=>{sel.laps=+b.dataset.v;cmpOpen()});
- e.querySelectorAll('#cmns [data-v]').forEach(b=>b.onclick=()=>{sel.ns=+b.dataset.v;cmpOpen()});e.querySelectorAll('#cmsrc [data-v]').forEach(b=>b.onclick=()=>{sel.src=b.dataset.v;cmpOpen()});
+ e.querySelectorAll('#cmns [data-v]').forEach(b=>b.onclick=()=>{sel.ns=+b.dataset.v;cmpOpen()});e.querySelectorAll('#cmsrc [data-v]').forEach(b=>b.onclick=()=>{sel.src=b.dataset.v;if(sel.src==='grav')gravOn();cmpOpen()});
  e.querySelectorAll('#cmln [data-v]').forEach(b=>b.onclick=()=>{sel.len=b.dataset.v;cmpOpen()});
  e.querySelectorAll('.lst input').forEach(b=>b.onchange=()=>{const id=b.dataset.id;sel.pick=sel.pick.filter(x=>x!==id);if(b.checked)sel.pick.push(id)});
  on('cmch',()=>{e.style.display='none';crsMenu()});on('cmrs',()=>cmpResShow(null,'start'));on('cmgc',()=>cmpResShow(null,true));
@@ -9952,15 +9952,15 @@ function cmpStageGen(i,res,gcOnly,kf){const S0=cmpLoad();if(!S0||S0.over||i<S0.i
  const back=()=>cmpStageEdit(i,res,gcOnly),ino='padding:8px;border-radius:10px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6';
  const draw=()=>{const T0=FAMT[G.t],ts=clmK?['clm']:['p','v','m'];G.km=clamp(G.km,T0.km[0],T0.km[1]);G.dp=clamp(G.dp,T0.dp[0],T0.dp[1]);
   let h='<button class="x" id="cmx">✕</button><h2>🌍 Étape '+(i+1)+' : créer un vrai parcours</h2><small>Choisis le type, la distance et le dénivelé : la route est calculée sur de vraies routes.</small>';
-  if(G.s!=='myth')h+='<h3>Type</h3><div class="chips" id="cgt">'+ts.map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
-  h+='<h3>Où ?</h3><div class="chips" id="cgs"><button data-v="fam"'+(G.s==='fam'?' class="on"':'')+'>🏆 Lieu célèbre (tiré au sort)</button><button data-v="place"'+(G.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(G.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques</button></div>';
+  if(G.s!=='myth'&&G.s!=='grav')h+='<h3>Type</h3><div class="chips" id="cgt">'+ts.map(t=>'<button data-v="'+t+'"'+(G.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>';
+  h+='<h3>Où ?</h3><div class="chips" id="cgs"><button data-v="fam"'+(G.s==='fam'?' class="on"':'')+'>🏆 Lieu célèbre (tiré au sort)</button><button data-v="place"'+(G.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(G.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques</button><button data-v="grav"'+(G.s==='grav'?' class="on"':'')+'>🪨 Gravel célèbres</button></div>';
   if(G.s==='place'){h+='<div class="cd"><div class="chips"><input id="cgq" type="text" placeholder="Ville, col, adresse… ou 45.19, 5.72" value="'+esc(G.pq)+'" style="flex:1;min-width:180px;'+ino+'"><button id="cgf">🔎 Chercher</button></div>'+(G.pr&&G.pr.length>1?'<div class="chips" id="cgr">'+G.pr.map((r,n)=>'<button data-i="'+n+'">'+esc(r.name.slice(0,70))+'</button>').join('')+'</div>':'')+(G.place?'<div>✅ '+esc(G.place.name.slice(0,90))+'</div>':'<small>Aucun lieu choisi.</small>')+'<br><small>Montagne : montée jusqu\'à ce lieu. Autres types : parcours au départ de ce lieu.</small></div>'}
   h+=srfHTML();h+=famSlider('cgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(G.km),'km')+famSlider('cgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(G.dp),'m');
   h+='<div class="chips" style="margin-top:10px"><button class="go" id="cgo">🌍 Créer et choisir pour l\'étape '+(i+1)+'</button></div><button class="go" id="cgb" style="background:#27241f;color:#f4efe6">← Retour</button>';
   e.innerHTML=h;e.scrollTop=0;const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   on('cmx',()=>e.style.display='none');on('cgb',back);srfBind(e,draw);
   e.querySelectorAll('#cgt [data-v]').forEach(b=>b.onclick=()=>{G.t=b.dataset.v;dflt();draw()});
-  e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;G.s=v;if(v==='myth')G.t='y';else if(G.t==='y')G.t=clmK?'clm':'m';dflt();draw()});
+  e.querySelectorAll('#cgs [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;G.s=v;if(v==='myth')G.t='y';else if(v==='grav'){G.t='g';gravOn()}else if(G.t==='y'||G.t==='g')G.t=clmK?'clm':'m';dflt();draw()});
   const k=$('cgk'),d=$('cgd');if(k)k.oninput=()=>{G.km=+k.value;$('cgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{G.dp=+d.value;$('cgdv').textContent=d.value+' m'};
   const q=$('cgq');if(q){q.oninput=()=>{G.pq=q.value};const fs=$('cgf'),run=async()=>{G.pq=q.value;fs.disabled=true;fs.textContent='⏳';try{const L=await famGeocode(q.value);G.pr=L;if(!L.length)say('Lieu introuvable.');else if(L.length===1)G.place=L[0];else say(L.length+' lieux trouvés : choisis-en un.')}catch(x){say(x.message||'Recherche impossible.')}draw()};fs.onclick=run;q.onkeydown=ev=>{if(ev.key==='Enter')run()}}
   e.querySelectorAll('#cgr [data-i]').forEach(b=>b.onclick=()=>{G.place=G.pr[+b.dataset.i];G.pr=null;draw()});
@@ -10778,10 +10778,121 @@ const FAM_MY=[
  ["Zeinisjoch · 1838 m","Tyrol · Autriche",[[46.97738,10.14126]],10.5,670],
  ["Collada de Beixalís · 1801 m","Escaldes-Engordany · Andorre",[[42.52775,1.54791]],11.5,750],
 ];
-const FAMT={y:{l:'🏔️ Paysage mythique',km:[5,90,1],dp:[0,2500,10],d:[15,700]},clm:{l:'⏱️ Contre-la-montre',km:[5,50,1],dp:[0,500,10],d:[22,120]},ttt:{l:'👥 CLM par équipes',km:[5,50,1],dp:[0,500,10],d:[22,120]},p:{l:'🟩 Plat',km:[20,150,1],dp:[0,800,10],d:[70,350]},v:{l:'🟧 Vallonné',km:[20,150,1],dp:[200,2500,10],d:[80,1300]},m:{l:'⛰️ Montagne',km:[8,45,1],dp:[400,2200,10],d:[22,1400]}};
+// 🪨 Gravel célèbres (17 déc. 2026, demande de Cyril) : nom, région, points de passage [lat,lon], km, D+ (ordres de grandeur : km = longueur de la ligne × 1,35, D+ = 60 % du D+ lu sur le relief SRTM le long de la ligne (seuil 40 m), sauf valeur connue). Coordonnées écrites de mémoire puis contrôlées sur le relief (terre ferme, altitude attendue à ±100 m, sinon recalées à ≤ 900 m) ; les entrées dont un point ne collait pas ont été retirées. Le revêtement réel n'a PAS pu être vérifié (OpenStreetMap injoignable) : c'est le calcul BRouter (profil gravel) qui choisit les pistes.
+const FAM_GR=[
+ ["Strade Bianche – Crete Senesi","Toscane, Italie",[[43.3186,11.3306],[43.2333,11.5667],[43.2381,11.4686],[43.1361,11.4811],[43.3186,11.3306]],86.9,340],
+ ["L'Eroica – Chianti de Gaiole","Toscane, Italie",[[43.4686,11.4344],[43.4864,11.3750],[43.4650,11.2890],[43.3508,11.5008],[43.4686,11.4344]],64.8,830],
+ ["Chianti – Greve et Panzano","Toscane, Italie",[[43.5833,11.3167],[43.4864,11.3750],[43.4650,11.2890],[43.5833,11.3167]],43.8,690],
+ ["Val d'Orcia – Pienza et Montalcino","Toscane, Italie",[[43.0600,11.6050],[43.0767,11.6781],[43.0580,11.4890],[43.0233,11.6167],[43.0600,11.6050]],49.9,580],
+ ["Val d'Orcia – Radicofani","Toscane, Italie",[[43.0600,11.6050],[42.9022,11.7692],[43.0233,11.6167]],54.5,550],
+ ["Montepulciano – Pienza","Toscane, Italie",[[43.0934,11.7811],[43.0767,11.6781],[43.0600,11.6050],[43.0934,11.7811]],39.9,560],
+ ["Volterra et San Gimignano","Toscane, Italie",[[43.4000,10.8600],[43.4678,11.0433],[43.4233,11.1233]],33.4,480],
+ ["Maremme – Scansano","Toscane, Italie",[[42.7600,11.1100],[42.6833,11.3167],[42.7600,11.1100]],51.1,330],
+ ["Pitigliano et Sorano","Toscane, Italie",[[42.6333,11.6667],[42.6833,11.7167],[42.6333,11.6667]],18.6,230],
+ ["Matera – Murgia materana","Basilicate, Italie",[[40.6664,16.6044],[40.8167,16.4167],[40.6664,16.6044]],62.1,300],
+ ["Gravina – Altamura","Pouilles, Italie",[[40.8167,16.4167],[40.8267,16.5517],[40.8167,16.4167]],30.8,50],
+ ["Gubbio – Apennins ombriens","Ombrie, Italie",[[43.3519,12.5775],[43.4016,12.6948],[43.3519,12.5775]],29.6,1050],
+ ["Colle delle Finestre","Piémont, Italie",[[45.1383,7.0467],[45.0847,7.0222]],18.5,1700],
+ ["Madonie – Castelbuono","Sicile, Italie",[[38.0378,14.0225],[37.9360,14.0729],[37.9912,14.0075],[38.0378,14.0225]],35,920],
+ ["Vercors – Quatre Montagnes","Vercors, France",[[45.0717,5.5517],[45.1272,5.5972],[45.1667,5.5333],[45.1333,5.5167],[45.0717,5.5517]],33.9,640],
+ ["Vercors – Royans","Vercors, France",[[45.0167,5.2917],[45.0717,5.5517],[45.0167,5.2917]],57.6,2440],
+ ["Chartreuse – Saint-Laurent-du-Pont","Chartreuse, France",[[45.3833,5.7333],[45.3333,5.8000],[45.3833,5.7333]],20.6,1380],
+ ["Col du Granon","Hautes-Alpes, France",[[44.9367,6.5817],[44.9963,6.5849]],13,1100],
+ ["Bauges – Margériaz","Bauges, France",[[45.6817,6.1039],[45.6059,6.0569],[45.6817,6.1039]],24.8,440],
+ ["Luberon – Ocres et Bonnieux","Luberon, France",[[43.8767,5.3967],[43.9000,5.2933],[43.8267,5.3067],[43.7633,5.3633],[43.8767,5.3967]],51.5,640],
+ ["Dentelles de Montmirail","Provence, France",[[44.1633,5.0000],[44.1900,5.0900],[44.1633,5.0000]],21,500],
+ ["Gorges du Verdon – Rive droite","Provence, France",[[43.8433,6.5133],[43.7833,6.3417],[43.7716,6.2915]],26.4,990],
+ ["Morvan – Vézelay et Quarré-les-Tombes","Bourgogne, France",[[47.4667,3.7467],[47.3467,3.9433],[47.4900,3.9100],[47.4667,3.7467]],65.6,560],
+ ["Cantal – Puy Mary et Salers","Massif central, France",[[45.1403,2.4950],[45.1111,2.6842],[45.1403,2.4950]],41,1110],
+ ["Chaîne des Puys","Auvergne, France",[[45.7772,3.0870],[45.7722,2.9642],[45.7772,3.0870]],25.8,610],
+ ["Gerbier de Jonc – Ardèche","Ardèche, France",[[44.6238,4.3983],[44.8442,4.2186]],38.2,1440],
+ ["Haut-Jura – Saint-Claude et Les Rousses","Jura, France",[[46.3867,5.8650],[46.4833,6.0667],[46.3867,5.8650]],50.8,1170],
+ ["Vosges – Munster et Schlucht","Vosges, France",[[48.0417,7.1383],[48.0500,7.0000],[48.0417,7.1383]],27.9,820],
+ ["Girona – Banyoles et Besalú","Catalogne, Espagne",[[41.9794,2.8214],[42.1167,2.7667],[42.2000,2.6997],[41.9794,2.8214]],71.8,780],
+ ["Girona – Sant Hilari et Les Guilleries","Catalogne, Espagne",[[41.9794,2.8214],[41.8740,2.5313],[41.9794,2.8214]],72.1,1090],
+ ["Girona – La Bisbal et Empordà","Catalogne, Espagne",[[41.9794,2.8214],[41.9567,3.0383],[42.0500,2.9500],[41.9794,2.8214]],59.4,660],
+ ["Cap de Creus – Cadaqués","Catalogne, Espagne",[[42.2650,3.1800],[42.2889,3.2778],[42.2650,3.1800]],22.9,740],
+ ["Bardenas Reales","Navarre, Espagne",[[42.0617,-1.6064],[42.1736,-1.5900],[42.0617,-1.6064]],33.8,0],
+ ["Albarracín – Sierra","Aragon, Espagne",[[40.4075,-1.4414],[40.4500,-1.5300],[40.4075,-1.4414]],23.9,420],
+ ["Serra da Estrela","Portugal",[[40.2833,-7.5000],[40.3217,-7.6128]],35,1400],
+ ["South Downs Way – Brighton à Eastbourne","Angleterre",[[50.8225,-0.1372],[50.8350,0.0100],[50.7684,0.2905]],55,900],
+ ["The Ridgeway","Angleterre",[[51.4286,-1.8542],[51.5600,-1.5700],[51.5883,-1.4269]],55,500],
+ ["Peak District – Hope Valley","Angleterre",[[53.3436,-1.7289],[53.3667,-1.8167],[53.3433,-1.7757],[53.3436,-1.7289]],17.9,220],
+ ["Yorkshire Dales – Malham et Settle","Angleterre",[[54.0650,-2.1700],[54.0700,-2.2800],[54.0650,-2.1700]],19.4,390],
+ ["Cairngorms – Glen Feshie","Écosse",[[57.1950,-3.8270],[57.0500,-3.9000],[57.1950,-3.8270]],45.1,220],
+ ["Wicklow – Glendalough et Sally Gap","Irlande",[[53.0100,-6.3283],[53.1000,-6.3100],[53.0100,-6.3283]],27.2,750],
+ ["Rallarvegen – Haugastøl à Flåm","Norvège",[[60.5083,7.8500],[60.6017,7.5028],[60.7350,7.1217],[60.8633,7.1139]],80,1000],
+ ["Hardangervidda – Geilo","Norvège",[[60.5333,8.2000],[60.5083,7.8500]],26.1,310],
+ ["Landmannalaugar – route F208","Islande",[[63.8328,-20.3877],[63.9917,-19.0589]],110,900],
+ ["Harz – Wernigerode et Brocken","Allemagne",[[51.8333,10.7833],[51.8000,10.6167]],35,900],
+ ["Eifel – Monschau","Allemagne",[[50.5547,6.2442],[50.5800,6.3000],[50.5547,6.2442]],13.1,80],
+ ["Forêt-Noire – Titisee et Feldberg","Allemagne",[[47.9000,8.1500],[47.8750,8.0000],[47.9000,8.1500]],31.1,600],
+ ["Soča – Kobarid et Bovec","Slovénie",[[46.2467,13.5803],[46.3378,13.5522],[46.2467,13.5803]],28,1670],
+ ["Julian Alps – Bled","Slovénie",[[46.3683,14.1146],[46.2816,13.9445],[46.3683,14.1146]],43.8,1110],
+ ["Parenzana – Istrie","Croatie",[[45.2269,13.5943],[45.3367,13.8286]],55,450],
+ ["Swartberg Pass","Afrique du Sud",[[-33.2236,22.0306],[-33.3455,22.0676],[-33.5900,22.2000]],80,1100],
+ ["Mestia à Ushguli – Svanétie","Géorgie",[[43.0450,42.7289],[42.9167,43.0167]],45,1000],
+ ["Song-Köl – Kirghizistan","Kirghizistan",[[41.8000,75.3000],[41.8500,75.2000]],13.5,0],
+ ["Unbound Gravel – Flint Hills","Kansas, USA",[[38.4039,-96.1817],[38.3667,-96.5411],[38.4039,-96.1817]],110,800],
+ ["Kebler Pass – Crested Butte","Colorado, USA",[[38.8697,-106.9878],[38.8508,-107.0764]],30,600],
+ ["Marin – Mount Tamalpais","Californie, USA",[[37.9060,-122.5450],[37.9242,-122.5959]],25,800],
+ ["Le P'tit Train du Nord","Québec, Canada",[[45.7800,-74.0000],[46.1167,-74.6000]],95,500],
+ ["Canmore – Spray Valley","Alberta, Canada",[[51.0884,-115.3579],[51.0500,-115.3300]],35,400],
+ ["Queenstown – Arrowtown","Nouvelle-Zélande",[[-45.0312,168.6626],[-44.9400,168.8300],[-45.0312,168.6626]],44.9,720],
+ ["Alps 2 Ocean – Twizel","Nouvelle-Zélande",[[-44.2597,170.0986],[-44.4833,169.9667]],45,300],
+ ["Carretera Austral – Coyhaique","Patagonie, Chili",[[-45.5712,-72.0685],[-44.3231,-72.5486]],220,1800],
+ ["Valle Sagrado – Cusco","Pérou",[[-13.5170,-71.9785],[-13.2583,-72.2644]],85,1100],
+ ["Queyras – Guillestre et Ceillac","Hautes-Alpes, France",[[44.6575,6.6481],[44.6667,6.7667],[44.6575,6.6481]],25.5,1130],
+ ["Haut Var – Castellane et Comps","Provence, France",[[43.8433,6.5133],[43.7121,6.5058],[43.8433,6.5133]],39.4,840],
+ ["Corse – Corte et Venaco","Corse, France",[[42.3047,9.1494],[42.2317,9.1733],[42.3047,9.1494]],22.6,880],
+ ["Vignoble d'Alsace – Colmar et Riquewihr","Alsace, France",[[48.0794,7.3586],[48.1664,7.2967],[48.1953,7.3194],[48.0794,7.3586]],37.2,110],
+ ["Champagne – Reims et Épernay","Champagne, France",[[49.2583,4.0317],[49.0833,3.9417],[49.0433,3.9578],[49.2583,4.0317]],67,220],
+ ["Saumur – Fontevraud","Loire, France",[[47.2603,-0.0769],[47.1815,0.0513],[47.2603,-0.0769]],35.3,30],
+ ["Dordogne – Sarlat et Domme","Périgord, France",[[44.8900,1.2167],[44.8000,1.2167],[44.8389,1.1450],[44.8900,1.2167]],33.9,230],
+ ["Quercy – Cahors et Saint-Cirq-Lapopie","Lot, France",[[44.4475,1.4417],[44.4672,1.6728],[44.4475,1.4417]],49.9,880],
+ ["Gorges du Tarn – Sainte-Enimie","Lozère, France",[[44.3667,3.4167],[44.3256,3.5942],[44.3667,3.4167]],40.1,1470],
+ ["Millau – Larzac","Aveyron, France",[[44.1000,3.0783],[43.9754,2.9895],[44.1000,3.0783]],42,1360],
+ ["Baronnies – Nyons et Buis","Drôme, France",[[44.3617,5.1417],[44.2750,5.2783],[44.3617,5.1417]],39.2,1470],
+ ["Diois – Die et Châtillon","Drôme, France",[[44.7567,5.3694],[44.6838,5.4734],[44.7567,5.3694]],31.2,440],
+ ["Trièves – Mens","Isère, France",[[44.8167,5.7500],[44.8000,5.6500],[44.8167,5.7500]],21.9,220],
+ ["Dobbiaco à Cortina – ancienne voie ferrée","Dolomites, Italie",[[46.7333,12.2167],[46.5372,12.1357]],32,550],
+ ["Langhe – Barolo et La Morra","Piémont, Italie",[[44.7000,8.0333],[44.6379,7.9338],[44.5822,7.9772],[44.6103,7.9442],[44.7000,8.0333]],45.7,470],
+ ["Monferrato – Asti et Nizza","Piémont, Italie",[[44.9000,8.2064],[44.7706,8.3500],[44.9000,8.2064]],49.4,440],
+ ["Conero – Ancône et Sirolo","Marches, Italie",[[43.6158,13.5189],[43.5167,13.6208],[43.6158,13.5189]],37.1,430],
+ ["Alghero – Bosa","Sardaigne, Italie",[[40.5580,8.3190],[40.2993,8.4991]],55,750],
+ ["Île d'Elbe – Capoliveri","Toscane, Italie",[[42.8133,10.3167],[42.7628,10.3945],[42.7500,10.3833],[42.8133,10.3167]],25.7,250],
+ ["Majorque – Pollença et Lluc","Baléares, Espagne",[[39.8767,3.0167],[39.8217,2.8869],[39.8767,3.0167]],34.2,1130],
+ ["Camí de Cavalls – Minorque","Baléares, Espagne",[[40.0017,3.8392],[39.8885,4.2658]],45,300],
+ ["Douro – Pinhão et Régua","Portugal",[[41.1900,-7.5467],[41.1639,-7.7894]],30,500],
+ ["Alentejo – Évora et Monsaraz","Portugal",[[38.5714,-7.9072],[38.4477,-7.3848]],65,500],
+ ["Rota Vicentina – Lagos et Sagres","Algarve, Portugal",[[37.1028,-8.6742],[37.0075,-8.9400],[37.0833,-8.9111]],50,600],
+ ["Ardennes belges – Durbuy et La Roche","Belgique",[[50.3517,5.4553],[50.1833,5.5767],[50.3517,5.4553]],55.7,350],
+ ["Mullerthal – Echternach","Luxembourg",[[49.8117,6.4217],[49.9347,6.2072],[49.8117,6.4217]],55.6,510],
+ ["Veluwe – Apeldoorn","Pays-Bas",[[52.2112,5.9699],[52.0833,5.8333],[52.2112,5.9699]],45.9,30],
+ ["Durmitor – Žabljak et Plužine","Monténégro",[[43.1544,19.1239],[43.1583,18.8397]],45,1000],
+ ["Kazbegi – Stepantsminda","Géorgie",[[42.6586,44.6400],[42.6631,44.6200]],8,450],
+ ["Rila – Borovets et monastère","Bulgarie",[[42.2667,23.6000],[42.1333,23.3400]],35.2,1540],
+ ["Santa Cruz – Felton","Californie, USA",[[36.9741,-122.0308],[37.0511,-122.0733],[37.1731,-122.2217],[36.9741,-122.0308]],75.8,1420],
+ ["Bend – Sisters","Oregon, USA",[[44.0582,-121.3153],[44.2909,-121.5492],[44.0582,-121.3153]],86.1,260],
+ ["Salida – Buena Vista","Colorado, USA",[[38.5347,-106.0017],[38.8422,-106.1311],[38.5347,-106.0017]],97.2,860],
+ ["Fredericksburg – Hill Country","Texas, USA",[[30.2752,-98.8720],[30.3000,-98.6000],[30.2752,-98.8720]],70.9,120],
+ ["Asheville – Brevard","Caroline du Nord, USA",[[35.5951,-82.5515],[35.2334,-82.7343],[35.5951,-82.5515]],117.4,1820],
+ ["Driftless – Viroqua","Wisconsin, USA",[[43.5569,-90.8887],[43.6500,-90.8000],[43.5569,-90.8887]],34,110],
+ ["Stowe – Morrisville","Vermont, USA",[[44.4654,-72.6874],[44.5617,-72.5987],[44.4654,-72.6874]],34.6,100],
+ ["Bariloche – Circuito Chico","Patagonie, Argentine",[[-41.1335,-71.3103],[-41.0667,-71.5333],[-41.1335,-71.3103]],54.3,250],
+ ["Congo Nile Trail – Gisenyi à Kibuye","Rwanda",[[-1.7028,29.2564],[-2.0600,29.3500]],100,2000],
+ ["Hokkaido – Furano et Biei","Japon",[[43.3425,142.3831],[43.5897,142.4647]],40,400],
+ ["Queenstown – Glenorchy","Nouvelle-Zélande",[[-45.0312,168.6626],[-44.8500,168.3667]],45,450],
+ ["Rotorua – Waimangu","Nouvelle-Zélande",[[-38.1368,176.2497],[-38.2917,176.3850],[-38.1368,176.2497]],56.4,920],
+ ["Lake District – Keswick et Buttermere","Angleterre",[[54.6013,-3.1347],[54.5400,-3.2800],[54.6013,-3.1347]],31.3,710],
+ ["Snowdonia – Betws-y-Coed","Pays de Galles",[[53.0928,-3.8007],[53.1183,-4.1283],[53.0928,-3.8007]],59.5,1860]
+];
+const FAMT={y:{l:'🏔️ Paysage mythique',km:[5,90,1],dp:[0,2500,10],d:[15,700]},g:{l:'🪨 Gravel célèbre',km:[10,150,1],dp:[0,2500,10],d:[50,600]},clm:{l:'⏱️ Contre-la-montre',km:[5,50,1],dp:[0,500,10],d:[22,120]},ttt:{l:'👥 CLM par équipes',km:[5,50,1],dp:[0,500,10],d:[22,120]},p:{l:'🟩 Plat',km:[20,150,1],dp:[0,800,10],d:[70,350]},v:{l:'🟧 Vallonné',km:[20,150,1],dp:[200,2500,10],d:[80,1300]},m:{l:'⛰️ Montagne',km:[8,45,1],dp:[400,2200,10],d:[22,1400]}};
 const FAMDEF=['clm','p','v','m','v','p','m','v'];
 function famSt(sel){const n=sel.ns||4;sel.st=sel.st||[];while(sel.st.length<n){const t=FAMDEF[sel.st.length%FAMDEF.length],d=FAMT[t].d;sel.st.push({t,km:d[0],dp:d[1]})}sel.st.length=n;return sel.st}
 function famDist(a,b){const kx=Math.cos((a[0]+b[0])/2*Math.PI/180);return Math.hypot((b[0]-a[0])*111195,(b[1]-a[1])*111195*kx)}
+const GRAVTXT='<small>Régions et classiques du gravel (Strade Bianche, L\'Eroica, Girona, Vercors, Rallarvegen, Unbound, Swartberg…). Tirage au hasard parmi celles qui ressemblent à la distance et au dénivelé choisis. Le revêtement passe sur « Gravel » (modifiable ci-dessous : Mix ou Route).</small>';
+function gravOn(){if(srfMode()==='road'){SET.surf='gravel';ssave()}}
 // opt 'score' : un seul appel (pour comparer plusieurs départs) ; sinon route, gravel ou mix selon le choix (SET.surf, SET.surfP)
 async function famRoute(wps,opt){const md=srfMode();
  if(md==='road'||(opt==='score'&&md==='mix'))return brRoute(wps,'fastbike');
@@ -10792,22 +10903,22 @@ function famStats(c){let d=0,up=0,ref=null;for(let i=1;i<c.length;i++)d+=famDist
 function famCut(c,km,fromEnd){const m=km*1000;let tot=0;const cd=[0];for(let i=1;i<c.length;i++){tot+=famDist(c[i-1],c[i]);cd.push(tot)}if(tot<=m*1.1)return c;
  if(fromEnd){let i=0;while(i<c.length-2&&tot-cd[i]>m)i++;return c.slice(i)}let i=c.length-1;while(i>1&&cd[i]>m)i--;return c.slice(0,i+1)}
 function famPick(type,km,dp,used){let L=[];
- if(type==='y'){for(const e of FAM_MY){if(used.has(e[0]))continue;const ke=Math.min(e[3],km),de=e[4]*ke/e[3];L.push({e,sc:Math.abs(ke-km)/km+Math.abs(de-dp)/Math.max(dp,150)*1.3})}}
+ if(type==='y'||type==='g'){for(const e of (type==='g'?FAM_GR:FAM_MY)){if(used.has(e[0]))continue;const ke=Math.min(e[3],km),de=e[4]*ke/e[3];L.push({e,sc:Math.abs(ke-km)/km+Math.abs(de-dp)/Math.max(dp,150)*1.3})}}
  else if(type==='m'){for(const e of FAM_M.concat(FAM_S)){if(used.has(e[0]))continue;const ke=Math.min(e[4],km),de=e[5]*ke/e[4];L.push({e,sc:Math.abs(ke-km)/km+Math.abs(de-dp)/Math.max(dp,150)*1.3})}}
  else{for(const e of FAM_PV){if(used.has(e[0]))continue;if(type==='p'&&e[2]!=='p')continue;if(type==='clm'&&e[3]>12)continue;if(type==='v'&&e[2]!=='v')continue;
    const W=e[4];let S=0;for(let i=1;i<W.length;i++)S+=famDist(W[i-1],W[i]);const ke=Math.min(S*1.28/1000,km),de=e[3]*ke;L.push({e,sc:Math.abs(ke-km)/km*.6+Math.abs(de-dp)/Math.max(dp,150)})}}
  if(!L.length&&used.size){return famPick(type,km,dp,new Set())}L.sort((a,b)=>a.sc-b.sc);const top=L.slice(0,3);return top[Math.floor(Math.random()*top.length)].e}
-async function famBuildMyth(km,dp,used,prefix){let last=null;
- for(let t=0;t<4;t++){const e=famPick('y',km,dp,used);if(!e)break;used.add(e[0]);
+async function famBuildMyth(km,dp,used,prefix,kind){let last=null;kind=kind||'y';if(kind==='g'&&srfMode()==='road'){SET.surf='gravel';ssave()}
+ for(let t=0;t<4;t++){const e=famPick(kind,km,dp,used);if(!e)break;used.add(e[0]);
   try{let coords;if(e[2].length<2){coords=await famClimb(e[2][0],e[3],e[4],km);const s1=famStats(coords);if(s1.km<e[3]*.3)throw new Error('route inattendue')}else{coords=await famRoute(e[2]);const st0=famStats(coords);
    if(st0.km<e[3]*.55||st0.km>e[3]*1.7)throw new Error('route inattendue ('+nf(st0.km,1)+' km pour '+nf(e[3],1)+' attendus)');
    if(e[4]>300&&st0.dp<e[4]*.4)throw new Error('dénivelé inattendu ('+st0.dp+' m pour '+e[4]+' attendus)');
    coords=famCut(coords,km,e[4]/e[3]>45)}const st=famStats(coords);if(st.km<1)throw new Error('trace trop courte');
-   const keepCur=localStorage.v3cur;const c=crsImport((prefix||'🏔️ ')+e[0],coords.map(p=>[p[0],p[1],p[2]==null?0:p[2],p[3]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
+   const keepCur=localStorage.v3cur;const c=crsImport((prefix||(kind==='g'?'🪨 ':'🏔️ '))+e[0],coords.map(p=>[p[0],p[1],p[2]==null?0:p[2],p[3]]));try{if(keepCur)localStorage.v3cur=keepCur;else localStorage.removeItem('v3cur')}catch(x){}
    if(!c)throw new Error('stockage plein : supprime des parcours dans « Mes parcours »');c.fam=e[0];c.reg=e[1];try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(x){}return c}
-  catch(x){last=x;console.warn('paysage mythique',e[0],x&&x.message||x)}}
- throw last||new Error('aucun paysage mythique disponible')}
-async function famBuild(type,km,dp,used,prefix){SRFB.fb=false;if(type==='y')return famBuildMyth(km,dp,used,prefix);
+  catch(x){last=x;console.warn(kind==='g'?'gravel célèbre':'paysage mythique',e[0],x&&x.message||x)}}
+ throw last||new Error(kind==='g'?'aucun gravel célèbre disponible':'aucun paysage mythique disponible')}
+async function famBuild(type,km,dp,used,prefix){SRFB.fb=false;if(type==='y')return famBuildMyth(km,dp,used,prefix);if(type==='g')return famBuildMyth(km,dp,used,prefix,'g');
  if(type==='m'){let last=null;for(let t=0;t<4;t++){try{return await famBuild1(type,km,dp,used,prefix)}catch(x){last=x;console.warn('montée',x&&x.message||x)}}throw last}
  return famBuild1(type,km,dp,used,prefix)}
 async function famBuild1(type,km,dp,used,prefix){const e=famPick(type,km,dp,used);if(!e)throw new Error('aucun lieu pour ce type d\'étape');used.add(e[0]);let coords,place=e[0],reg=e[1];
@@ -10851,11 +10962,11 @@ function famPlaceHTML(sel){const P=sel.place;
   (P?'<div>✅ '+esc(P.name.slice(0,90))+' <small>('+P.lat.toFixed(3)+', '+P.lon.toFixed(3)+')</small></div>':'<small>Aucun lieu choisi.</small><br>')+
   '<small>Montagne : montée jusqu\'à ce lieu (choisis un col ou un sommet). Autres types : parcours au départ de ce lieu. Routes calculées en ligne (BRouter), la précision du D+ est approximative.</small></div>'}
 function famSlider(id,lab,min,max,step,val,unit){return '<label class="fsl"><span>'+lab+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><b id="'+id+'v">'+val+' '+unit+'</b></label>'}
-function famSingleHTML(sel){const g=sel.g=sel.g||{t:sel.k==='clm'||sel.k==='ttt'?'clm':'v',km:60,dp:600};if(sel.k==='clm'||sel.k==='ttt')g.t='clm';else if(g.t==='clm')g.t='v';if(!g.s)g.s='fam';if(g.s==='myth')g.t='y';else if(g.t==='y')g.t=(sel.k==='clm'||sel.k==='ttt')?'clm':'v';const T0=FAMT[g.t];g.km=clamp(g.km,T0.km[0],T0.km[1]);g.dp=clamp(g.dp,T0.dp[0],T0.dp[1]);
+function famSingleHTML(sel){const g=sel.g=sel.g||{t:sel.k==='clm'||sel.k==='ttt'?'clm':'v',km:60,dp:600};if(sel.k==='clm'||sel.k==='ttt')g.t='clm';else if(g.t==='clm')g.t='v';if(!g.s)g.s='fam';if(g.s==='myth')g.t='y';else if(g.s==='grav')g.t='g';else if(g.t==='y'||g.t==='g')g.t=(sel.k==='clm'||sel.k==='ttt')?'clm':'v';const T0=FAMT[g.t];g.km=clamp(g.km,T0.km[0],T0.km[1]);g.dp=clamp(g.dp,T0.dp[0],T0.dp[1]);
  const ts=sel.k==='clm'||sel.k==='ttt'?['clm']:['p','v','m'];
- if(!g.s)g.s='fam';return '<h3>🌍 Générer un vrai parcours</h3><div class="cd"><div class="chips" id="fgs"><button data-v="fam"'+(g.s==='fam'?' class="on"':'')+'>🏆 Lieux célèbres du cyclisme ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+')</button><button data-v="place"'+(g.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(g.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques ('+FAM_MY.length+')</button></div>'+(g.s==='place'?famPlaceHTML(sel):'')+(g.s==='myth'?'':'<div class="chips" id="fgt">'+ts.map(t=>'<button data-v="'+t+'"'+(g.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>')+
+ if(!g.s)g.s='fam';return '<h3>🌍 Générer un vrai parcours</h3><div class="cd"><div class="chips" id="fgs"><button data-v="fam"'+(g.s==='fam'?' class="on"':'')+'>🏆 Lieux célèbres du cyclisme ('+(FAM_M.length+FAM_S.length+FAM_PV.length)+')</button><button data-v="place"'+(g.s==='place'?' class="on"':'')+'>📍 Lieu de mon choix</button><button data-v="myth"'+(g.s==='myth'?' class="on"':'')+'>🏔️ Paysages mythiques ('+FAM_MY.length+')</button><button data-v="grav"'+(g.s==='grav'?' class="on"':'')+'>🪨 Gravel célèbres ('+FAM_GR.length+')</button></div>'+(g.s==='place'?famPlaceHTML(sel):'')+(g.s==='myth'||g.s==='grav'?'':'<div class="chips" id="fgt">'+ts.map(t=>'<button data-v="'+t+'"'+(g.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>')+
   srfHTML()+famSlider('fgk','Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(g.km),'km')+famSlider('fgd','Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(g.dp),'m')+
-  '<div class="chips" style="margin-top:8px"><button id="fgo">🌍 Générer et utiliser ce parcours</button></div><small>'+(g.s==='myth'?'Route de montagne atypique tirée au hasard (falaises, lacets, vues spectaculaires), la plus proche de la distance et du dénivelé choisis.':g.s==='place'?'Parcours calculé autour du lieu choisi.':'Lieu tiré au hasard parmi les classiques, étapes de grands tours et cols célèbres.')+' Route calculée en ligne (BRouter) : Internet nécessaire.</small></div>'}
+  '<div class="chips" style="margin-top:8px"><button id="fgo">🌍 Générer et utiliser ce parcours</button></div><small>'+(g.s==='grav'?'Lieu de gravel tiré au hasard (Strade Bianche, Toscane, Girona, Vercors, Rallarvegen, Unbound…), le plus proche de la distance et du dénivelé choisis ; le revêtement est réglé sur gravel.':g.s==='myth'?'Route de montagne atypique tirée au hasard (falaises, lacets, vues spectaculaires), la plus proche de la distance et du dénivelé choisis.':g.s==='place'?'Parcours calculé autour du lieu choisi.':'Lieu tiré au hasard parmi les classiques, étapes de grands tours et cols célèbres.')+' Route calculée en ligne (BRouter) : Internet nécessaire.</small></div>'}
 function famStagesHTML(sel){const st=famSt(sel);return srfHTML()+'<h3>Réglage de chaque étape</h3>'+st.map((s,i)=>{const T0=FAMT[s.t];s.km=clamp(s.km,T0.km[0],T0.km[1]);s.dp=clamp(s.dp,T0.dp[0],T0.dp[1]);
   return '<div class="cd fst" data-i="'+i+'" style="margin-bottom:8px"><b>Étape '+(i+1)+'</b><div class="chips">'+['clm','ttt','p','v','m'].map(t=>'<button data-t="'+t+'"'+(s.t===t?' class="on"':'')+'>'+FAMT[t].l+'</button>').join('')+'</div>'+
    famSlider('fsk'+i,'Distance',T0.km[0],T0.km[1],T0.km[2],Math.round(s.km),'km')+famSlider('fsd'+i,'Dénivelé +',T0.dp[0],T0.dp[1],T0.dp[2],Math.round(s.dp),'m')+'</div>'}).join('')}
@@ -10863,23 +10974,23 @@ function famBind(e,sel){
  srfBind(e,()=>cmpOpen());
  const fs=$('fps');if(fs){const q=$('fpq'),run=async()=>{sel.pq=q.value;fs.disabled=true;fs.textContent='⏳';try{const L=await famGeocode(q.value);sel.pr=L;if(!L.length)say('Lieu introuvable.');else if(L.length===1)sel.place=L[0];else say(L.length+' lieux trouvés : choisis-en un.')}catch(x){say(x.message||'Recherche impossible.')}cmpOpen()};fs.onclick=run;q.onkeydown=ev=>{if(ev.key==='Enter')run()};q.oninput=()=>{sel.pq=q.value}}
  e.querySelectorAll('#fpr [data-i]').forEach(b=>b.onclick=()=>{sel.place=sel.pr[+b.dataset.i];sel.pr=null;cmpOpen()});
- e.querySelectorAll('#fgs [data-v]').forEach(b=>b.onclick=()=>{const g=sel.g,v=b.dataset.v,clmK=sel.k==='clm'||sel.k==='ttt';g.s=v;if(v==='myth')g.t='y';else if(g.t==='y')g.t=clmK?'clm':'m';const d=FAMT[g.t].d;g.km=d[0];g.dp=d[1];cmpOpen()});
+ e.querySelectorAll('#fgs [data-v]').forEach(b=>b.onclick=()=>{const g=sel.g,v=b.dataset.v,clmK=sel.k==='clm'||sel.k==='ttt';g.s=v;if(v==='myth')g.t='y';else if(v==='grav'){g.t='g';gravOn()}else if(g.t==='y'||g.t==='g')g.t=clmK?'clm':'m';const d=FAMT[g.t].d;g.km=d[0];g.dp=d[1];cmpOpen()});
  e.querySelectorAll('#cmwd [data-v]').forEach(b=>b.onclick=()=>{sel.world=b.dataset.v;cmpOpen()});
  e.querySelectorAll('.fst').forEach(row=>{const i=+row.dataset.i,s=sel.st[i];row.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{s.t=b.dataset.t;const d=FAMT[s.t].d;s.km=d[0];s.dp=d[1];cmpOpen()});
   const k=$('fsk'+i),d=$('fsd'+i);if(k)k.oninput=()=>{s.km=+k.value;$('fsk'+i+'v').textContent=k.value+' km'};if(d)d.oninput=()=>{s.dp=+d.value;$('fsd'+i+'v').textContent=d.value+' m'}});
  if(sel.g&&$('fgo')){const g=sel.g;e.querySelectorAll('#fgt [data-v]').forEach(b=>b.onclick=()=>{g.t=b.dataset.v;const d=FAMT[g.t].d;g.km=d[0];g.dp=d[1];cmpOpen()});
   const k=$('fgk'),d=$('fgd');if(k)k.oninput=()=>{g.km=+k.value;$('fgkv').textContent=k.value+' km'};if(d)d.oninput=()=>{g.dp=+d.value;$('fgdv').textContent=d.value+' m'};
   const go=$('fgo');if(go)go.onclick=async()=>{go.disabled=true;go.textContent='⏳ Calcul de la route…';
-   try{if(g.s==='place'&&!sel.place){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';return say('Choisis d\'abord un lieu (recherche ci-dessus).')}const c=g.s==='place'?await famPlaceBuild(g.t,g.km,g.dp,sel.place,'📍 '):await famBuild(g.t,g.km,g.dp,new Set(),'🌍 ');say('🌍 '+c.fam+' : '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+'+(c.gp?' · 🪨 '+c.gp+' % gravel':''));crsSwitch(c.id);setTimeout(()=>cmpOpen(),600)}catch(x){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';say('🌍 Génération impossible : '+(x&&x.message||x)+' (Internet requis)')}}}}
+   try{if(g.s==='place'&&!sel.place){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';return say('Choisis d\'abord un lieu (recherche ci-dessus).')}const c=g.s==='place'?await famPlaceBuild(g.t,g.km,g.dp,sel.place,'📍 '):await famBuild(g.t,g.km,g.dp,new Set(),g.s==='grav'?'🪨 ':'🌍 ');say('🌍 '+c.fam+' : '+nf(c.km,1)+' km · '+nf(c.dp)+' m D+'+(c.gp?' · 🪨 '+c.gp+' % gravel':''));crsSwitch(c.id);setTimeout(()=>cmpOpen(),600)}catch(x){go.disabled=false;go.textContent='🌍 Générer et utiliser ce parcours';say('🌍 Génération impossible : '+(x&&x.message||x)+' (Internet requis)')}}}}
 async function cmpStageNew(sel){let list=[];const n=sel.ns||4,st=famSt(sel);
  if(sel.src==='mine'){const ids=sel.pick.filter(id=>CRS.list.some(q=>q.id===id));if(ids.length<3||ids.length>8)return say('Coche de 3 à 8 parcours.');
   list=ids.map(id=>{const q=CRS.list.find(c=>c.id===id);return{id,name:q.name,kind:'race',km:q.km}});list[0].kind='clm'}
  else{if(sel.src==='place'&&!sel.place)return say('Choisis d\'abord un lieu (recherche, puis touche un résultat).');if((sel.world==='mont'||sel.world==='real')&&sel.src==='gen')return say('Ce monde demande de vrais lieux : choisis « Lieux célèbres » ou « Mes parcours ».');
   const base=CRS.list.length,used=new Set();let go=$('cmgo');if(go){go.disabled=true}
-  for(let i=0;i<n;i++){const s=st[i];say('🗓️ Étape '+(i+1)+' / '+n+(sel.src==='myth'?' : recherche d\'un paysage mythique…':sel.src==='real'?' : recherche d\'un lieu célèbre…':sel.src==='place'?' : calcul autour de '+sel.place.name.split(',')[0]+'…':' : création…'));let c=null;
-   try{if(sel.src==='real'||sel.src==='myth')c=await famBuild(sel.src==='myth'?'y':s.t==='ttt'?'clm':s.t,s.km,s.dp,used,'🏆 Étape '+(i+1)+' · ');else if(sel.src==='place')c=await famPlaceBuild(s.t==='ttt'?'clm':s.t,s.km,s.dp,sel.place,'🏆 Étape '+(i+1)+' · ');
+  for(let i=0;i<n;i++){const s=st[i];say('🗓️ Étape '+(i+1)+' / '+n+(sel.src==='grav'?' : recherche d\'un lieu de gravel…':sel.src==='myth'?' : recherche d\'un paysage mythique…':sel.src==='real'?' : recherche d\'un lieu célèbre…':sel.src==='place'?' : calcul autour de '+sel.place.name.split(',')[0]+'…':' : création…'));let c=null;
+   try{if(sel.src==='real'||sel.src==='myth'||sel.src==='grav')c=await famBuild(sel.src==='myth'?'y':sel.src==='grav'?'g':s.t==='ttt'?'clm':s.t,s.km,s.dp,used,'🏆 Étape '+(i+1)+' · ');else if(sel.src==='place')c=await famPlaceBuild(s.t==='ttt'?'clm':s.t,s.km,s.dp,sel.place,'🏆 Étape '+(i+1)+' · ');
     else{const g=crsGenerate({name:'🏆 Étape '+(i+1)+' · '+FAMT[s.t].l.replace(/^\S+\s/,''),km:Math.round(s.km),dp:Math.round(s.dp),loop:s.t!=='m',seed:(Date.now()%90000)+i*131+7});if(g&&g.c){CRS.list.push(g.c);c=g.c}}}
-   catch(x){CRS.list.splice(base);try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(y){}if(go)go.disabled=false;return say('Étape '+(i+1)+' impossible : '+(x&&x.message||x)+(sel.src==='real'||sel.src==='myth'?' (Internet requis)':''))}
+   catch(x){CRS.list.splice(base);try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(y){}if(go)go.disabled=false;return say('Étape '+(i+1)+' impossible : '+(x&&x.message||x)+(sel.src==='real'||sel.src==='myth'||sel.src==='grav'?' (Internet requis)':''))}
    if(!c){CRS.list.splice(base);if(go)go.disabled=false;return say('Création des étapes impossible.')}list.push({id:c.id,name:c.name,kind:s.t==='clm'||s.t==='ttt'?s.t:'race',km:c.km})}
   try{localStorage.v3crs=JSON.stringify(CRS.list)}catch(e){CRS.list.splice(base);if(go)go.disabled=false;return say('Stockage plein : supprime des parcours dans « Mes parcours ».')}}
  const S={name:'Tour VCT '+new Date().toLocaleDateString('fr-FR'),seed:(Date.now()%100000)+11,diff:cmpDiffVal(sel.diff),world:sel.world||'space',opts:cmpOptsN(sel.opts),neu:sel.neu==null?1000:sel.neu,upP:0,list,i:0,gc:{},pts:{},kom:{},over:false,prevCrs:CRS.cur?CRS.cur.id:null};cmpSave(S);
