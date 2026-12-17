@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='17/12/2026 · dq';const ERRL=[];
+const VCT_VER='17/12/2026 · dr';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2200,21 +2200,74 @@ function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
 // route, reprise de zéro (15/12/2026, demande de Cyril : « simplifie au maximum l'aspect de la route ») : 8,2 m de large (u), 26 m de long (v).
 // Chaussée unie : une seule texture de 128 × 256 px par type de marquage (couleur plate, accotements, traits blancs), aucun grain, relief ni calcul par pixel.
 function roadTexS(mode){const W=128,H=256,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
- if(mode===3){// gravel : piste claire, deux ornières, bande herbeuse au milieu et sur les bords, cailloux
-  g.fillStyle='rgb(92,101,66)';g.fillRect(0,0,W,H);g.fillStyle='rgb(166,150,120)';g.fillRect(.55*mx,0,(7.65-.55)*mx,H);
-  g.fillStyle='rgb(140,124,98)';g.fillRect(1.9*mx,0,1.0*mx,H);g.fillRect(5.3*mx,0,1.0*mx,H);g.fillStyle='rgba(104,112,74,.6)';g.fillRect(3.55*mx,0,1.1*mx,H);
-  let sd=12345;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let n=0;n<900;n++){const x=(.6+rn()*7)*mx,y=rn()*H,a=rn();g.fillStyle=a<.5?'rgba(204,190,160,.55)':a<.8?'rgba(110,96,74,.5)':'rgba(236,226,204,.45)';g.fillRect(x,y,1+(rn()<.3?1:0),1)}
-  return k}
+ if(mode===3)return gravelTex();
  g.fillStyle='rgb(128,121,105)';g.fillRect(0,0,W,H);// accotements
  g.fillStyle='rgb(77,78,82)';g.fillRect(.55*mx,0,(7.65-.55)*mx,H);// chaussée
  g.fillStyle='rgb(236,234,224)';const paint=(u0,wm,v0,lm)=>g.fillRect(u0*mx,v0*my,Math.max(2,wm*mx),lm*my);
  if(mode<2)for(const v0 of[0,13])paint(4.1-.075,.15,v0,3);// ligne médiane (3 m tous les 13 m)
  if(mode===0)for(const v0 of[0,6.5,13,19.5]){paint(.8,.15,v0,3);paint(7.25,.15,v0,3)}// rives
  return k}
+// ===== chemins : textures dessinées une seule fois (aucun coût par image) =====
+// générateur pseudo-aléatoire fixe et dessin « enroulé » en hauteur (la texture se répète sans raccord)
+function pthRng(sd){return()=>(sd=(sd*16807)%2147483647)/2147483647}
+function pthWrap(H,y,r,f){f(y);if(y-r<0)f(y+H);if(y+r>H)f(y-H)}
+function pthDabs(g,H,rn,n,x0,x1,cols,r0,r1,asp,sh){for(let n0=0;n0<n;n0++){const x=x0+rn()*(x1-x0),y=rn()*H,r=r0+rn()*(r1-r0),c=cols[(rn()*cols.length)|0],a=rn()*3.14;
+  pthWrap(H,y,r*asp+2,yy=>{if(sh){g.fillStyle=sh;g.beginPath();g.ellipse(x+.7,yy+.8,r,r*asp,a,0,6.2832);g.fill()}g.fillStyle=c;g.beginPath();g.ellipse(x,yy,r,r*asp,a,0,6.2832);g.fill()})}}
+function pthBlades(g,H,rn,n,x0,x1,cols,l0,l1){for(let n0=0;n0<n;n0++){const x=x0+rn()*(x1-x0),y=rn()*H,l=l0+rn()*(l1-l0),dx=(rn()-.5)*2.5;g.strokeStyle=cols[(rn()*cols.length)|0];g.lineWidth=1;
+  pthWrap(H,y,l,yy=>{g.beginPath();g.moveTo(x,yy);g.lineTo(x+dx,yy-l);g.stroke()})}}
+function pthBlobs(g,H,rn,n,x0,x1,col,r0,r1,asp,a0,a1){for(let n0=0;n0<n;n0++){const x=x0+rn()*(x1-x0),y=rn()*H,r=r0+rn()*(r1-r0);
+  pthWrap(H,y,r*asp,yy=>{const gr=g.createRadialGradient(x,yy,0,x,yy,r);gr.addColorStop(0,col+(a0+rn()*(a1-a0)).toFixed(2)+')');gr.addColorStop(1,col+'0)');g.fillStyle=gr;g.save();g.translate(x,yy);g.scale(1,asp);g.translate(-x,-yy);g.fillRect(x-r,yy-r,2*r,2*r);g.restore()})}}
+// bord irrégulier et périodique : somme de sinus à nombre entier de cycles
+function pthEdge(H,y,ph,A){const t=y/H*6.2832;return A*(.5*Math.sin(t*3+ph)+.3*Math.sin(t*7+ph*2.1)+.2*Math.sin(t*13+ph*.7))}
+// gravel : piste claire tassée, deux ornières lisses, bourrelet herbeux au milieu, cailloux libres sur les côtés, herbe qui mord sur les bords
+function gravelTex(){const W=256,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,rn=pthRng(24681);
+ g.fillStyle='rgb(82,96,56)';g.fillRect(0,0,W,H);
+ pthBlobs(g,H,rn,40,0,W,'rgba(112,124,70,',22,60,2.2,.25,.5);pthBlobs(g,H,rn,30,0,W,'rgba(58,72,40,',20,50,2.2,.2,.4);
+ pthBlades(g,H,rn,2600,0,W,['rgba(104,120,66,.9)','rgba(66,82,44,.9)','rgba(120,132,76,.85)','rgba(90,100,52,.9)'],2,5);
+ const xl=.55*mx,xr=7.65*mx;
+ for(let y=0;y<H;y+=2){const a=pthEdge(H,y,1.3,.16*mx),b=pthEdge(H,y,4.1,.16*mx);g.fillStyle='rgb(156,141,112)';g.fillRect(xl+a,y,xr+b-(xl+a),2.2)}
+ pthBlobs(g,H,rn,70,xl,xr,'rgba(196,182,152,',10,26,1.9,.18,.4);pthBlobs(g,H,rn,60,xl,xr,'rgba(112,98,76,',10,28,1.9,.15,.36);
+ for(const c of[2.35,5.85]){g.fillStyle='rgba(118,104,80,.5)';g.fillRect((c-.42)*mx,0,.84*mx,H);g.fillStyle='rgba(188,174,146,.33)';g.fillRect((c-.13)*mx,0,.26*mx,H);
+  g.fillStyle='rgba(92,80,62,.3)';g.fillRect((c-.45)*mx,0,.05*mx,H);g.fillRect((c+.4)*mx,0,.05*mx,H)}
+ for(let y=0;y<H;y+=3){const w=Math.max(0,.62*Math.sin(y/H*6.2832*5+1.1)+.2*Math.sin(y/H*6.2832*11)-.12)*mx,c=4.1*mx+pthEdge(H,y,2.2,.12*mx);if(w>1){g.fillStyle='rgba(92,106,60,.62)';g.fillRect(c-w/2,y,w,3.2)}}
+ pthBlades(g,H,rn,520,3.55*mx,4.65*mx,['rgba(120,134,74,.9)','rgba(78,92,48,.9)','rgba(142,150,84,.8)'],3,7);
+ pthDabs(g,H,rn,2600,xl,xr,['rgba(214,200,172,.9)','rgba(176,160,130,.9)','rgba(142,126,98,.9)','rgba(98,86,68,.9)','rgba(184,138,102,.85)','rgba(232,222,200,.8)'],.7,1.9,.8,'rgba(60,52,40,.45)');
+ pthDabs(g,H,rn,420,xl-3,xl+7,['rgba(190,174,144,.9)','rgba(150,134,106,.9)'],.8,1.6,.8,'rgba(60,52,40,.4)');pthDabs(g,H,rn,420,xr-7,xr+3,['rgba(190,174,144,.9)','rgba(150,134,106,.9)'],.8,1.6,.8,'rgba(60,52,40,.4)');
+ pthBlades(g,H,rn,900,xl-6,xl+6,['rgba(96,112,60,.95)','rgba(124,136,78,.9)'],3,6);pthBlades(g,H,rn,900,xr-6,xr+6,['rgba(96,112,60,.95)','rgba(124,136,78,.9)'],3,6);
+ for(let n=0;n<9;n++){const c=rn()<.5?2.35:5.85,y=rn()*H,l=26+rn()*40;pthWrap(H,y,l,yy=>{const gr=g.createLinearGradient(0,yy-l,0,yy+l);gr.addColorStop(0,'rgba(64,56,44,0)');gr.addColorStop(.5,'rgba(64,56,44,.34)');gr.addColorStop(1,'rgba(64,56,44,0)');g.fillStyle=gr;g.fillRect((c-.3)*mx,yy-l,.6*mx,2*l)})}
+ for(let n=0;n<2500;n++){const x=xl+rn()*(xr-xl),y=rn()*H;g.fillStyle=rn()<.5?'rgba(230,218,190,.28)':'rgba(70,60,46,.28)';g.fillRect(x,y,1,1)}
+ return k}
+// chemins et sentiers des autres routes : un atlas 256 × 512 (colonnes : 0–63 enrobé, 64–159 chemin, 160–255 sentier)
+function pathAtlas(){const W=256,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),rn=pthRng(97531);
+ g.fillStyle='rgb(80,90,54)';g.fillRect(0,0,W,H);g.fillStyle='rgb(77,78,82)';g.fillRect(0,0,56,H);
+ // --- chemin (x 64–159) : terre tassée, deux ornières, herbe au milieu et sur les bords
+ {const x0=64,w=96;g.save();g.beginPath();g.rect(x0,0,w,H);g.clip();
+  pthBlobs(g,H,rn,30,x0,x0+w,'rgba(116,128,72,',14,34,2.2,.25,.5);pthBlobs(g,H,rn,24,x0,x0+w,'rgba(58,72,40,',12,30,2.2,.2,.4);
+  pthBlades(g,H,rn,1300,x0,x0+w,['rgba(104,120,66,.9)','rgba(66,82,44,.9)','rgba(120,132,76,.85)'],2,5);
+  for(let y=0;y<H;y+=2){const a=pthEdge(H,y,.8,5),b=pthEdge(H,y,3.3,5);g.fillStyle='rgb(148,126,98)';g.fillRect(x0+13+a,y,w-26+b-a,2.2)}
+  pthBlobs(g,H,rn,40,x0+12,x0+w-12,'rgba(188,166,134,',8,20,1.9,.2,.4);pthBlobs(g,H,rn,40,x0+12,x0+w-12,'rgba(104,88,66,',8,20,1.9,.15,.34);
+  for(const c of[x0+30,x0+66]){g.fillStyle='rgba(112,94,70,.5)';g.fillRect(c-6,0,12,H);g.fillStyle='rgba(180,158,128,.3)';g.fillRect(c-2,0,4,H)}
+  for(let y=0;y<H;y+=3){const ww=Math.max(0,Math.sin(y/H*6.2832*4+.6)+.15*Math.sin(y/H*6.2832*9)-.1)*13,c=x0+48+pthEdge(H,y,1.7,2);if(ww>1){g.fillStyle='rgba(92,106,60,.6)';g.fillRect(c-ww/2,y,ww,3.2)}}
+  pthDabs(g,H,rn,700,x0+13,x0+w-13,['rgba(206,192,164,.9)','rgba(166,150,120,.9)','rgba(120,104,80,.9)','rgba(92,80,62,.9)'],.7,1.8,.8,'rgba(50,44,34,.4)');
+  pthBlades(g,H,rn,450,x0+4,x0+20,['rgba(100,116,62,.95)','rgba(126,138,80,.9)'],3,6);pthBlades(g,H,rn,450,x0+w-20,x0+w-4,['rgba(100,116,62,.95)','rgba(126,138,80,.9)'],3,6);g.restore()}
+ // --- sentier (x 160–255) : bande de terre claire au milieu, litière et feuilles mortes autour, racines
+ {const x0=160,w=96;g.save();g.beginPath();g.rect(x0,0,w,H);g.clip();
+  g.fillStyle='rgb(78,76,52)';g.fillRect(x0,0,w,H);
+  pthBlobs(g,H,rn,34,x0,x0+w,'rgba(108,120,68,',14,34,2.2,.25,.5);pthBlobs(g,H,rn,30,x0,x0+w,'rgba(52,48,34,',12,30,2.2,.25,.45);
+  pthBlades(g,H,rn,1100,x0,x0+w,['rgba(100,116,62,.9)','rgba(70,84,46,.9)','rgba(124,134,78,.85)'],2,5);
+  pthDabs(g,H,rn,420,x0,x0+w,['rgba(150,112,64,.8)','rgba(122,86,48,.8)','rgba(176,142,84,.7)','rgba(88,70,44,.85)'],1,2.6,1.7,null);
+  for(let y=0;y<H;y+=2){const a=pthEdge(H,y,.5,6),b=pthEdge(H,y,2.9,6);g.fillStyle='rgb(146,124,94)';g.fillRect(x0+28+a,y,40+b-a,2.2)}
+  pthBlobs(g,H,rn,40,x0+28,x0+68,'rgba(184,162,130,',8,18,1.9,.2,.4);pthBlobs(g,H,rn,34,x0+28,x0+68,'rgba(98,82,60,',8,18,1.9,.15,.32);
+  g.fillStyle='rgba(176,154,122,.3)';g.fillRect(x0+42,0,12,H);
+  pthDabs(g,H,rn,380,x0+28,x0+68,['rgba(202,188,160,.9)','rgba(160,144,116,.9)','rgba(110,96,74,.9)'],.6,1.5,.8,'rgba(50,44,34,.4)');
+  g.lineCap='round';for(let n=0;n<10;n++){const y=rn()*H,xa=x0+22+rn()*14,xb=x0+62+rn()*14,dy=(rn()-.5)*22,ya=rn()<.5?-1:1;g.strokeStyle=rn()<.5?'rgba(84,62,40,.85)':'rgba(104,80,52,.8)';g.lineWidth=2+rn()*2;
+   pthWrap(H,y,30,yy=>{g.beginPath();g.moveTo(xa,yy);g.quadraticCurveTo((xa+xb)/2,yy+dy*.5+ya*4,xb,yy+dy);g.stroke()})}
+  g.restore()}
+ return k}
 // largeur et marquage réels de la route du parcours (lus sur les tronçons IGN / OSM qu'elle suit) : 0 complet, 1 médiane seule, 2 aucun
 TXR.roadM=[0,1,2,3].map(m=>{const t=texOf(roadTexS(m),true,true);t.anisotropy=Math.min(4,MAXANI);return t});
 TXR.road=TXR.roadM[0];
+TXR.pathA=texOf(pathAtlas(),true,true);TXR.pathA.anisotropy=Math.min(4,MAXANI);
 
 // atlas des murs 4x2 (256 px) : 0 enduit 1 pierre 2 brique 3 bois 4 parpaing 5 bardage métal 6 uni 7 volets
 TXR.wallK=(()=>{const k=mkCanvas(1024,512),g=k.getContext('2d');
@@ -3378,7 +3431,7 @@ function partOutlines(){while(PARTNEW.length){const b=PARTNEW.pop(),L=BIDX.get(v
 // ---- autres routes et rues (jamais roulées) : seulement affichées, on ne peut pas y rouler ----
 // cellules de 512 m -> tronçons ; leurs emprises entrent aussi dans les masques (pas d'arbre ni d'herbe dessus)
 const ORC=512,ORL=new Map(),ORIDS=new Set(),ORIDX=new Map();let MAPV=0;// MAPV : change quand le fond de la mini-carte doit être redessiné
-const ORK={r:[.3,[1,1,1],.26],c:[.03,[1,.96,.88],.24],s:[.03,[.82,.72,.58],.22]};// type : [u dans la texture de route, teinte, surélévation]
+const ORK={r:[[.12,.12],[1,1,1],.26],c:[[.266,.609],[1,1,1],.24],s:[[.64,.984],[1,1,1],.22]};// type : [u gauche et droite dans l'atlas des autres routes, teinte, surélévation]
 function addORoad(id,line,kind,w,meta){if(ORIDS.has(id)||line.length<2)return;ORIDS.add(id);
  const P=[];for(let i=0;i<line.length-1;i++){const a=line[i],b=line[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/4));for(let k=0;k<n;k++)P.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}P.push(line[line.length-1]);
  let near=false;for(let i=0;i<P.length;i+=8)if(trackDist(P[i][0],P[i][1])<2200){near=true;break}if(!near)return;
@@ -3408,13 +3461,13 @@ async function loadOSMRoads(a,b){const[s,w,n,e]=tileLL(a,b),bb=`(${s.toFixed(5)}
 // hauteur du terrain telle que la dessine le maillage (grille de 16 m près du réseau, 64 m plus loin ; couloir le long des routes)
 function terrH(x,z){const q=roadQ(x,z,_RQ3);if(q&&q.d<62)return hT(x,z);const s=nearCov(x,z)?16:64,i=Math.floor(x/s),j=Math.floor(z/s),fx=x/s-i,fz=z/s-j,g=(a,b)=>ground(a*s,b*s);
  if(fx+fz<=1){const A=g(i,j);return A+(g(i+1,j)-A)*fx+(g(i,j+1)-A)*fz}const D=g(i+1,j+1);return D+(g(i,j+1)-D)*(1-fx)+(g(i+1,j)-D)*(1-fz)}
-const oroadMat=new T.MeshLambertMaterial({map:TXR.roadM[2],vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const oroadMat=new T.MeshLambertMaterial({map:TXR.pathA,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 function* buildOCell(c){const gb=new GB(false);let t0=performance.now();
  for(const o of c.list){if(performance.now()-t0>4){yield;t0=performance.now()}const p=o.p,[u,col,lift]=ORK[o.kind],hw=o.w/2,ly=lift+(ih(o.id.length,p.length)-.5)*.02;let s=0,prev=null;
   for(let i=0;i<p.length;i++){const A=p[Math.max(0,i-1)],B=p[Math.min(p.length-1,i+1)],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*hw,nz=dx/l*hw,x=p[i][0],z=p[i][1];
    if(i)s+=Math.hypot(x-p[i-1][0],z-p[i-1][1]);const L=[x+nx,0,z+nz],R=[x-nx,0,z-nz];L[1]=terrH(L[0],L[2])+ly;R[1]=terrH(R[0],R[2])+ly;
    if(prev){const a=prev[0],b=prev[1],cr=(b[2]-a[2])*(R[0]-a[0])-(b[0]-a[0])*(R[2]-a[2]);
-    if(cr>0)gb.quad(a,b,R,L,col,[u,prev[2]/26,u,s/26]);else gb.quad(b,a,L,R,col,[u,prev[2]/26,u,s/26])}
+    if(cr>0)gb.quad(a,b,R,L,col,[u[0],prev[2]/26,u[1],s/26]);else gb.quad(b,a,L,R,col,[u[1],prev[2]/26,u[0],s/26])}
    prev=[L,R,s]}}
  if(!gb.count)return null;const m=new T.Mesh(gb.geo(),oroadMat);m.receiveShadow=true;m.matrixAutoUpdate=false;return m}
 const ORD=QP.near*1.05;// distance d'affichage (les autres routes suivent la grille fine du terrain)
