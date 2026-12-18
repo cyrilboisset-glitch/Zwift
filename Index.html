@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='17/12/2026 · ds';const ERRL=[];
+const VCT_VER='18/12/2026 · dt';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2112,7 +2112,7 @@ function snwTick(){const on=MONT&&!SPACE.on&&!VEL.on&&mode!=='home'&&QP.clouds&&
 const _snD=new T.Vector3();
 // ===== poussière derrière le vélo sur le gravel (17 déc. 2026) : un seul nuage de points doux, calculé sur le processeur (quelques dizaines de particules) =====
 const DUS={p:null,N:0,k:0,acc:0,t:0,live:0,pos:null,vel:null,prm:null,life:null,age:null,siz:null,alp:null,uni:null};
-function dstInit(){const N=QK==='ultra'?72:QK==='high'?56:QK==='med'?40:28;DUS.N=N;DUS.pos=new Float32Array(N*3);DUS.vel=new Float32Array(N*3);DUS.prm=new Float32Array(N*4);DUS.life=new Float32Array(N);DUS.age=new Float32Array(N).fill(9);DUS.siz=new Float32Array(N);DUS.alp=new Float32Array(N);
+function dstInit(){const N=QK==='ultra'?112:QK==='high'?88:QK==='med'?64:40;DUS.N=N;DUS.pos=new Float32Array(N*3);DUS.vel=new Float32Array(N*3);DUS.prm=new Float32Array(N*4);DUS.life=new Float32Array(N);DUS.age=new Float32Array(N).fill(9);DUS.siz=new Float32Array(N);DUS.alp=new Float32Array(N);
  for(let i=0;i<N;i++)DUS.prm[i*4]=2;
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(DUS.pos,3));g.setAttribute('aP',new T.BufferAttribute(DUS.prm,4));
  DUS.uni={uPS:{value:600},uC:{value:new T.Color(.8,.72,.58)}};
@@ -2120,18 +2120,30 @@ function dstInit(){const N=QK==='ultra'?72:QK==='high'?56:QK==='med'?40:28;DUS.N
   vertexShader:'attribute vec4 aP;uniform float uPS;varying float vA;varying float vS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float u=aP.x;float f=smoothstep(0.,.07,u)*(1.-smoothstep(.3,1.,u));float dn=clamp((-mv.z-.9)/1.8,0.,1.);vA=aP.z*f*dn*step(u,.9999);vS=aP.w;gl_PointSize=min(220.,aP.y*(.45+1.1*u)*uPS/max(-mv.z,.1));gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform vec3 uC;varying float vA;varying float vS;void main(){vec2 d=gl_PointCoord-.5;float r=length(d)*2.;if(vA<.003||r>1.)discard;float n=.78+.22*sin(vS*37.+d.x*9.)*cos(vS*23.+d.y*8.);float q=1.-r*r;gl_FragColor=vec4(uC,vA*q*q*n);}'});
  DUS.p=new T.Points(g,m);DUS.p.frustumCulled=false;DUS.p.renderOrder=5;sc.add(DUS.p)}
+function dusSpawn(x,y,z,fx,fz,vv,sp,k){const N=DUS.N,pos=DUS.pos,vel=DUS.vel;let j=-1;for(let q=0;q<N;q++){const i=(DUS.k+q)%N;if(DUS.age[i]>=1){j=i;DUS.k=(i+1)%N;break}}if(j<0)return false;
+ const rnd=Math.random,lat=(rnd()-.5)*.5*k,b=-.55;
+ pos[j*3]=x+fx*b+fz*lat;pos[j*3+1]=y+.05;pos[j*3+2]=z+fz*b-fx*lat;
+ const bk=-(vv*.2+.3)*(.6+rnd()*.8),sd=(rnd()-.5)*2.4*k;
+ vel[j*3]=fx*bk+fz*sd;vel[j*3+1]=(.6+rnd()*1.1)*k;vel[j*3+2]=fz*bk-fx*sd;
+ DUS.age[j]=0;DUS.life[j]=1.3+rnd()*1.1;DUS.siz[j]=(1.4+rnd()*1.1)*k;DUS.alp[j]=(.3+.42*sp)*(.7+rnd()*.5)*k;DUS.prm[j*4+3]=rnd()*6.28;return true}
+// autres cyclistes (PNJ des sorties et coureurs d'une course) : les plus proches de la caméra, sur une piste de gravel
+const _dusC=[];
+function dusOthers(){const C=_dusC;C.length=0;const cx=cam.position.x,cz=cam.position.z,L2=2025;
+ if(CMP.on&&CMP.R){for(const r of CMP.R){if(r.v==null||r.v<2.5)continue;const dx=r.x-cx,dz=r.z-cz,d2=dx*dx+dz*dz;if(d2>L2)continue;C.push({o:r,d:d2,x:r.x,y:r.y,z:r.z,fx:r.tx,fz:r.tz,v:r.v,cmp:1})}}
+ else for(const n of NPCS){if(!n.alive||!n.R.visible||n.v<2.5)continue;const P=n.R.position,dx=P.x-cx,dz=P.z-cz,d2=dx*dx+dz*dz;if(d2>L2)continue;const ry=n.R.rotation.y;C.push({o:n,d:d2,x:P.x,y:P.y,z:P.z,fx:Math.sin(ry),fz:Math.cos(ry),v:n.v,ri:n.ri})}
+ if(C.length>8){C.sort((a,b)=>a.d-b.d);C.length=8}return C}
 function dstTick(){const on=!SPACE.on&&!VEL.on&&mode!=='home'&&SHW('dust')&&!!SF&&NET.ready;
  if(!DUS.p){if(!on)return;dstInit()}
  const tn=performance.now(),dt=Math.min(.1,(tn-(DUS.t||tn))/1e3);DUS.t=tn;
  const emit=on&&v>2.5&&srfNow()===1&&RIDER.R&&RIDER.R.visible;
  const N=DUS.N,pos=DUS.pos,vel=DUS.vel,prm=DUS.prm;
  if(emit){const R=RIDER.R,ry=R.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),sp=Math.min(1,(v-2.5)/7);DUS.acc+=dt*(34*sp);
-  while(DUS.acc>=1){DUS.acc-=1;let j=-1;for(let q=0;q<N;q++){const i=(DUS.k+q)%N;if(DUS.age[i]>=1){j=i;DUS.k=(i+1)%N;break}}if(j<0)break;
-   const rnd=Math.random,lat=(rnd()-.5)*.5,b=-.55;
-   pos[j*3]=R.position.x+fx*b+fz*lat;pos[j*3+1]=R.position.y+.05;pos[j*3+2]=R.position.z+fz*b-fx*lat;
-   const bk=-(v*.2+.3)*(.6+rnd()*.8),sd=(rnd()-.5)*2.4;
-   vel[j*3]=fx*bk+fz*sd;vel[j*3+1]=.6+rnd()*1.1;vel[j*3+2]=fz*bk-fx*sd;
-   DUS.age[j]=0;DUS.life[j]=1.3+rnd()*1.1;DUS.siz[j]=1.4+rnd()*1.1;DUS.alp[j]=(.3+.42*sp)*(.7+rnd()*.5);prm[j*4+3]=rnd()*6.28}}
+  while(DUS.acc>=1){DUS.acc-=1;if(!dusSpawn(R.position.x,R.position.y,R.position.z,fx,fz,v,sp,1))break}}
+ if(on){const C=dusOthers();for(const e of C){let g=0;
+   if(e.cmp){const q=roadQ(e.x,e.z,_RQ3);g=q&&q.d<8?SF[q.i]|0:0}else g=e.ri!=null?SF[e.ri]|0:0;
+   if(g!==1){e.o._da=0;continue}
+   const sp=Math.min(1,(e.v-2.5)/7);e.o._da=(e.o._da||0)+dt*(20*sp);
+   while(e.o._da>=1){e.o._da-=1;if(!dusSpawn(e.x,e.y,e.z,e.fx,e.fz,e.v,sp,.8))break}}}
  let live=0;
  for(let i=0;i<N;i++){if(DUS.age[i]>=1){prm[i*4]=2;continue}live++;const a=DUS.age[i]+dt/DUS.life[i];DUS.age[i]=a;
   const k=Math.exp(-1.7*dt);vel[i*3]*=k;vel[i*3+2]*=k;vel[i*3+1]=vel[i*3+1]*k+.18*dt;
@@ -2231,13 +2243,44 @@ function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
 
 // route, reprise de zéro (15/12/2026, demande de Cyril : « simplifie au maximum l'aspect de la route ») : 8,2 m de large (u), 26 m de long (v).
 // Chaussée unie : une seule texture de 128 × 256 px par type de marquage (couleur plate, accotements, traits blancs), aucun grain, relief ni calcul par pixel.
-function roadTexS(mode){const W=128,H=256,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
+function roadTexS(mode){const W=256,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W/8.2,my=H/26;
  if(mode===3)return gravelTex();
- g.fillStyle='rgb(128,121,105)';g.fillRect(0,0,W,H);// accotements
- g.fillStyle='rgb(77,78,82)';g.fillRect(.55*mx,0,(7.65-.55)*mx,H);// chaussée
- g.fillStyle='rgb(236,234,224)';const paint=(u0,wm,v0,lm)=>g.fillRect(u0*mx,v0*my,Math.max(2,wm*mx),lm*my);
+ return asphaltTex(k,g,mode,W,H,mx,my)}
+// asphalte : une seule texture dessinée au lancement (aucun calcul par image) : accotements avec gravillons et herbe, bord irrégulier, taches de vieillissement,
+// bandes de roulement un peu polies avec trace d'huile au milieu de chaque file, rapiéçages, joints de goudron, grain fin, marquages usés ; se raccorde en hauteur
+function asphaltTex(k,g,mode,W,H,mx,my){const rn=pthRng(mode*7919+13579),xl=.55*mx,xr=7.65*mx;
+ g.fillStyle='rgb(122,116,100)';g.fillRect(0,0,W,H);// accotements
+ pthBlobs(g,H,rn,40,0,W,'rgba(150,140,118,',10,28,2,.12,.3);pthBlobs(g,H,rn,40,0,W,'rgba(92,86,72,',10,28,2,.12,.3);
+ pthDabs(g,H,rn,420,0,xl,['rgba(170,158,132,.9)','rgba(110,100,82,.9)','rgba(200,190,164,.8)'],.6,1.5,.8,'rgba(50,44,34,.35)');
+ pthDabs(g,H,rn,420,xr,W,['rgba(170,158,132,.9)','rgba(110,100,82,.9)','rgba(200,190,164,.8)'],.6,1.5,.8,'rgba(50,44,34,.35)');
+ pthBlades(g,H,rn,260,0,.22*mx,['rgba(96,112,60,.9)','rgba(122,134,76,.85)','rgba(70,84,46,.9)'],2,5);pthBlades(g,H,rn,260,W-.22*mx,W,['rgba(96,112,60,.9)','rgba(122,134,76,.85)','rgba(70,84,46,.9)'],2,5);
+ // chaussée, bord légèrement effrité
+ for(let y=0;y<H;y+=2){const a=pthEdge(H,y,.9,.05*mx),b=pthEdge(H,y,3.7,.05*mx);g.fillStyle='rgb(77,78,82)';g.fillRect(xl+a,y,xr+b-(xl+a),2.2)}
+ // vieillissement : grandes taches plus claires ou plus sombres
+ pthBlobs(g,H,rn,46,xl,xr,'rgba(118,120,128,',20,64,2.4,.05,.13);pthBlobs(g,H,rn,46,xl,xr,'rgba(44,44,48,',20,64,2.4,.07,.16);
+ // bandes de roulement : légèrement polies, trace d'huile et de gomme au milieu de chaque file
+ for(const c of[2.2,6.0]){for(const d of[-.8,.8]){g.fillStyle='rgba(124,126,134,.07)';g.fillRect((c+d-.28)*mx,0,.56*mx,H)}
+  g.fillStyle='rgba(30,30,34,.07)';g.fillRect((c-.16)*mx,0,.32*mx,H)}
+ for(let n=0;n<18;n++){const c=rn()<.5?2.2:6.0,y=rn()*H,l=14+rn()*40;pthWrap(H,y,l,yy=>{const gr=g.createLinearGradient(0,yy-l,0,yy+l);gr.addColorStop(0,'rgba(20,20,24,0)');gr.addColorStop(.5,'rgba(20,20,24,.18)');gr.addColorStop(1,'rgba(20,20,24,0)');g.fillStyle=gr;g.fillRect((c-.22)*mx,yy-l,.44*mx,2*l)})}
+ // rapiéçages : rectangles de ton différent entourés d'un joint de goudron
+ g.lineWidth=1;for(let n=0;n<3;n++){const w=(1.4+rn()*3)*mx,h=(1.2+rn()*3.2)*my,x=xl+rn()*(xr-xl-w),y=30+rn()*(H-60-h);
+  g.fillStyle=rn()<.5?'rgba(34,34,38,.12)':'rgba(112,114,122,.08)';g.fillRect(x,y,w,h);g.strokeStyle='rgba(18,18,22,.22)';g.strokeRect(x,y,w,h)}
+ // fissures et joints transversaux, joint longitudinal au milieu
+ g.strokeStyle='rgba(22,22,26,.34)';for(let n=0;n<5;n++){const y=14+rn()*(H-28),x0=xl+rn()*(xr-xl)*.3,x1=xr-rn()*(xr-xl)*.3;g.beginPath();g.moveTo(x0,y);
+  for(let t=1;t<=8;t++){g.lineTo(x0+(x1-x0)*t/8,y+(rn()-.5)*5)}g.stroke()}
+ if(mode>=1){g.strokeStyle='rgba(30,30,34,.16)';g.beginPath();for(let y=0;y<=H;y+=8){const x=4.1*mx+pthEdge(H,y,5.1,.04*mx);y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ // grain fin et gravillons
+ for(let n=0;n<7000;n++){const x=xl+rn()*(xr-xl),y=rn()*H;g.fillStyle=rn()<.5?'rgba(150,152,160,.22)':'rgba(24,24,28,.26)';g.fillRect(x,y,1,1)}
+ pthDabs(g,H,rn,380,xl,xr,['rgba(150,152,158,.5)','rgba(104,104,110,.5)','rgba(54,54,58,.5)'],.5,1.1,.9,null);
+ // poussière et gravillons au bord de la chaussée
+ pthBlobs(g,H,rn,30,xl-2,xl+8,'rgba(150,142,120,',5,12,2,.08,.2);pthBlobs(g,H,rn,30,xr-8,xr+2,'rgba(150,142,120,',5,12,2,.08,.2);
+ pthDabs(g,H,rn,260,xl-2,xl+10,['rgba(190,180,154,.8)','rgba(130,120,100,.8)'],.5,1.3,.8,null);pthDabs(g,H,rn,260,xr-10,xr+2,['rgba(190,180,154,.8)','rgba(130,120,100,.8)'],.5,1.3,.8,null);
+ // marquages (usés ensuite par de petits éclats d'enrobé)
+ g.fillStyle='rgb(236,234,224)';const mk=[],paint=(u0,wm,v0,lm)=>{const x=u0*mx,w=Math.max(2,wm*mx),y=v0*my,h=lm*my;g.fillRect(x,y,w,h);mk.push([x,y,w,h])};
  if(mode<2)for(const v0 of[0,13])paint(4.1-.075,.15,v0,3);// ligne médiane (3 m tous les 13 m)
  if(mode===0)for(const v0 of[0,6.5,13,19.5]){paint(.8,.15,v0,3);paint(7.25,.15,v0,3)}// rives
+ for(const[x,y,w,h]of mk){for(let n=0;n<Math.max(20,w*h*.05|0);n++){g.fillStyle=rn()<.7?'rgba(77,78,82,.65)':'rgba(190,188,178,.5)';g.fillRect(x+rn()*w,y+rn()*h,1+(rn()<.2?1:0),1+(rn()<.2?1:0))}
+  g.fillStyle='rgba(40,40,44,.12)';g.fillRect(x,y,w,h*.1)}
  return k}
 // ===== chemins : textures dessinées une seule fois (aucun coût par image) =====
 // générateur pseudo-aléatoire fixe et dessin « enroulé » en hauteur (la texture se répète sans raccord)
@@ -2271,7 +2314,7 @@ function gravelTex(){const W=256,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),mx=W
  return k}
 // chemins et sentiers des autres routes : un atlas 256 × 512 (colonnes : 0–63 enrobé, 64–159 chemin, 160–255 sentier)
 function pathAtlas(){const W=256,H=512,k=mkCanvas(W,H),g=k.getContext('2d'),rn=pthRng(97531);
- g.fillStyle='rgb(80,90,54)';g.fillRect(0,0,W,H);g.fillStyle='rgb(77,78,82)';g.fillRect(0,0,56,H);
+ g.fillStyle='rgb(80,90,54)';g.fillRect(0,0,W,H);g.fillStyle='rgb(77,78,82)';g.fillRect(0,0,56,H);pthBlobs(g,H,rn,14,0,56,'rgba(118,120,128,',10,26,2.2,.05,.12);pthBlobs(g,H,rn,14,0,56,'rgba(44,44,48,',10,26,2.2,.07,.15);for(let n=0;n<900;n++){g.fillStyle=rn()<.5?'rgba(150,152,160,.2)':'rgba(24,24,28,.24)';g.fillRect(rn()*56,rn()*H,1,1)}
  // --- chemin (x 64–159) : terre tassée, deux ornières, herbe au milieu et sur les bords
  {const x0=64,w=96;g.save();g.beginPath();g.rect(x0,0,w,H);g.clip();
   pthBlobs(g,H,rn,30,x0,x0+w,'rgba(116,128,72,',14,34,2.2,.25,.5);pthBlobs(g,H,rn,24,x0,x0+w,'rgba(58,72,40,',12,30,2.2,.2,.4);
