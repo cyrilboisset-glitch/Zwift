@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='18/12/2026 · dt';const ERRL=[];
+const VCT_VER='20/12/2026 · du';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1891,12 +1891,12 @@ void main(){vec3 d=normalize(vD);float h=d.y;vec3 c;
  if(h<-.02)c=mix(uHor,uHor*.62,clamp(-h*3.,0.,1.));
  else{float hp=max(h,0.),cs=dot(d,uSun),csp=max(cs,0.);
   vec2 dh=d.xz/max(length(d.xz),1e-4),sh=uSun.xz/max(length(uSun.xz),1e-4);float az=dot(dh,sh),sd=az*.5+.5,an=max(-az,0.);
-  c=mix(uHor,uTop,pow(hp,.45));
-  c*=1.-.13*uDay*(1.-cs*cs)*smoothstep(.05,.6,hp);
+  c=mix(uHor,uTop,pow(hp,.4));
+  c*=1.-.13*uDay*(1.-cs*cs)*smoothstep(.05,.6,hp)+.0;c*=1.-.1*uDay*smoothstep(.4,1.,hp);
   float mie=.4224/pow(1.5776-1.52*cs,1.5);
   c+=uGlow*(pow(csp,6.)*.35+pow(csp,48.)*.55)*(1.-.6*uNight)+uGlow*mie*.006*(.4+exp(-hp*4.));
   c+=uGlow*exp(-hp*4.5)*sd*sd*sd*uTw*.8;
-  c=mix(c,uHor*1.08,exp(-hp*14.)*.55);
+  c=mix(c,uHor*1.1,exp(-hp*11.)*.6);
   float tw=uTw*an;c=mix(c,vec3(.13,.16,.3)*(.45+.55*uDay),tw*exp(-hp*16.)*.75);
   c+=vec3(.5,.22,.3)*tw*exp(-pow((hp-.12)*10.,2.))*.9;
   float sk=smoothstep(.99955,.9998,cs);
@@ -1926,17 +1926,31 @@ const cloudMat=new T.ShaderMaterial({uniforms:CLU,transparent:true,depthWrite:fa
  vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform float uT,uCov;uniform vec3 uSun,uLit,uShade,uHor,uCam;uniform sampler2D tN;varying vec3 vW;
  float n(vec2 p){return texture2D(tN,p).g;}
- void main(){vec2 p=vW.xz*.000045+vec2(uT*.0012,uT*.0005);
+ // (20/12/2026 · du) nuages plus contrastés et plus profonds : bords nets, base sombre sous les masses épaisses, liseré d'argent vers le soleil, brume progressive avec la distance, voile de cirrus plus haut (2 lectures de texture de plus)
+ void main(){vec3 vd=normalize(vW-uCam),sn=normalize(uSun);float sd=max(dot(vd,sn),0.);
+  float ca=0.;vec3 cc=uLit;
+  if(vd.y>.04){float t=(vW.y+3600.-uCam.y)/vd.y;vec2 r=uCam.xz+vd.xz*t;vec2 pc=vec2(r.x*.000017,r.y*.00009)+vec2(uT*.0008,uT*.0001);
+   float g=n(pc)*.62+n(pc*2.3+.5)*.38;ca=smoothstep(.56,.82,g)*.3*smoothstep(.04,.24,vd.y);
+   cc=mix(uShade*1.2,uLit,.8)+uLit*pow(sd,6.)*.7;cc=mix(uHor,cc,smoothstep(.04,.4,vd.y));}
+  vec2 p=vW.xz*.000045+vec2(uT*.0012,uT*.0005);
   float f=n(p)*.5+n(p*2.07+.3)*.27+n(p*4.3+.7)*.15+n(p*9.1+.1)*.08;
-  float a=smoothstep(uCov,uCov+.22,f);if(a<.01)discard;
-  float th=smoothstep(uCov,uCov+.45,f);
-  vec2 q=p+uSun.xz*.004;float fl=n(q)*.5+n(q*2.07+.3)*.27+n(q*4.3+.7)*.15+n(q*9.1+.1)*.08;
-  float lit=clamp(.55+(f-fl)*6.,0.,1.);
-  vec3 c=mix(uShade,uLit,lit*(1.-th*.45));
-  {vec3 vd=normalize(vW-uCam);float fs=pow(max(dot(vd,normalize(uSun)),0.),10.);c+=uLit*fs*(1.-th)*1.1+uLit*pow(max(dot(vd,normalize(uSun)),0.),3.)*.12;}
-  float dist=length(vW.xz-uCam.xz);float fa=1.-smoothstep(9000.,26000.,dist);
-  c=mix(uHor,c,fa*.85+.15);
-  gl_FragColor=vec4(c,a*fa*.92);
+  float a=smoothstep(uCov,uCov+.15,f);
+  if(a<.01&&ca<.01)discard;
+  vec3 c=cc;float al=0.;
+  if(a>=.01){
+   float th=smoothstep(uCov,uCov+.4,f);
+   vec2 q=p+uSun.xz*.004;float fl=n(q)*.5+n(q*2.07+.3)*.27+n(q*4.3+.7)*.15+n(q*9.1+.1)*.08;
+   float lit=clamp(.5+(f-fl)*10.,0.,1.);
+   c=mix(uShade*.7,uLit*1.04,lit);
+   c=mix(c,uShade*.5,th*.55*(1.-lit));
+   c*=1.-.3*th*smoothstep(.3,1.,sd)*(1.-lit*.5);
+   float ed=1.-th;
+   c+=uLit*(pow(sd,8.)*ed*1.5+pow(sd,3.)*.1+ed*lit*.14);
+   float dist=length(vW.xz-uCam.xz);
+   c=mix(c,uHor,smoothstep(2500.,16000.,dist)*.65);
+   al=a*(1.-smoothstep(9000.,26000.,dist))*.95;}
+  float tot=al+ca*(1.-al);if(tot<.01)discard;
+  gl_FragColor=vec4((c*al+cc*ca*(1.-al))/tot,tot);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
  }`});
@@ -1989,13 +2003,13 @@ function skyUpdate(lat,lon){const d=new Date(),D=Math.PI/180,doy=(d-new Date(d.g
   const a0=1.025+.045*GLD-.03*wM+.012*wA-.02*mid+.02*wT,a1=1.005+.012*GLD+.005*wM-.004*mid-.012*wT,a2=.975-.05*GLD+.045*wM-.015*wA+.012*mid+.045*wT;
   GRD.t=[a0+(.97-a0)*nn,a1+(.99-a1)*nn,a2+(1.04-a2)*nn];GRD.s=.03*wM+.02*wA+.015*wT;
   GRD.sh=[.88+.02*wM,.95+.02*wM,1.12-.02*wA];GRD.hi=[1.1-.06*wM+.05*wA-.05*mid,1.02,.88+.06*wM-.05*wA+.07*mid]}
- SKYU.uTop.value.copy(top);SKYU.uHor.value.copy(hz);SKYU.uGlow.value.copy(GLW).lerp(COL(0xfff1d0),t2*.7).multiplyScalar(sm(-11,-1,ELEV));SKYU.uSunI.value=sm(-3,1,ELEV);SKYU.uNight.value=NIGHT;SKYU.uDay.value=t2;SKYU.uTw.value=sm(-9,-1,ELEV)*(1-sm(3,10,ELEV));
+ if(!SPACE.on){top.lerp(COL(0x1a4fb4),.34*t2*(1-GLD));}SKYU.uTop.value.copy(top);SKYU.uHor.value.copy(hz);if(!SPACE.on)SKYU.uHor.value.lerp(COL(0xeaf3fb),.14*t2*(1-GLD));SKYU.uGlow.value.copy(GLW).lerp(COL(0xfff1d0),t2*.7).multiplyScalar(sm(-11,-1,ELEV));SKYU.uSunI.value=sm(-3,1,ELEV);SKYU.uNight.value=NIGHT;SKYU.uDay.value=t2;SKYU.uTw.value=sm(-9,-1,ELEV)*(1-sm(3,10,ELEV));
  sc.fog.color.copy(hz).multiplyScalar(.96);if(GLD>0)sc.fog.color.lerp(COL(0xe6b48e),GLD*.3);if(MONT)sc.fog.color.lerp(COL(0xb8b2dc),.14*DAYF);FOG0.copy(sc.fog.color);FOGS.copy(GLW).lerp(COL(0xfff4e0),t2*.6);if(GLD>0)FOGS.lerp(COL(0xffbf6a),GLD*.6);
  const nl=ELEV<1&&MD.y>0;LD.copy(nl?MD:SUN);LD.y=Math.max(.12,LD.y);LD.normalize();
  HL.intensity=.12+.55*DAYF;HL.color.copy(hz).lerp(COL(0xd8e8ff),.55);if(GLD>0){HL.color.lerp(COL(0xb0b6e6),GLD*.3);HL.intensity+=.1*GLD}
  SUNL.intensity=nl?.22*sm(0,.15,MD.y):1.7*t2+.35*t1*(1-t2);if(MONT&&!nl){SUNL.intensity*=MTN.sun;HL.intensity*=MTN.hl}// (14/12/2026 · dh) Montagne : lumière directe plus forte, ciel moins éclairant = plus de contraste
  SUNL.color.setHex(nl?0x8fa8ff:0xfff0d8).lerp(GLW,gl*.7);if(GLD>0&&!nl){SUNL.color.lerp(COL(0xffad4c),GLD*.65);SUNL.intensity*=1+.35*GLD}
- CLU.uLit.value.copy(COL(0xffffff)).lerp(GLW,gl*.8).multiplyScalar(.25+.8*DAYF);CLU.uShade.value.copy(COL(0x8e9cb0)).lerp(COL(0x9a6a60),gl*.5).multiplyScalar(.2+.75*DAYF);
+ CLU.uLit.value.copy(COL(0xffffff)).lerp(GLW,gl*.8).multiplyScalar(.25+.8*DAYF);CLU.uShade.value.copy(COL(0x7d8ba4)).lerp(COL(0x9a6a60),gl*.5).multiplyScalar(.2+.75*DAYF);
  CLU.uCov.value=MONT?.46:.52;if(MONT&&!SPACE.on)SKYU.uTop.value.lerp(COL(0x1d4fb0),.3*t2*(1-GLD));// (14/12/2026 · dh) Montagne : ciel plus profond, plus de nuages
  STU.uO.value=1-t1;SKYU.uMI.value=sm(-.05,.12,MD.y)*NIGHT*(1-Math.cos(6.283*age))/2;moon.visible=MD.y>-.04;moon.material.opacity=1-DAYF*.72;
  if(Math.abs(age-MA)>.01){MA=age;const k=document.createElement('canvas');k.width=k.height=256;const g=k.getContext('2d'),f=(1-Math.cos(6.283*age))/2;
