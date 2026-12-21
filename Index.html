@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='21/12/2026 · dv';const ERRL=[];
+const VCT_VER='22/12/2026 · dw';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5264,7 +5264,7 @@ function buildBike(pl){const G=new T.Group(),{BB,RA,FA,ST,HT,HB}=BK;let decal=nu
   bo.quaternion.setFromUnitVectors(UP,b.clone().sub(a).normalize());bo.position.add(b.clone().sub(a).normalize().cross(V(1,0,0)).multiplyScalar(.081));add(bo);// sur le tube diagonal, dans le triangle du cadre (avant : dessous)
   {// bouchon, tétine et porte-bidon (17 nov. 2026)
    const ax=b.clone().sub(a).normalize(),c0=bo.position.clone(),at=t=>c0.clone().addScaledVector(ax,t),nz=ax.clone().cross(V(1,0,0));// nz : du tube vers le bidon
-   add(tubeAB(at(.095),at(.118),.03,.022,16,blkM));add(tubeAB(at(.118),at(.136),.011,.009,10,stdM(0xd8dadd,.5,0)));
+   {const bc=add(tubeAB(at(.095),at(.118),.03,.022,16,blkM)),bn=add(tubeAB(at(.118),at(.136),.011,.009,10,stdM(0xd8dadd,.5,0)));G.userData.bid=[bo,bc,bn]}// pièces du bidon, cachées quand le cycliste le prend (drkTick)
    const cm=stdM(0x101113,.45,.3);for(const s2 of[-1,1])add(curveTube([at(-.085).addScaledVector(nz,-.036),at(-.085).add(V(s2*.03,0,0)).addScaledVector(nz,-.012),at(-.02).add(V(s2*.038,0,0)).addScaledVector(nz,.006),at(.045).add(V(s2*.034,0,0)).addScaledVector(nz,.02),at(.062).add(V(s2*.012,0,0)).addScaledVector(nz,.036)],.0034,cm,20));
    add(curveTube([at(-.092).addScaledVector(nz,-.036),at(-.1).addScaledVector(nz,-.01),at(-.1).addScaledVector(nz,.018)],.0036,cm,8))}}
  // roues
@@ -5410,11 +5410,35 @@ function mhBodyGeo(){if(_MHG)return _MHG;const u8=mhUnpack(MHBODY,[[2,3,0,1],[2,
  const h=new Uint32Array(u8.buffer,0,2),n=h[0],ni=h[1];let o=8;const q=new Int16Array(u8.buffer.slice(o,o+n*6));o+=n*6;
  const ix=new Uint16Array(u8.buffer.slice(o,o+ni*2));o+=ni*2;const si=u8.slice(o,o+n*4);o+=n*4;const sw=u8.slice(o,o+n*4);
  const p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=q[i]/1e4;
+ // ouverture du col ajustée sur le cou de la tête (22 déc. 2026) : le bord du maillage (x ±5,9 cm, z −1,4 à +3,9 cm) était plus étroit que le cou (z −1,4 à +7 cm) :
+ // le tube du cou traversait le buste au ras du bord (surfaces presque confondues : dents noires / peau, fentes). Le bord prend la section du cou
+ // (un peu plus petite, cachée dans le cou) et l'effet s'estompe vers les épaules.
+ for(let i=0;i<n;i++){const y=p[i*3+1];if(y<1.545)continue;const x=p[i*3],z=p[i*3+2],u=x/.059,v=(z-.0125)/.0265,r0=Math.hypot(u,v);if(r0<1e-4)continue;
+  const w0=1-clamp((r0-1)/2.2,0,1),wy=clamp((y-1.545)/.03,0,1),k=w0*w0*(3-2*w0)*wy*wy*(3-2*wy);if(k<=0)continue;
+  const nx=.0515*r0*u/r0,nz=.028+.0395*r0*v/r0;p[i*3]=x+(nx-x)*k;p[i*3+2]=z+(nz-z)*k}
  const w=new Float32Array(n*4);for(let i=0;i<n*4;i++)w[i]=sw[i]/255;
  const ps=new Float32Array(n*2);for(let i=0;i<n;i++){const b=si[i*4];ps[i*2]=b>=BI.thL&&b<=BI.ftR?1:0;ps[i*2+1]=b>=BI.uaL?1:0}// (jambe, bras) interpolés séparément
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(ix,1));
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(Array.from(si),4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4));g.setAttribute('aPS',new T.BufferAttribute(ps,2));
  g.computeVertexNormals();g.userData.mh=1;return _MHG=g}
+// col du maillot en volume (22 déc. 2026, « trous énormes au niveau du cou ») : le tube du cou de la tête traversait le buste presque à plat sur le côté du cou :
+// la limite peau / col noir peint se découpait en dents de 1 à 2 cm (triangles du maillage). Maintenant un col debout (cône évasé en bas, anneau creux en haut)
+// recouvre cette jonction : sa base est enfoncée sous la peau du buste, son haut entoure le cou à 6 mm. Même squelette que le corps (poids copiés du sommet le plus proche).
+var _COLG=null;
+function collarGeo(bgeo){if(_COLG)return _COLG;const NS=40,cx=0,cz=.02;
+ // [y, demi-largeur x, demi-profondeur z] de la paroi extérieure, puis du pli du haut et de la paroi intérieure
+ const out=[[1.535,.086,.058],[1.547,.082,.06],[1.557,.079,.062],[1.566,.076,.064],[1.574,.073,.066]],inn=[[1.576,.067,.062],[1.571,.067,.062],[1.558,.071,.062],[1.545,.077,.062]];
+ const rings=out.concat(inn),pos=[],idx=[];
+ for(const[y,rx,rz]of rings)for(let k=0;k<NS;k++){const a=k/NS*Math.PI*2;pos.push(cx+rx*Math.sin(a),y,cz+rz*Math.cos(a))}
+ for(let r=0;r<rings.length-1;r++)for(let k=0;k<NS;k++){const a=r*NS+k,b=r*NS+(k+1)%NS,c=(r+1)*NS+k,d=(r+1)*NS+(k+1)%NS;idx.push(a,c,b,b,c,d)}
+ const bp=bgeo.attributes.position.array,bi=bgeo.attributes.skinIndex.array,bw=bgeo.attributes.skinWeight.array,C=[];
+ for(let j=0;j<bp.length/3;j++)if(bp[j*3+1]>1.5&&Math.hypot(bp[j*3],bp[j*3+2]-.03)<.17)C.push(j);
+ const n=pos.length/3,si=new Array(n*4).fill(0),sw=new Array(n*4).fill(0);
+ for(let i=0;i<n;i++){let bj=-1,bd=9;for(const j of C){const d=(bp[j*3]-pos[i*3])**2+(bp[j*3+1]-pos[i*3+1])**2+(bp[j*3+2]-pos[i*3+2])**2;if(d<bd){bd=d;bj=j}}
+  if(bj<0)continue;for(let k=0;k<4;k++){si[i*4+k]=bi[bj*4+k];sw[i*4+k]=bw[bj*4+k]}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.computeVertexNormals();return _COLG=g}
+var _COLM=null;
+function collarMat(){return _COLM||(_COLM=new T.MeshStandardMaterial({color:0x17181c,roughness:.86,metalness:0,side:T.DoubleSide}))}
 const RMH={uSkin:{value:new T.Color().setRGB(SKIN[0],SKIN[1],SKIN[2])}};
 // matière du vrai corps : la zone (maillot, manche, cuissard, peau, chaussette, gant) est calculée pour chaque pixel à partir de la
 // position au repos (bords nets), puis lue dans la texture du maillot (jerseyCanvas, même disposition qu'avant)
@@ -5426,7 +5450,7 @@ function riderMatMH(tex){
    .replace('#include <map_fragment>',`{vec3 p=vBP;gPt=vPS.x>.5&&vPS.x>=vPS.y?1.:vPS.y>.5?2.:0.;float pt=gPt;vec2 uv;float sk=0.;
  if(pt!=1.&&vPS[0]<.01&&vPS[1]>.002&&vPS[1]<.998&&p.y>1.3&&p.y<1.6){float yy=p.y-1.46;pt=abs(p.x)>.19-.054*yy-.099*p.z-6.03*yy*yy-6.24*p.z*p.z-4.09*yy*p.z?2.:0.;gPt=pt;}// couture d'emmanchure lisse (16 nov. 2026) : dans les seuls triangles à cheval buste / bras, limite = surface ajustée sur la couture du maillage (écart moyen 5 mm) au lieu du bord des triangles en escalier
  float aT=atan(p.x,p.z),tu1=mod(aT+1.5708,6.28318),tu2=mod(aT+4.7124,6.28318);vec2 tdx1=vec2(dFdx(tu1),dFdx(p.y)),tdx2=vec2(dFdx(tu2),dFdx(p.y)),tdy1=vec2(dFdy(tu1),dFdy(p.y)),tdy2=vec2(dFdy(tu2),dFdy(p.y));
- float rN=length(vec2(p.x,(p.z-.02)*1.1)),cl=1.548+.03*smoothstep(.05,.1,rN);if(pt<.5&&p.y>1.572&&rN<.075){uv=vec2(.9375,.94);sk=1.;}else if(pt<.5&&p.y>cl-.022&&rN<.095){uv=vec2(.5,.99);}// col rond (20 nov. 2026)
+ float rN=length(vec2(p.x,(p.z-.02)*1.1)),cl=1.548+.03*smoothstep(.05,.1,rN);if(pt<.5&&p.y>1.572&&rN<.055){uv=vec2(.9375,.94);sk=1.;}else if(pt<.5&&p.y>cl-.022&&rN<.088){uv=vec2(.5,.99);}// col rond (20 nov. 2026) ; sous le col en volume (collarGeo, 22 déc. 2026) le buste reste noir : la jonction col / buste est noir sur noir
  else if(pt<.5){{float u1=tu1;{float cc=u1<3.14159?1.5708:4.7124;u1=cc+(u1-cc)*mix(1.,.42,smoothstep(1.33,1.4,p.y));}// épaules et haut du dos : les panneaux latéraux sombres s'arrêtent sous l'épaule (17 nov. 2026)
    uv=vec2(u1/6.28318*.75,clamp((p.y-.86)/.785,.005,(1.535-.86)/.785));vec2 dx1=tdx1,dx2=tdx2,dy1=tdy1,dy2=tdy2;
    bool w2=abs(dx1.x)+abs(dy1.x)>abs(dx2.x)+abs(dy2.x);vec2 dx=w2?dx2:dx1,dy=w2?dy2:dy1;gDx=vec2(dx.x/6.28318*.75,dx.y/.785);gDy=vec2(dy.x/6.28318*.75,dy.y/.785);}}
@@ -5494,6 +5518,7 @@ function makeRiderInst(o){o=o||{};const R=new T.Group();R.rotation.order='YXZ';
  const mat=new T.MeshStandardMaterial({map:o.tex||RTX,vertexColors:true,roughness:.62,metalness:0});
  mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=mix(1.,.72,step(.75,vUv.x)*step(vUv.y,.5));')};
  const bgeo=o.simple?bodyGeo(false):mhBodyGeo(),body=new T.SkinnedMesh(bgeo,o.simple?mat:riderMatMH(o.tex||RTX));body.add(root);body.bind(new T.Skeleton(bones,inv));body.castShadow=true;body.receiveShadow=true;body.frustumCulled=false;R.add(body);
+ if(!o.simple){const cm=new T.SkinnedMesh(collarGeo(bgeo),collarMat());cm.bind(body.skeleton,body.bindMatrix);cm.frustumCulled=false;cm.receiveShadow=true;R.add(cm)}
  const head=o.simple?npcHead(o.helmet||0xf4f5f7):headParts(KM);bones[BI.head].add(head);
  const shL=shoe(o.simple?null:KM),shR=shoe(o.simple?null:KM);if(o.simple){collapse(shL);collapse(shR)}bones[BI.ftL].add(shL);bones[BI.ftR].add(shR);
  let fg=null;if(!o.simple){const fL=handFingers(1),fR=handFingers(-1);bones[BI.hdL].add(fL);bones[BI.hdR].add(fR);fg=[fL.userData.fing,fR.userData.fing]}
@@ -5554,9 +5579,51 @@ function vicOrbit(){if(CAM.view!==7||!VIC.cs)return;const u=VIC.t/VIC.dur,e=u<.5
 function vicStart(){let u=[];try{u=JSON.parse(localStorage.v3vic||'[]')}catch(e){}if(!Array.isArray(u))u=[];if(u.length>=VICD.length)u=u.slice(-1);const free=VICD.map((_,i)=>i).filter(i=>!u.includes(i)),k=free[Math.floor(Math.random()*free.length)];u.push(k);try{localStorage.v3vic=JSON.stringify(u)}catch(e){}
  if(VIC.on)vicCam(false);RIDER.vs=null;Object.assign(VIC,{on:true,k,t:0});vicCam(true);say('🏆 '+VICN[k]+' !')}
 function cmpWon(){const me=CMP.me;if(CMP.ttt||!me||me.fin==null)return false;return CMP.R.every(r=>r.fin==null||(r.fin-(r.t0||0))>me.fin-.001)}
+// ---- boire quand le coach le dit (22 déc. 2026, demande de Cyril : « il boit quand le coach dit de boire ») ----
+// Déclenché par un message du coach ou du directeur sportif qui parle de boire (crPump). Attend le bon moment (assis, mains sur les cocottes, pas de virage ni de frein),
+// puis : le buste se penche, la main droite va chercher le bidon sur le tube diagonal, le sort, le ramène à la bouche (la tête se rejette en arrière, on boit),
+// le remet et reprend la cocotte. Le bidon du cadre est caché le temps qu'il est en main (un bidon identique est posé dans la main).
+const DRK={on:false,t:0,dur:6.6,pend:0,pe:0,env:0,bot:null,vis:false};
+const DRKRE=/\b(bois|boire|boit)\b|gorgée|hydrat/i;
+const DRK_TH0=Math.atan2(.763,.646),DRK_GRIP=.06;
+function drkStart(){if(DRK.on||typeof RIDER==='undefined'||!RIDER||!RIDER.R||mode==='home'||(typeof VEL!=='undefined'&&VEL.on))return;DRK.pend=10}
+function drkBottle(){const g=new T.Group(),bm=KM.bot,bl=stdM(0x16171a,.5,.1),w=stdM(0xd8dadd,.5,0),sg2=14;
+ const b=new T.Mesh(new T.CylinderGeometry(.036,.036,.19,sg2),bm),c=new T.Mesh(new T.CylinderGeometry(.022,.03,.023,sg2),bl),n=new T.Mesh(new T.CylinderGeometry(.009,.011,.018,10),w);c.position.y=.1065;n.position.y=.127;g.add(b,c,n);g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;return g}
+function drkSet(Rd,held){const bid=Rd.bike&&Rd.bike.G&&Rd.bike.G.userData.bid;if(bid&&DRK.vis!==held){bid.forEach(o=>o.visible=!held);DRK.vis=held}if(DRK.bot)DRK.bot.visible=held}
+function drkEnd(Rd){DRK.on=false;DRK.t=0;DRK.pe=0;DRK.env=0;drkSet(Rd,false);Rd.dln=Rd.dhu=0}
+function drkTick(Rd,dt,st){
+ if(DRK.pend>0&&!DRK.on){DRK.pend-=dt;
+  const ok=!VIC.on&&!Rd.vc&&Rd.up<.05&&Rd.tf<.35&&(Rd.ttb||0)<.4&&!st.stand&&!(st.brk>.05)&&!st.cov&&Math.abs(Rd.ca||0)<.1&&Math.abs(Rd.bl||0)<.12&&!Rd.sha&&(st.v||0)>1.5;
+  if(ok){DRK.pend=0;DRK.on=true;DRK.t=0;if(!DRK.bot)DRK.bot=drkBottle();if(DRK.bot.parent!==Rd.R)Rd.R.add(DRK.bot)}}
+ if(!DRK.on)return;
+ // gêne en cours de route (on se lève, virage, frein) : retour direct vers la cocotte
+ if(DRK.t<4.3&&(st.stand||Rd.up>.05||st.brk>.3||Math.abs(Rd.ca||0)>.3||VIC.on))DRK.t=4.3;
+ DRK.t+=dt;const t=DRK.t,sm1=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+ const p=t<1?0:t<1.9?sm1(1,1.9,t):t<4.3?1:t<5.2?1-sm1(4.3,5.2,t):0;
+ DRK.pe=p;DRK.env=sm1(0,.7,t)*(1-sm1(5.5,6.4,t));
+ drkSet(Rd,t>=1&&t<5.5);
+ // buste : se penche pour atteindre le bidon (≈ 12 cm plus bas), se redresse quand le bidon est à la bouche ; tête rejetée en arrière pendant qu'on boit, petites gorgées
+ Rd.dln=-.28*DRK.env*(1-.85*p);Rd.dhu=(.5*p*p+.05*p*Math.sin(t*5.5)*(t>2.2&&t<4.1?1:0))*DRK.env;
+ if(t>=DRK.dur)drkEnd(Rd)}
+// main droite : cible = position sur le bidon (cadre) → bouche ; renvoie le poids (0..1) du bras
+const _dm=V(),_dy=V(),_dz=V(),_da=V(),_dc=V(),_dh=V(),_dr=V(),_dq=new T.Quaternion();
+function drkArm(Rd,hand,wrist,sh,look,head){if(!DRK.on)return 0;const w=DRK.env;if(w<.002)return 0;
+ _dy.copy(look).normalize();_dz.set(0,-_dy.z,_dy.y);_dm.copy(head).addScaledVector(_dy,.02).addScaledVector(_dz,.125);// bouche, dans le repère de la tête
+ _da.copy(_dy).multiplyScalar(-.5).addScaledVector(_dz,-.85).normalize();// axe du bidon (base → tétine) quand on boit : tétine dans la bouche, bidon presque horizontal
+ let thD=Math.atan2(_da.y,_da.z);while(thD<DRK_TH0)thD+=6.2832;
+ const p=DRK.pe,e=p*p*(3-2*p),th=DRK_TH0+(thD-DRK_TH0)*e,ax=_dr.set(0,Math.sin(th),Math.cos(th));
+ const Hr=_dh.set(-.015,.6,.21),Hm=_dc.copy(_dm).addScaledVector(_da,-(DRK_GRIP+.016));// grip sur le bidon (rack) puis au bord de la bouche
+ const arc=Math.sin(Math.PI*p);_dq.set(0,0,0,1);
+ const tx=Hr.x+(Hm.x-Hr.x)*e,ty=Hr.y+(Hm.y-Hr.y)*e+.04*arc,tz=Hr.z+(Hm.z-Hr.z)*e+.06*arc;
+ // la main quitte la cocotte (w) pour aller sur le bidon
+ hand.set(hand.x+(tx-hand.x)*w,hand.y+(ty-hand.y)*w,hand.z+(tz-hand.z)*w);
+ _cvq.copy(sh).sub(hand).normalize().multiplyScalar(.1);wrist.copy(hand).add(_cvq);
+ // bidon en main : centre = main − 6 cm sur l'axe
+ if(DRK.bot){DRK.bot.position.set(hand.x*e+0*(1-e),hand.y-DRK_GRIP*ax.y,hand.z-DRK_GRIP*ax.z);DRK.bot.position.x=lerp(0,hand.x,e);DRK.bot.quaternion.setFromUnitVectors(UP,ax)}
+ return w}
 function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, lean}
  Rd=Rd||RIDER;_RD=Rd;const bk=Rd.bike;if(!Rd.R)return;
- if(Rd===RIDER){if(VIC.on){VIC.dt=dt;VIC.t+=dt;vicOrbit();if(VIC.t>VIC.dur){VIC.on=false;vicCam(false)}}vicBody(Rd);Rd.vc=(VIC.on||(Rd.vs&&(Rd.vs[0].w>.003||Rd.vs[1].w>.003)))?1:0}
+ if(Rd===RIDER){if(VIC.on){VIC.dt=dt;VIC.t+=dt;vicOrbit();if(VIC.t>VIC.dur){VIC.on=false;vicCam(false)}}vicBody(Rd);Rd.vc=(VIC.on||(Rd.vs&&(Rd.vs[0].w>.003||Rd.vs[1].w>.003)))?1:0;try{drkTick(Rd,dt,st)}catch(e){DRK.on=false;DRK.pend=0;Rd.dln=Rd.dhu=0}}
  // phase du pédalier (angle 0 = manivelle droite en haut, croissant = sens de marche)
  const cs=st.cside||0,pedaling=!st.coast&&st.cad>5&&!cs;if(cs)Rd.cs=cs;Rd.ca=(Rd.ca||0)+((cs?1:0)-(Rd.ca||0))*Math.min(1,dt*3);Rd.bl=(Rd.bl||0)+((st.blean||0)-(Rd.bl||0))*Math.min(1,dt*8);
  if(pedaling){Rd.th+=st.cad/60*6.2832*dt;Rd.coast=Math.max(0,Rd.coast-dt*3)}
@@ -5593,13 +5660,13 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  const ph2=2*(th-2.4),sway=(1-.6*cm)*pk*(-uR*.035*Math.sin(th-.2)-(1-sf)*(.005+.006*hard)*Math.sin(th)),bob=(1-.5*cm)*pk*(-Math.cos(ph2)*.022*uR+Math.sin(2*th)*(.004+.003*hard)*(1-sf));
  const hip=_tmp.set(sway,lerp(1.035-.008*hard,1.075,sf)-tf*.02-ttP*.012+bob,lerp(-.175+.022*hard-.022*climb,-.03,sf)-tf*.02+ttP*.085+pk*uR*.012*Math.cos(ph2));if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));{const bp=(Rd.bP||0)*(1-sf);hip.z-=bp*.026;hip.y-=bp*.005}/* freinage (ct) : le poids recule, les bras se tendent */// assis : le bassin reste sur la selle qui penche
  // dos : angle et position des épaules
- const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,uT)+(Rd.vln||0)*.55+Math.sin(th*2)*(.012+.01*hard)*pk*(1-.8*cm),d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
+ const beta=lerp(lerp(lerp(.66-.07*hard+.08*climb,.4,tf),.24,ttf),.64,uT)+(Rd.vln||0)*.55+(Rd.dln||0)+Math.sin(th*2)*(.012+.01*hard)*pk*(1-.8*cm),d=V(0,Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
  const rockA=-(uR*.1+.016+.03*hard)*Math.sin(th-.15)*pk*(1-.7*cm);_lat.set(Math.cos(rockA),Math.sin(rockA)*.6,0).normalize();
  const segL=[0,.17,.34,.53,.61];for(let k=0;k<5;k++){const s2=Math.min(segL[k],.55),b=.045*Math.sin(Math.PI*Math.min(1,s2/.53));_spn[k].copy(hip).addScaledVector(d,s2).addScaledVector(nrm,b).addScaledVector(_lat,0)}
  _spn[4].copy(_spn[3]).add(V(0,lerp(Rd.body&&Rd.body.geometry.userData.mh?.046:.07,-.03,ttf),lerp(.03,.13,ttf)));// chrono : tête avancée et basse entre les épaules (cou tendu vers l'avant)// vrai corps : tête 2,4 cm plus bas (cou moins long)
  setBone(BI.pelvis,_spn[0],_t1.copy(_spn[1]).sub(_spn[0]),_lat);setBone(BI.spine,_spn[1],_t1.copy(_spn[2]).sub(_spn[1]),_lat);setBone(BI.chest,_spn[2],_t1.copy(_spn[3]).sub(_spn[2]),_lat);
  // tête : regarde la route
- const tfH=Rd.tf*(1-uHd)*(1-ttH),look=V(st.steer*.4+(Rd.vhs||0),lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH)+(Rd.vhu||0),lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
+ const tfH=Rd.tf*(1-uHd)*(1-ttH),look=V(st.steer*.4+(Rd.vhs||0),lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH)+(Rd.vhu||0)+(Rd.dhu||0),lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
  // épaules (attachées au thorax)
  const cb=Rd.bones[BI.chest];_bm.makeRotationFromQuaternion(cb.quaternion);const cx=V().setFromMatrixColumn(_bm,0),cy=V().setFromMatrixColumn(_bm,1),cz=V().setFromMatrixColumn(_bm,2);
  // mains : cocottes (assis), cocottes bras tendus (danseuse), bas du cintre (aéro)
@@ -5621,8 +5688,8 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
   _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttE)).addScaledVector(cy,.13).addScaledVector(cz,-.01+.012*pa);
   const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;{const bh=Rd.bR*(1-tth);hand.z+=bh*lerp(BHK.hz,BHK.dz,tfh);hand.y+=bh*lerp(BHK.hy,BHK.dy,tfh)}const fu=FID.k===k?fidB:0;hand.y+=.016*fu;hand.z-=.011*fu;hand.x+=.004*fu;{const w=1-tth,u0=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,es=u0>=0?sm(0,.3,u0)*(1-sm(.62,1,u0)):0;hand.x+=lerp(HG.ox,HG.dox,tfh)*w;hand.y+=lerp(HG.oy,HG.doy,tfh)*w-.014*es*(1-.6*cm);hand.z+=lerp(HG.oz,HG.doz,tfh)*w+.006*es}/* vitesse : la main descend un peu pour que l'index atteigne le bouton */hand.x*=s2;hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
   const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tfh),.03,tth)+.02*arc,lerp(lerp(-.09,-.055,tfh),-.07,tth)));// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
-  const vw=Rd.vc?vicArm(Rd,k,s2,_sh[k],hand,wrist):0;
-  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));_pole.x+=s2*pa*.9;if(vw>0&&Rd.vs)_pole.lerp(Rd.vs[k].pole,vw);const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
+  const vw0=Rd.vc?vicArm(Rd,k,s2,_sh[k],hand,wrist):0,dw=(DRK.on&&k===1&&Rd===RIDER)?drkArm(Rd,hand,wrist,_sh[k],look,_spn[4]):0,vw=Math.max(vw0,dw);
+  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));_pole.x+=s2*pa*.9;if(vw0>0&&Rd.vs)_pole.lerp(Rd.vs[k].pole,vw0);const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
   // prise « poignée de main » (07/12/2026 · ct2, demande de Cyril) : sur les cocottes (et en bas du cintre) la main est tournée de 90° autour de l'avant-bras,
   // paume vers l'intérieur, pouce à l'intérieur de la cocotte, doigts qui l'entourent par l'avant (avant : main à plat dessus, paume vers le bas) ;
   // la moitié de la rotation est portée par l'avant-bras (pas de poignet tordu) ; rien sur les rallonges de chrono ni pendant une célébration
@@ -9159,7 +9226,8 @@ function cRadio(txt,co){const it={txt,co:!!co,t:performance.now()};
 function crStop(){CRQ.q=[];CRQ.tk++;CRQ.busy=false;clearTimeout(CRQ.t1);clearTimeout(CRQ.th);CRQ.t0=0}
 function crPump(){if(CRQ.busy)return;if(typeof VXO!=='undefined'&&VXO.busy){clearTimeout(CRQ.t1);CRQ.t1=setTimeout(crPump,900);return}
  let it=null;while(CRQ.q.length){const x=CRQ.q.shift();if(performance.now()-x.t<(x.co?9000:14000)){it=x;break}}if(!it)return;
- CRQ.busy=true;const tk=++CRQ.tk,e=cEl('cmr'),clean=it.txt.replace(/<[^>]+>/g,'');clearTimeout(CRQ.th);
+ CRQ.busy=true;const tk=++CRQ.tk,e=cEl('cmr'),clean=it.txt.replace(/<[^>]+>/g,'');clearTimeout(CRQ.th);try{if(DRKRE.test(clean))drkStart()}catch(e){}// le coach dit de boire : le cycliste boit (22 déc. 2026)
+ 
  e.className=it.co?'co':'';e.innerHTML=(it.co?'<b>🎧 Coach</b> · ':'<b>📻 Directeur sportif</b> · ')+it.txt;e.style.display='block';
  let ended=false;const end=()=>{if(ended||CRQ.tk!==tk)return;ended=true;clearTimeout(CRQ.t0);clearTimeout(CRQ.t1);
   CRQ.t1=setTimeout(()=>{if(CRQ.tk!==tk)return;CRQ.busy=false;if(CRQ.q.length)crPump();else CRQ.th=setTimeout(()=>{if(!CRQ.busy)e.style.display='none'},it.co?3500:4500)},400)};
