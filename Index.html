@@ -23,7 +23,7 @@ body.noavg #hud [data-f=avg],body.nozone #zg{display:none!important}#hud.big #zg
 .row{display:flex;gap:8px}.row button{flex:1}
 label{display:flex;gap:8px;align-items:center}label input[type=range]{flex:1}
 #st{font-size:12.5px;color:var(--mut)}
-#pad{display:none;bottom:calc(76px + var(--sb));left:50%;transform:translateX(-50%);gap:8px;padding:5px}
+#pad{display:none;flex-direction:column;align-items:center;bottom:calc(76px + var(--sb));left:50%;transform:translateX(-50%);gap:6px;padding:6px 8px;width:max-content;max-width:calc(100vw - 16px)}#pad .xr{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}#pad #xsl{width:min(210px,40vw)}#pad #xsv{min-width:66px;white-space:nowrap}
 #bot{left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));height:58px;padding:4px 8px}
 body.wkc #bot{height:86px}body.wkc #spz,body.wkc #kmz{bottom:calc(98px + var(--sb))}body.wkc #rw,body.wkc #vw{bottom:calc(98px + var(--sb))}body.wkc #att{bottom:calc(96px + var(--sb))}
 #pfz{position:absolute;right:6px;top:4px;padding:3px 8px;font:700 11px system-ui;border-radius:8px;background:rgba(14,19,26,.75);border:1px solid rgba(255,255,255,.25);color:#fff;z-index:2}
@@ -1060,7 +1060,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
  <div class="row"><button id="bZ">↺ Retour au départ</button><button id="bG" style="display:none">Charger un GPX</button></div><input id="gf" type="file" accept=".gpx" hidden>
  <div id="st"></div>
 </div>
-<div id="pad" class="p"><button id="bl">◀</button><button id="pl">▶ Lecture</button><button id="br">▶</button></div>
+<div id="pad" class="p"><div class="xr"><button id="bl">◀</button><button id="pl">▶ Lecture</button><button id="br">▶</button></div><div class="xr"><button data-x="0">🚀 Vitesse</button><button data-x="1">⚡ FTP</button><input id="xsl" type="range" aria-label="Réglage de l'exploration"><b id="xsv"></b></div></div>
 <div id="bot" class="p"><canvas id="prof"></canvas><button id="pfz" title="Parcours entier / section">⤢ Entier</button></div>
 
 <div id="wkb" class="p"><div id="wi"></div><div id="wi2"></div><div class="row"><button id="mi">−</button><b id="ixv">100%</b><button id="pi">+</button><button id="pz">⏸</button><button id="wsh" title="Raccourcir la séance">⏱</button><button id="qt">✕</button></div></div>
@@ -1070,7 +1070,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
   <div id="s-main" class="scr on"><div class="cards">
    <button class="card" data-go="ride" style="--i:0"><b>Sortie libre</b><span>Tout ton réseau (949 km) · tu choisis ta route aux carrefours · la pente et l'aspiration se ressentent sur le home trainer</span></button>
    <button class="card" data-go="wk" style="--i:1"><b>Entraînement</b><span>Créateur de séance automatique (dont régime brûle-graisses) · séances guidées ERG · test FTP</span></button>
-   <button class="card" data-go="explore" style="--i:2"><b>Exploration</b><span>Parcours le réseau en pilote automatique</span></button>
+   <button class="card" data-go="explore" style="--i:2"><b>Exploration</b><span>Pilote automatique : vitesse choisie, ou FTP et conseils du coach</span></button>
    <button class="card" data-go="hw" style="--i:3"><b>Matériel</b><span>Appairer home trainer et ceinture cardio</span></button></div></div>
   <div id="s-wk" class="scr"><div class="bar"><button class="back" data-b="s-main">←</button><b>Entraînement</b></div><div id="wl"></div></div>
   <div id="s-det" class="scr"><div class="bar"><button class="back" data-b="s-wk">←</button><b id="dt"></b></div><div id="dd"></div><div id="db"></div><button id="gob" class="on">Démarrer</button></div>
@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='28/12/2026 · eb';const ERRL=[];
+const VCT_VER='29/12/2026 · ec';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -6376,7 +6376,7 @@ function nav(m){if(CMP.on&&m!=='ride')cmpStop();const pm=mode,wkn=wk&&wk.n,wkp=w
  if(R2){R2.wkn=wkn;R2.ses=S2;setTimeout(()=>rideEnd(R2),wk||m==='home'?350:50)}else if(S2)setTimeout(()=>mod('Bravo ! 🎉'+sesHTML(S2),[['OK',()=>{}]]),wk||m==='home'?350:50)}
 // ---- interface ----
 $('bC').onclick=connect;$('bHR').onclick=connectHR;$('bHT').onclick=hwtStart;$('bSENS').onclick=sensOpen;$('bPT').onclick=ptOpen;$('bH').onclick=()=>{if(conn)sim(0);nav('home')};
-$('dem').oninput=e=>$('dv').textContent=e.target.value;$('sp').oninput=e=>$('sv').textContent=e.target.value;
+$('dem').oninput=e=>$('dv').textContent=e.target.value;$('sp').oninput=e=>{$('sv').textContent=e.target.value;exfUI()};
 $('pl').onclick=()=>{play=!play;$('pl').textContent=play?'⏸ Pause':'▶ Lecture'};
 $('bZ').onclick=()=>{s=0;v=0;tt=0;done=false;goStart()};$('bG').onclick=()=>$('gf').click();
 $('gf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=new DOMParser().parseFromString(await f.text(),'text/xml');
@@ -6858,7 +6858,7 @@ function roulRender(){const box=document.querySelector('#s-roul .cards');box.inn
  hcard(box,'🗺️ Créer une trace sur la carte','Pose des points sur la carte : l\'itinéraire vélo est calculé, puis roulé en 3D',mrOpen);
  hcard(box,'✨ Créer un parcours','Parcours imaginaire à ta mesure (distance, dénivelé, boucle) à rouler dans le monde 🦖 Aventure',genCourseOpen);
  hcard(box,'📚 Mes parcours',CRS.list.length?CRS.list.length+' parcours importé'+(CRS.list.length>1?'s':''):'Aucun parcours pour l\'instant',crsMenu);
- hcard(box,'🤖 Exploration','Pilote automatique sur le parcours choisi',()=>courseThen(()=>nav('explore'),'exploration'))}
+ hcard(box,'🤖 Exploration','Pilote automatique : à la vitesse choisie, ou à ta FTP en suivant le coach',()=>courseThen(()=>nav('explore'),'exploration'))}
 // ====================== sauvegarde et transfert de progression (27 nov. 2026, demande de Cyril : « tout ce que j'ai fait sur la tablette doit être transféré sur le smartphone ») ======================
 // Fichier .vct (JSON compressé gzip) : toutes les clés localStorage utiles (progression, comptes, parcours, compétition, préférences) + l'historique complet des sorties (IndexedDB « velo3d-rides* »).
 // Trois façons : exporter / partager un fichier, importer un fichier, ou envoyer directement à l'autre appareil quand le cast est connecté (canal de données WebRTC).
@@ -8171,7 +8171,7 @@ const ZG={t:0,z:-1,tz:new Float32Array(7),lt:0};
 function zoneHud(now,on){if(now-ZG.t<150)return;{const h=$('hud'),g=$('gm');if(g&&h){const t=h.offsetTop+h.offsetHeight+6;if(t!==ZG.gt){ZG.gt=t;g.style.top=t+'px'}}}// le bandeau des points se place sous le HUD (sa hauteur dépend des champs choisis)
  const dt=ZG.lt?Math.min(1,(now-ZG.lt)/1000):0;ZG.lt=now;ZG.t=now;document.body.classList.toggle('nozone',!on);if(!on)return;
  const bar=$('zbar');if(!bar.children.length||bar.children.length<8){const B=[0,.55,.75,.9,1.05,1.2,1.5,1.8];bar.innerHTML='';for(let k=0;k<7;k++){const i=document.createElement('i');i.style.setProperty('--w',(B[k+1]-B[k]).toFixed(2));i.style.setProperty('--c',ZN[k][1]);bar.appendChild(i)}const m=document.createElement('em');m.id='zmk';bar.appendChild(m)}
- const r=P3/FTP,z=zi(r);if(REC.on&&v>.5)ZG.tz[z]+=dt;
+ const r=P3/rFTP(),z=zi(r);if(REC.on&&v>.5)ZG.tz[z]+=dt;
  if(z!==ZG.z){ZG.z=z;[...bar.children].forEach((e,k)=>e.classList&&e.tagName==='I'&&e.classList.toggle('on',k===z));const n=ZN[z][2].split(' ');$('zzn').textContent=n[0];$('zzn').style.background=ZN[z][1];$('zzt').textContent=n.slice(1).join(' ');$('zzt').style.color=ZN[z][1]}
  $('zmk').style.left=(Math.min(1,r/1.8)*100).toFixed(1)+'%';$('zzp').textContent=Math.round(r*100)+' % FTP';const tz=ZG.tz[z];$('zzm').textContent=tz>=60?Math.floor(tz/60)+' min dans la zone':''}
 let P3=0;const NPS={t0:-1,i:0,s4:0,c:0};
@@ -9947,16 +9947,33 @@ function cmpCoach(now,P){const C=CMP.coach,me=CMP.me,T=CMP.T;if(me.fin!=null)ret
  if(inside&&C.p30>C.tg*1.05&&T-C.over>60&&T-C.ann>20){C.over=T;cRadio('Lève le pied : '+Math.round(C.p30)+' W sur 30 s, cible '+C.tg+' W.',true)}}
 
 
+// ---- (29/12/2026 · ec) exploration : vitesse choisie, ou FTP choisie = le coureur roule aux watts donnés par le coach, à la vitesse que donne la physique ----
+const EXF={P:0,low:0};
+const exfOn=()=>mode==='explore'&&SET.exm===1&&!!COURSE&&!!COURSE.edges&&!(typeof VEL!=='undefined'&&VEL.on);
+const exfFtp=()=>clamp(Math.round(+SET.exftp||FTP),80,450);
+const rFTP=()=>exfOn()?exfFtp():FTP;// FTP de référence : celle de l'exploration quand le coureur suit le coach
+// puissance du coureur : la consigne du coach, économie avant une montée, relâche en descente, récupération quand le coach annonce « réserve basse »
+function exfPower(dt){const F=exfFtp();if(!play){EXF.P=0;return 0}
+ const g=DSC.g,C=RCH;let t=C.on&&C.tg?C.tg:.7*F;
+ if(C.on&&C.tg&&!C.inside)t=Math.min(t,.75*F);
+ if(EXF.low){if(C.wbal>.3*CWP)EXF.low=0;else t=Math.min(t,.9*C.fe)}
+ if(g<-.06&&v>11)t=0;else if(g<-.03)t*=.5;
+ EXF.P+=(t-EXF.P)*Math.min(1,dt/2.5);if(EXF.P<3&&!t)EXF.P=0;return EXF.P}
+function exfSet(m){SET.exm=m;ssave();RCH.on=false;EXF.P=0;EXF.low=0;if(exfOn())rchOn();else{const e=$('cmr');if(e)e.style.display='none';crStop()}exfUI()}
+function exfUI(){const f=SET.exm===1,r=$('xsl');if(!r)return;document.querySelectorAll('#pad [data-x]').forEach(b=>b.classList.toggle('on',(b.dataset.x==='1')===f));
+ r.min=f?80:10;r.max=f?450:400;r.step=1;r.value=f?exfFtp():$('sp').value;$('xsv').textContent=r.value+(f?' W':' km/h')}
+document.querySelectorAll('#pad [data-x]').forEach(b=>b.onclick=()=>exfSet(+b.dataset.x));
+$('xsl').oninput=e=>{const x=e.target.value;if(SET.exm===1){SET.exftp=+x;$('xsv').textContent=x+' W';RCH.t=-1e9}else{$('sp').value=x;$('sv').textContent=x;$('xsv').textContent=x+' km/h'}};$('xsl').onchange=()=>ssave();
 // ---- (16/12/2026 · dm) coach de sortie libre : même moteur que le coach de course (cible = CP + W'bal / durée jusqu'au sommet ou à l'arrivée), activable à tout moment ----
 // À l'activation, la réserve W'bal et la fatigue (kJ) sont recalculées sur TOUS les points déjà enregistrés de la sortie (REC.pts, 1 point par seconde) : la cible tient compte de ce qui a déjà été donné.
 const RCH={on:false,t0:0,wp:CWP,wbal:CWP,kj:0,fe:0,p30:0,sum:0,tt:0,T:0,t:-1e9,ann:-1e9,over:-1e9,und:-1e9,low:-1e9,tg:0,dur:0,lab:'',key:'',lastTg:0,btn:null,h:'',pl:false};
 const rchDur=t=>{t=Math.round(t);return t>=3600?Math.floor(t/3600)+' h '+String(Math.floor(t%3600/60)).padStart(2,'0'):fmt(t)};
 const rchLbl=()=>'🧠 Coach de sortie : '+(RCH.on?'oui':'non');
-function rchOk(){return mode==='ride'&&!!COURSE&&!!COURSE.edges&&!(typeof CMP!=='undefined'&&CMP.on)&&!(typeof VEL!=='undefined'&&VEL.on)}
+function rchOk(){return(mode==='ride'||exfOn())&&!!COURSE&&!!COURSE.edges&&!(typeof CMP!=='undefined'&&CMP.on)&&!(typeof VEL!=='undefined'&&VEL.on)}
 function rchMass(){return Math.max(45,+$('kg').value||75)+8}
 // historique de la sortie : réserve W', travail (kJ), moyenne, puissance des 30 dernières secondes
 function rchHist(){const pts=REC.on?REC.pts:[],r={wp:CWP,wbal:CWP},H={kj:0,t:0,sum:0,mn:CWP,p30:0};let pt=null;
- for(const q of pts){if(pt){let dt=(q.t-pt.t)/1000;if(dt>0){dt=Math.min(dt,5);const P=q.pw||0;H.kj+=P*dt/1000;wbalStep(r,P,FTP*cmpFk(H.kj),dt);H.t+=dt;H.sum+=P*dt;if(r.wbal<H.mn)H.mn=r.wbal}}pt=q}
+ for(const q of pts){if(pt){let dt=(q.t-pt.t)/1000;if(dt>0){dt=Math.min(dt,5);const P=q.pw||0;H.kj+=P*dt/1000;wbalStep(r,P,rFTP()*cmpFk(H.kj),dt);H.t+=dt;H.sum+=P*dt;if(r.wbal<H.mn)H.mn=r.wbal}}pt=q}
  H.wbal=r.wbal;H.avg=H.t>0?H.sum/H.t:0;
  {let a=0,n=0;for(let i=pts.length-1;i>=0&&n<30;i--,n++)a+=pts[i].pw||0;H.p30=n?a/n:0}
  return H}
@@ -9969,25 +9986,25 @@ function rchCompute(){const ps=cpfPos();cpfBuild(performance.now());if(!ps||!CPF
  if(cl){x0=Math.max(0,cl.r0);x1=cl.r1;lab='au sommet';key='c'+cl.c.s0}
  else{let rem=rev?d:tot-d;lab=rev?'au départ':loop?'à la fin du tour':'à l\'arrivée';key='end';if(loop&&!rev&&rem<5000){rem+=tot;lab='à la fin du tour suivant'}x1=rem}
  x1=Math.min(Math.max(x1,x0+50),x0+120000);
- CGF=gAt;let pc;try{pc=cPacing(x0,x1,RCH.fe,Math.max(0,RCH.wbal),rchMass(),.32,false,FTP)}finally{CGF=null}
+ CGF=gAt;let pc;try{pc=cPacing(x0,x1,RCH.fe,Math.max(0,RCH.wbal),rchMass(),.32,false,rFTP())}finally{CGF=null}
  return{P:pc.P,t:pc.t,lab,key,inside:x0<=5,g30:gAt(30)}}
 function rchOn(){if(!rchOk())return say('Le coach marche en sortie libre, pendant que tu roules sur un parcours.');
- const H=rchHist();Object.assign(RCH,{on:true,t0:REC.on?REC.t0:0,wbal:H.wbal,kj:H.kj,fe:FTP*cmpFk(H.kj),p30:H.p30,sum:H.sum,tt:H.t,T:0,t:-1e9,ann:-1e9,over:-1e9,und:-1e9,low:-1e9,tg:0,key:'',lastTg:0,h:''});
+ const H=rchHist();Object.assign(RCH,{on:true,t0:REC.on?REC.t0:0,wbal:H.wbal,kj:H.kj,fe:rFTP()*cmpFk(H.kj),p30:H.p30,sum:H.sum,tt:H.t,T:0,t:-1e9,ann:-1e9,over:-1e9,und:-1e9,low:-1e9,tg:0,key:'',lastTg:0,h:''});
  if(RCH.btn)RCH.btn.textContent=rchLbl();
  const rs=Math.round(100*Math.max(0,H.wbal)/CWP),mn=Math.round(H.t/60);
- cRadio(H.t<120?'Coach activé. Départ de sortie : réserve pleine.':'Coach activé. Depuis le départ : <b>'+(mn>=60?Math.floor(mn/60)+' h '+String(mn%60).padStart(2,'0'):mn+' min')+'</b>, <b>'+Math.round(H.avg)+' W</b> en moyenne, <b>'+Math.round(H.kj)+' kJ</b>. Réserve <b>'+rs+' %</b>'+(rs-Math.round(100*Math.max(0,H.mn)/CWP)>5?' (descendue à '+Math.round(100*Math.max(0,H.mn)/CWP)+' %)':'')+'.',true)}
-function rchOff(auto){if(!RCH.on)return;RCH.on=false;if(RCH.btn)RCH.btn.textContent=rchLbl();crStop();const e=$('cmr');if(e)e.style.display='none';if(!auto)say('Coach de sortie arrêté.')}
+ cRadio(exfOn()?'Le coureur suit le coach, FTP <b>'+exfFtp()+' W</b>, réserve pleine.':H.t<120?'Coach activé. Départ de sortie : réserve pleine.':'Coach activé. Depuis le départ : <b>'+(mn>=60?Math.floor(mn/60)+' h '+String(mn%60).padStart(2,'0'):mn+' min')+'</b>, <b>'+Math.round(H.avg)+' W</b> en moyenne, <b>'+Math.round(H.kj)+' kJ</b>. Réserve <b>'+rs+' %</b>'+(rs-Math.round(100*Math.max(0,H.mn)/CWP)>5?' (descendue à '+Math.round(100*Math.max(0,H.mn)/CWP)+' %)':'')+'.',true)}
+function rchOff(auto){if(!RCH.on)return;if(!auto&&exfOn()){exfSet(0);say('Exploration à vitesse choisie.');return}RCH.on=false;if(RCH.btn)RCH.btn.textContent=rchLbl();crStop();const e=$('cmr');if(e)e.style.display='none';if(!auto)say('Coach de sortie arrêté.')}
 function rchToggle(){RCH.on?rchOff():rchOn()}
 function rchTick(dt,P){const C=RCH;if(!C.on)return;
  if(!rchOk()||(REC.on?REC.t0:0)!==C.t0){rchOff(true);return}
- dt=Math.min(dt,.25);if(dt>0){C.kj+=P*dt/1000;C.fe=FTP*cmpFk(C.kj);wbalStep(C,P,C.fe,dt);C.p30+=(P-C.p30)*Math.min(1,dt/30);C.sum+=P*dt;C.tt+=dt;C.T+=dt}
+ dt=Math.min(dt,.25);if(dt>0){C.kj+=P*dt/1000;C.fe=rFTP()*cmpFk(C.kj);wbalStep(C,P,C.fe,dt);C.p30+=(P-C.p30)*Math.min(1,dt/30);C.sum+=P*dt;C.tt+=dt;C.T+=dt}
  const T=C.T,res=Math.round(100*Math.max(0,C.wbal)/CWP);
  if(T-C.t>=30){C.t=T;const r=rchCompute();if(r){if(r.key!==C.key){C.key=r.key;C.ann=-1e9;C.lastTg=0}C.tg=Math.round(r.P);C.dur=r.t;C.lab=r.lab;C.inside=r.inside;C.g30=r.g30}}
  if(!C.tg)return;
- if(Math.abs(C.tg-C.lastTg)>=10||T-C.ann>=300){C.ann=T;C.lastTg=C.tg;cRadio((C.inside?'':'Au pied : ')+'vise <b>'+C.tg+' W</b> jusqu\''+C.lab+' ('+rchDur(C.dur)+'). Réserve '+res+' %.',true)}
- else if(C.inside&&C.p30>C.tg*1.05&&T-C.over>60&&T-C.ann>20){C.over=T;cRadio('Lève le pied : '+Math.round(C.p30)+' W sur 30 s, cible '+C.tg+' W.',true)}
- else if(C.inside&&C.p30<C.tg*.85&&res>=50&&(C.g30||0)>-.02&&v>2&&T-C.und>150&&T-C.ann>40){C.und=T;cRadio('Tu as de la marge : '+Math.round(C.p30)+' W sur 30 s, tu peux monter vers <b>'+C.tg+' W</b>.',true)}
- else if(res<15&&P>C.fe&&T-C.low>180&&T-C.ann>30){C.low=T;cRadio('Réserve basse ('+res+' %) : redescends vers <b>'+Math.round(C.fe*.9)+' W</b> pour la reconstituer.',true)}}
+ if(Math.abs(C.tg-C.lastTg)>=10||T-C.ann>=300){C.ann=T;C.lastTg=C.tg;cRadio((C.inside?'':'Au pied : ')+(exfOn()?(C.inside?'On':'on')+' passe à':'vise')+' <b>'+C.tg+' W</b> jusqu\''+C.lab+' ('+rchDur(C.dur)+'). Réserve '+res+' %.',true)}
+ else if(!exfOn()&&C.inside&&C.p30>C.tg*1.05&&T-C.over>60&&T-C.ann>20){C.over=T;cRadio('Lève le pied : '+Math.round(C.p30)+' W sur 30 s, cible '+C.tg+' W.',true)}
+ else if(!exfOn()&&C.inside&&C.p30<C.tg*.85&&res>=50&&(C.g30||0)>-.02&&v>2&&T-C.und>150&&T-C.ann>40){C.und=T;cRadio('Tu as de la marge : '+Math.round(C.p30)+' W sur 30 s, tu peux monter vers <b>'+C.tg+' W</b>.',true)}
+ else if(res<15&&P>C.fe&&T-C.low>180&&T-C.ann>30){C.low=T;EXF.low=exfOn()?1:0;cRadio('Réserve basse ('+res+' %) : '+(exfOn()?'on redescend':'redescends')+' vers <b>'+Math.round(C.fe*.9)+' W</b> pour la reconstituer.',true)}}
 // bouton et panneau (à droite, sous la mini-carte) ; le bandeau du coach se place sous le HUD
 function rchUI(){const ok=rchOk(),e=cEl('rch');
  if(!ok){e.style.display='none';if(RCH.pl){RCH.pl=false;const m=$('cmr');if(m)m.style.top=''}return}
@@ -11948,19 +11965,19 @@ ren.domElement.addEventListener('webglcontextrestored',()=>{GLL.lost=false;conso
 var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(now-uiLayout.t>400){uiLayout.t=now;try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}try{rchUI()}catch(e){}try{sfbTick()}catch(e){}}
  // carte de traçage ouverte ou affichage perdu : la 3D ne se dessine pas (mémoire et batterie pour la carte)
  if(GLL.lost||(MR.on&&!IN.on)){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
- const hm=mode==='home',riding=mode==='ride'||mode==='wk';RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
+ const hm=mode==='home',exf=exfOn(),FT=rFTP(),riding=mode==='ride'||mode==='wk'||exf;RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
  if(SPACE.on&&!hm){sky.visible=clouds.visible=stars.visible=moon.visible=false;sc.fog.density=0}
  {const ev=hm?roomEnv():null,ew=envRT&&envRT.texture,e2=ev||ew;if(e2&&sc.environment!==e2)sc.environment=e2}
  RIDER.bike.wr.visible=!hm;
  GU.uTime.value=now/1000;
- let P=conn?pw:+$('dem').value;
+ let P=exf?exfPower(dt):conn?pw:+$('dem').value;
  {const ta=cmpTttAuto(dt);if(ta>0&&!conn)P=ta}
- if(!hm){zoneHud(now,mode!=='explore');const na=mode!=='ride'||VEL.on;if(na!==loop.na){loop.na=na;document.body.classList.toggle('noavg',na)}}
+ if(!hm){zoneHud(now,(mode!=='explore'||exf));const na=mode!=='ride'||VEL.on;if(na!==loop.na){loop.na=na;document.body.classList.toggle('noavg',na)}}
  if(mode==='wk'&&wk){
   if(wk.over)P=0;else{
    const B=blk(wt);if(!B){endWk();return}
-   const Pt=Math.round(B[2]*FTP*(wk.ramp?1:ix));if(!conn)P=Pt;
-   if(conn&&(B[0]!==lastBi||(Pt!==lastT&&now-lastSim>1000)||now-lastSim>10000)){/* consigne ERG renvoyée au moins toutes les 10 s */erg(wpz?Math.round(.4*FTP):Pt);lastT=Pt;lastBi=B[0];lastSim=now}
+   const Pt=Math.round(B[2]*FT*(wk.ramp?1:ix));if(!conn)P=Pt;
+   if(conn&&(B[0]!==lastBi||(Pt!==lastT&&now-lastSim>1000)||now-lastSim>10000)){/* consigne ERG renvoyée au moins toutes les 10 s */erg(wpz?Math.round(.4*FT):Pt);lastT=Pt;lastBi=B[0];lastSim=now}
    if(wpz||LDG.on)P=0;else{wt+=dt;tt+=dt;
     if(wk.ramp&&wt>=300){const k=Math.floor((wt-300)/60);if(k!==stepI){if(stepI>=0&&sT>55)best=Math.max(best,sA/sT);stepI=k;sA=0;sT=0}sA+=P*dt;sT+=dt;bad=conn&&P<.75*Pt?bad+dt:0;if(bad>12){endRamp();return}}}
    // consigne du bloc, annonce du suivant et bips 3-2-1 avant le changement
@@ -11968,21 +11985,22 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
    // en haut : puissance cible en gros, puissance 3 s à côté (verte si dans ±5 %, orange au-dessus, bleue en dessous)
    const p3=Math.round(P3),dv=p3-Pt,dc=Math.abs(dv)<=Math.max(8,Pt*.05)?'#5cff8a':dv>0?'#ff9f43':'#4aa3df';
    const wh='<div class="wbig"><span class="wt" style="color:'+z[1]+'">'+Pt+'<small>W cible</small></span><span class="w3" style="color:'+dc+'">'+p3+'<small>W · 3 s</small></span></div><div class="wsub">Bloc '+z[2]+' · reste '+fmt(B[1])+(conn&&cp?' · ERG':'')+(cb&&cb[3]?' · '+cb[3]:'')+'</div>'+
-    (nb&&B[1]<=20?'<div class="wnx">Ensuite : '+fmt(nb[0])+' à '+Math.round(nb[1]*FTP*(wk.ramp?1:ix))+' W</div>':'');if(wh!==loop.wh){loop.wh=wh;$('wi').innerHTML=wh}
+    (nb&&B[1]<=20?'<div class="wnx">Ensuite : '+fmt(nb[0])+' à '+Math.round(nb[1]*FT*(wk.ramp?1:ix))+' W</div>':'');if(wh!==loop.wh){loop.wh=wh;$('wi').innerHTML=wh}
    if(!wk.ramp)wkCoach(dt,B,Pt,P);loop.Pt=Pt}}
  if(VEL.on&&!hm){velFrame(now,dt,P);return}// vélodrome : piste plate, monde extérieur caché
  const pos=posAt(RID.e,RID.u,RID.dir,_PS),g=pos.g,wkA=mode==='wk'&&SET.wkRel===1,gP=CMP.on&&CMP.fin?0:mode==='wk'&&!SET.wkRel?0:wkA&&g>0?g/3:g;// séance : relief adouci (montées /3), réel ou plat// séance : résistance toujours en ERG ; vitesse, danseuse et posture selon le relief (SET.wkRel) ou comme sur le plat
  DSC.g+=(pos.g-DSC.g)*Math.min(1,dt/2);if(DSC.on?DSC.g>-.01:DSC.g<-.025)DSC.on=!DSC.on;if(hm||LDG.on)DSC.on=false;DSC.w+=((DSC.on?1:0)-DSC.w)*Math.min(1,dt*1.5);// w : transition progressive (~1 s)
- CRN.on=SET.corner!==0&&!hm&&!LDG.on&&DSC.w>.02;CRN.sp=!CRN.on&&SET.corner!==0&&SET.cornerFlat!==0&&!hm&&!LDG.on&&mode!=='explore';if(CRN.on)cornerCalc(pos,v);else if(CRN.sp)cornerCalc(pos,v,true);else{CRN.vmax=99;CRN.o=1.3;CRN.lp=0}
- const tuck=v>13.2&&P<FTP*.45&&gP<-.015,sprinting=P>FTP*1.45&&v<16,surge=riding?standLogic(dt,P,gP,v):false,relance=relanceTick(PH,dt,riding?P:0,v,gP,FTP)&&riding&&!(CMP.on&&(CMP.hold||CMP.fin||CMP.neu&&CMP.neu.on));
+ CRN.on=SET.corner!==0&&!hm&&!LDG.on&&DSC.w>.02;CRN.sp=!CRN.on&&SET.corner!==0&&SET.cornerFlat!==0&&!hm&&!LDG.on&&(mode!=='explore'||exf);if(CRN.on)cornerCalc(pos,v);else if(CRN.sp)cornerCalc(pos,v,true);else{CRN.vmax=99;CRN.o=1.3;CRN.lp=0}
+ const tuck=v>13.2&&P<FT*.45&&gP<-.015,sprinting=P>FT*1.45&&v<16,surge=riding?standLogic(dt,P,gP,v):false,relance=relanceTick(PH,dt,riding?P:0,v,gP,FT)&&riding&&!(CMP.on&&(CMP.hold||CMP.fin||CMP.neu&&CMP.neu.on));
  if(gP>.06&&(riding||mode==='explore')){standT+=dt;if(standT>75)standT=0}else standT=0;
- const stand=(sprinting||surge||relance||(gP>.075&&P>FTP*.95)||(standT>60))&&v>1.2;
+ const stand=(sprinting||surge||relance||(gP>.075&&P>FT*.95)||(standT>60))&&v>1.2;
  const ttb=!hm&&((CMP.on&&CMP.kind==='clm')||TTH.dbg),ttp=ttb&&!stand&&gP<.06;// position de contre-la-montre (26 nov. 2026) : debout ou raide côte, on se redresse
  if(ttb!==TTH.on)ttHelm(ttb);// casque de chrono pendant tout le contre-la-montre (debout aussi)
  RDRAFT=!hm?riderDraft():0;
  WX.head=hm?0:wxHead(pos.tx,pos.tz);
  if(riding&&LDG.on){v=0;ldgTick(now)}
  else if(riding&&CMP.on&&CMP.hold){v=0}
+ else if(exf&&!play&&!keys.ArrowUp){v=Math.max(0,v-4*dt);advance(RID,v*dt,riderChoose);s+=v*dt}
  else if(riding){CRRN=!hm&&SF&&srfNow()?GRV.crr:.004;const m=Math.max(40,(+$('kg').value||80)-EQ.mass),a=Math.atan(gP),cda=EQ.cda*(tuck?.82:stand?1.12:1)*(ttp&&!tuck?.84:1)*(1-RDRAFT),va=v+WX.head,// vitesse de l'air (vent de face > 0)
   F=EQ.eff*P*(1+(CMP.on&&gP>.02?RDRAFT*clamp((gP-.02)/.04,0,1)*.45:0))/Math.max(v,.6)-m*9.81*Math.sin(a)-CRRN*EQ.crr*m*9.81*Math.cos(a)-.5*1.2*.32*cda*va*Math.abs(va),
   gW=clamp(.5*1.2*.32*cda*(va*Math.abs(va)-v*v)/(m*9.81),-.08,.08);// le vent envoyé au home trainer sous forme de pente équivalente
@@ -11991,6 +12009,7 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  if(CMP.on){const L=cmpBodyLead();if(L&&v>L.v)v=L.v}// corps pleins : on ne passe pas dans un autre coureur
   if(CMP.on&&CMP.neu&&CMP.neu.on)v=cmpNv();// km fictif : tout le peloton, toi compris, roule à la même vitesse (échauffement) ; la vitesse réelle ne compte qu'au drapeau
   const ds=v*dt;advance(RID,ds,riderChoose);histTick();s+=ds;PEMA=PEMA?PEMA+(P-PEMA)*Math.min(1,dt/180):P;
+  if(exf){if(v>.1)tt+=dt;if(keys.ArrowUp){const q=(keys.Shift?400:40)*dt;advance(RID,q,riderChoose);s+=q}if(keys.ArrowDown&&!loop.ud){loop.ud=1;uTurn()}if(!keys.ArrowDown)loop.ud=0}
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn&&!(CMP.ea&&CMP.ea.on)){/* freinage avant un virage (17 nov. 2026) : pente positive ajoutée, montée en 0,5 s, plafond +8 % (doux) / +12 % (fort) ; envoi toutes les 120 ms pendant le freinage */
    const cap=[0,.08,.12][SET.brk|0]||0,tg=cap*clamp((BRK.a-.4)/2.6,0,1)*(v>6?1:0),rt=cap/.5*dt;BRK.s+=clamp(tg-BRK.s,-rt,rt);if(!cap)BRK.s=0;
    const kn=CMP.on&&CMP.neu&&CMP.neu.on?(CMP.neu.k||0):1,gs=CMP.on&&CMP.fin?-.05:(g+gW+BRK.s)*kn,drs=CMP.on&&CMP.fin?0:RDRAFT*kn,fast=BRK.s>.002||tg>0;/* km fictif : home trainer relâché (relief ignoré), la résistance remonte sur les 150 derniers mètres */if(now-lastSim>(fast||kn<1?120:1500)&&(Math.abs(gs-lastG)>(fast?.004:.002)||Math.abs(drs-lastDr)>.06||Math.abs(CRRN-lastCrr)>.0004)){sim(gs,drs);lastG=gs;lastDr=drs;lastSim=now}}}
@@ -12019,8 +12038,8 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  Object.assign(RW,{x:R.position.x,z:R.position.z,tx,tz,v,lat:RLAT,e:RID.e,u:RID.u,dir:RID.dir});if(CMP.on&&mode==='ride'&&!LDG.on)try{cmpTick(dt,P,now)}catch(e){console.warn('compétition',e)}if(!hm){RPOS.x=x;RPOS.z=z;routeTick(x,z)}
  if(riding)sesTick(dt,P,v*dt,y);// km, kcal, D+ et récompenses de la sortie ou de la séance
  // pédalage
- const rc=cadReal(dt,riding,P),pedal=(riding?(rc?cad>5:P>5&&v>.3):hm?true:v>.3&&g>-.03)&&!(CRN.sp&&CRN.br&&riding);
- const cadT=hm?78:rc?cad:clamp(86+(P/FTP-.7)*14-Math.max(0,gP-.04)*220+(stand?-14:0),58,118);cadS+=(cadT-cadS)*Math.min(1,dt*(rc?7:2));
+ const rc=cadReal(dt,riding&&!exf,P),pedal=(riding?(rc?cad>5:P>5&&v>.3):hm?true:v>.3&&g>-.03)&&!(CRN.sp&&CRN.br&&riding);
+ const cadT=hm?78:rc?cad:clamp(86+(P/FT-.7)*14-Math.max(0,gP-.04)*220+(stand?-14:0),58,118);cadS+=(cadT-cadS)*Math.min(1,dt*(rc?7:2));
  // freinage visible (07/12/2026 · cs) : doigts posés sur les leviers à l'approche d'un virage de descente, levier tiré pendant le freinage, relâché 1,2 s après
  {const bt=riding&&!hm&&CRN.br?clamp(.45+BRK.a/5.5*.55,.35,1):0;if(bt)BRKH.t=now;BRKH.b=bt;BRKH.c=riding&&!hm&&(bt>0||now-BRKH.t<1200||(CRN.on&&v>6&&v>CRN.vmax-1.6))}
  try{gearWatch()}catch(e){}
@@ -12046,17 +12065,17 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  // film d'ouverture : chargement à fond pendant l'écran noir, presque rien pendant le film (saccades sur la tablette, 20 nov. 2026)
  runJobs((IN.on?(IN.ready?1.2:24):hm?14:(fA>26?3.5:fA>20?5:7))+JOB_BOOST);
  if(!IN.on)dprTick(now);
- if(!hm&&now-hudT>100){hudT=now;$('vs').textContent=(v*3.6).toFixed(0);$('vp').textContent=mode==='explore'?'–':Math.round(P);$('vc').textContent=mode==='explore'?'–':Math.round(CADR?cad:pedal?cadS:0);$('vh').textContent=hr||'–';
+ if(!hm&&now-hudT>100){hudT=now;$('vs').textContent=(v*3.6).toFixed(0);$('vp').textContent=mode==='explore'&&!exf?'–':Math.round(P);$('vc').textContent=mode==='explore'&&!exf?'–':Math.round(CADR?cad:pedal?cadS:0);$('vh').textContent=hr||'–';
   $('vg').textContent=(g*100).toFixed(1);$('vd').textContent=(s/1000).toFixed(1);$('va').textContent=Math.round(y);
   if(ROUTE){$('vrl').textContent=ROUTE.off>40?'hors itinéraire ·':'reste';$('vr').textContent=Math.max(0,(ROUTE.len-ROUTE.cum[ROUTE.k])/1000).toFixed(1);$('vru').textContent='km'}
   else{const dn=distToNode(RID);$('vrl').textContent=optionsAt(RID).length>=2?'carrefour dans':'route';$('vr').textContent=dn>=1000?(dn/1000).toFixed(1):Math.round(dn);$('vru').textContent=dn>=1000?'km':'m'}
   $('vdrf').textContent=RDRAFT>.04?' · aspiration −'+Math.round(RDRAFT*100)+' %':'';
   $('vt').textContent=fmt(tt);prof();if(now-(loop.mp||0)>400){loop.mp=now;drawMap()}
   // champs optionnels du HUD
-  const wk2=riderKg();$('vp3').textContent=mode==='explore'?'–':Math.round(P3);$('vwk').textContent=mode==='explore'?'–':(P3/wk2).toFixed(1).replace('.',',');$('vnp').textContent=REC.on?Math.round(npLive()):'–';
+  const wk2=riderKg();$('vp3').textContent=mode==='explore'&&!exf?'–':Math.round(P3);$('vwk').textContent=mode==='explore'&&!exf?'–':(P3/wk2).toFixed(1).replace('.',',');$('vnp').textContent=REC.on?Math.round(npLive()):'–';
   $('vdp').textContent=SES.on?Math.round(SES.asc):0;$('vav').textContent=(tt>5?s/tt*3.6:0).toFixed(1).replace('.',',');$('vh').style.color=hr?HRZ[Math.max(0,hzi(hr))][1]:'';
   if(mode==='wk'&&wk&&!wk.ramp)$('wi2').textContent=(conn?'ERG · ':'')+Math.round(conn?cad:cadS)+' tr/min'+(hr?' · ♥ '+hr:'');
-  $('vk').textContent=SES.on?nf(SES.kcal):'0';$('vp').style.color=mode==='explore'?'':ZN[zi(P/FTP)][1];// puissance colorée selon la zone
+  $('vk').textContent=SES.on?nf(SES.kcal):'0';$('vp').style.color=mode==='explore'&&!exf?'':ZN[zi(P/FT)][1];// puissance colorée selon la zone
   if(BIGM.on&&now-BIGM.t>300){BIGM.t=now;drawBig()}
   nearWater=DATA.n.w?clamp(1-((()=>{let m=1e9;for(const o of[-30,0,30]){const w=waterAt(x-tz*o,z+tx*o);if(w>.3)m=Math.min(m,Math.abs(o))}return m})())/60,0,1):0}
  firstFrames++;let irr=false;if(IN.on){try{irr=introFrame(dt,now)}catch(e){console.warn('film d\'ouverture',e);introEnd()}}if(!irr)renderScene()}
@@ -12337,7 +12356,7 @@ async function netCheck(){let net=false;try{await fetchT('https://s3.amazonaws.c
  mod('⚠️ Ce navigateur bloque '+(!net&&!bt?'Internet et le Bluetooth':!net?'Internet':'le Bluetooth')+'<br><small style="display:block;text-align:left;margin-top:8px;line-height:1.5">'+
   (!net?'Sans Internet : relief, photos aériennes et bâtiments sont <span style="font-weight:800;color:#fff">simulés</span>.<br>':'')+(!bt?'Sans Bluetooth : le home trainer et la ceinture cardio ne peuvent pas se connecter.<br>':'')+
   '<br><span style="font-weight:800;color:#fff">Solution :</span><br>1. Si le fichier est ouvert dans un aperçu (appli Claude, Fichiers…), touche ⬇ pour le <span style="font-weight:800;color:#fff">télécharger</span>.<br>2. Ouvre l\'appli <span style="font-weight:800;color:#fff">Fichiers</span> → Téléchargements.<br>3. Appui long sur <span style="font-weight:800;color:#fff">Index.html</span> → Ouvrir avec → <span style="font-weight:800;color:#fff">Chrome</span>.</small>',[['Compris',()=>{}]])}
-function onNav(m){TR.visible=m==='home';if(m!=='home')CAM.snap=true}
+function onNav(m){TR.visible=m==='home';if(m!=='home')CAM.snap=true;if(m==='explore'){RCH.on=false;EXF.P=0;EXF.low=0;exfUI();if(exfOn())rchOn()}}
 
 </script>
 </body></html>
