@@ -1144,7 +1144,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='27/12/2026 · ea';const ERRL=[];
+const VCT_VER='28/12/2026 · eb';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2322,7 +2322,7 @@ if(uTSA.w>0.){vec3 mw=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec
 var GRA=new T.Vector4(),GRB=new T.Vector4(),GRC=new T.Vector4(),MIST=new T.Vector4();GRA.clone=GRB.clone=GRC.clone=MIST.clone=function(){return this};
 (()=>{const C=T.ShaderChunk;C.encodings_pars_fragment='uniform vec4 uGRA,uGRB,uGRC;\n'+C.encodings_pars_fragment;
  C.encodings_fragment+=`
-if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uGRA.x);if(uGRC.z>0.){float l0=dot(c,vec3(.299,.587,.114)),g=smoothstep(.12,.45,l0)*(1.-smoothstep(.75,1.,l0));c*=clamp(1.+uGRC.z*g*(l0<uGRC.w?.5:1.)*(l0-uGRC.w)/max(l0,.02),.5,1.6)*uGRB.w;}else c*=(1.-uGRA.y+uGRA.y*c)*uGRB.w;c*=1.+uGRB.xyz;
+if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uGRA.x);if(uGRA.x>.14){float mx=max(c.r,max(c.g,c.b)),ye=smoothstep(.12,.4,(min(c.r,c.g)-c.b)/max(mx,.02))*smoothstep(.8,1.,c.g/max(c.r,.02))*(1.-smoothstep(.55,.72,mx))*smoothstep(.14,.28,uGRA.x);c.r*=1.-.24*ye;c.b=max(c.b,.16*c.g*ye);}if(uGRC.z>0.){float l0=dot(c,vec3(.299,.587,.114)),g=smoothstep(.12,.45,l0)*(1.-smoothstep(.75,1.,l0));c*=clamp(1.+uGRC.z*g*(l0<uGRC.w?.5:1.)*(l0-uGRC.w)/max(l0,.02),.5,1.6)*uGRB.w;}else c*=(1.-uGRA.y+uGRA.y*c)*uGRB.w;c*=1.+uGRB.xyz;
  vec2 q=gl_FragCoord.xy*uGRC.xy-.5;c*=1.-uGRA.z*dot(q,q)*1.5;gl_FragColor.rgb=c;}
 `;
  const U={uGRA:{value:GRA},uGRB:{value:GRB},uGRC:{value:GRC},uMist:{value:MIST}};for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms)Object.assign(T.ShaderLib[k].uniforms,U);
@@ -3377,7 +3377,7 @@ function landColorProc(x,z,o){const nt=natOn();// Montagne (28 nov. 2026) : tach
  const au=sm(.55,.66,fbm(x/90,z/90,2)),fc=[40+46*au,64+20*au,34+10*au];c=c.map((v,k)=>v*(1-forest)+fc[k]*forest);
  if(h>1900){const t=sm(1900,2300,h),g2=sm(.35,.55,fbm(x/180+4,z/180,2));c=c.map((v,k)=>v*(1-t)+(([98,98,90][k])*(1-g2*.55)+[88,106,58][k]*g2*.55)*t)}// (14/12/2026 · dh) étage alpin : roche gris-brun et toundra, plus de sable rosé
  // (14/12/2026 · dh) neige à partir de 2 100 m seulement (celle de la saison est ajoutée par le terrain), par plaques ; roche dans les pentes raides
- {const sn=2150+(fbm(x/300,z/300,3)-.5)*320;if(h>sn-300){const steep=sm(.55,.95,sl),pf=sm(.12,.66,sm(sn-120,sn+520,h)*1.3+(fbm(x/260+9,z/260,3)-.5)),t=pf*(1-steep);c=c.map((v,k)=>v*(1-t)+[232,238,248][k]*t);
+ {const sn=Math.max(2150,TU.uSnow.value+50)+(fbm(x/300,z/300,3)-.5)*320;/* (eb) jamais sous la limite de la saison : sol tout blanc l'été en Tablette */if(h>sn-300){const steep=sm(.55,.95,sl),pf=sm(.12,.66,sm(sn-120,sn+520,h)*1.3+(fbm(x/260+9,z/260,3)-.5)),t=pf*(1-steep);c=c.map((v,k)=>v*(1-t)+[232,238,248][k]*t);
    const rk=sm(sn-300,sn+60,h)*steep*.8;c=c.map((v,k)=>v*(1-rk)+[134,106,106][k]*rk)}}
  // relief éclairé « cuit » dans la couleur : versants au soleil plus clairs, versants à l'ombre plus profonds (grands volumes, bords arrondis car dégradé continu)
  // (02/12/2026) roche et éboulis : strates horizontales sur les pentes raides dès 1 100 m, éboulis gris-brun entre la limite des arbres et la neige, pelouse alpine plus dorée vers 1 400–1 800 m
@@ -4593,13 +4593,15 @@ function bldInvalidate(){BLD.ver++;BLD.lp.set(1e9,0,1e9)}
 // bleu profond vu de haut, reflet du ciel plus fort quand on la regarde à jour frisant (Fresnel)
 const waterMat=(()=>{const m=new T.MeshStandardMaterial({color:0x1d3b3c,roughness:.04,metalness:0,normalMap:TXR.waterN,normalScale:new T.Vector2(.6,.6),envMapIntensity:(QK==='high'||QK==='ultra')?1.8:1.3});
  m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.uTime;sh.uniforms.uSV=GU.uSunV;sh.uniforms.uSC=GU.uSunC;sh.vertexShader='varying vec3 vWw;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWw=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader='uniform float uT;uniform vec3 uSV,uSC;varying vec3 vWw;vec3 gN=vec3(0.,1.,0.);\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`
+  sh.fragmentShader='uniform float uT;uniform vec3 uSV,uSC;varying vec3 vWw;vec3 gN=vec3(0.,1.,0.);float wK=0.;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`
    {vec2 p=vWw.xz;vec3 n1=texture2D(normalMap,p*.045+vec2(uT*.012,uT*.007)).xyz*2.-1.,n2=texture2D(normalMap,p*.11-vec2(uT*.017,-uT*.011)).xyz*2.-1.,n3=texture2D(normalMap,p*.006+vec2(uT*.003,0.)).xyz*2.-1.;
     vec3 mn=normalize(vec3((n1.xy+n2.xy*.7+n3.xy*.2)*normalScale/(1.+length(vViewPosition)*.02),1.));normal=normalize(vec3(mn.x,mn.z,-mn.y));normal=normalize((viewMatrix*vec4(normal,0.)).xyz);
-    vec3 n4=texture2D(normalMap,p*.9+vec2(uT*.05,-uT*.03)).xyz*2.-1.;vec3 m4=normalize(vec3((n1.xy*.5+n4.xy*1.3)*normalScale*1.5,1.));gN=normalize((viewMatrix*vec4(m4.x,m4.z,-m4.y,0.)).xyz);}`)
-   .replace('#include <output_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vd),0.,1.),4.);outgoingLight=mix(outgoingLight*vec3(.75,.95,.95),outgoingLight,fr*.6+.4);float gs=pow(max(dot(gN,normalize(uSV+vd)),0.),360.)*(1.-smoothstep(60.,300.,length(vViewPosition)));outgoingLight+=uSC*gs*3.4;}
+    vec3 n4=texture2D(normalMap,p*.9+vec2(uT*.05,-uT*.03)).xyz*2.-1.;vec3 m4=normalize(vec3((n1.xy*.5+n4.xy*1.3)*normalScale*1.5,1.));gN=normalize((viewMatrix*vec4(m4.x,m4.z,-m4.y,0.)).xyz);
+    // (28/12/2026 · eb) un reflet ne part jamais sous l'horizon : une vague vue de loin renvoyait le faux sol vert de l'environnement (lacs verts)
+    vec3 wV=normalize(vViewPosition),wU=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,wR=reflect(-wV,normal);float wy=dot(wR,wU);wK=smoothstep(.02,-.22,wy);if(wy<.04)normal=normalize(normalize(wR+wU*(.04-wy+min(.3,(.04-wy)*.5)))+wV);}`)
+   .replace('#include <output_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vd),0.,1.),4.);outgoingLight=mix(outgoingLight*vec3(.75,.95,.95),outgoingLight,fr*.6+.4);outgoingLight*=1.-.42*wK;/* face de vague tournée vers nous : on voit l'eau profonde */float gs=pow(max(dot(gN,normalize(uSV+vd)),0.),360.)*(1.-smoothstep(60.,300.,length(vViewPosition)));outgoingLight+=uSC*gs*3.4;}
    #include <output_fragment>`)};
- m.customProgramCacheKey=()=>'water3';return addCurv(m,'w4')})();
+ m.customProgramCacheKey=()=>'water4';return addCurv(m,'w4')})();
 TXR.waterN.repeat.set(1,1);
 const WAT={cells:new Map(),lp:V(1e9,0,1e9),ver:1};
 // niveau de l'eau : relief SRTM moyenné (≈ 30 m de précision, souvent trop haut au bord des rivières), puis gardé SOUS les routes proches :
