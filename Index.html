@@ -23,7 +23,14 @@ body.noavg #hud [data-f=avg],body.nozone #zg{display:none!important}#hud.big #zg
 .row{display:flex;gap:8px}.row button{flex:1}
 label{display:flex;gap:8px;align-items:center}label input[type=range]{flex:1}
 #st{font-size:12.5px;color:var(--mut)}
-#pad{display:none;flex-direction:column;align-items:center;bottom:calc(76px + var(--sb));left:50%;transform:translateX(-50%);gap:6px;padding:6px 8px;width:max-content;max-width:calc(100vw - 16px)}#pad .xr{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}#pad #xsl{width:min(210px,40vw)}#pad #xsv{min-width:66px;white-space:nowrap}
+#pad{display:none;flex-direction:column;align-items:center;bottom:calc(84px + var(--sb));left:50%;transform:translateX(-50%);gap:6px;padding:6px 8px;width:max-content;max-width:calc(100vw - 16px)}#pad .xr{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}#pad #xsl{width:min(210px,40vw)}#pad #xsv{min-width:66px;white-space:nowrap}
+@media(min-width:820px) and (max-height:520px){#pad{flex-direction:row;gap:14px;padding:5px 8px}#pad .xr{flex-wrap:nowrap}#pad button{padding:6px 10px}#pad #xsl{width:120px}}
+@media(max-height:400px){body #map{width:78px;height:78px}}
+#rch{position:fixed;top:calc(236px + var(--sa));right:calc(8px + var(--sr));z-index:7;pointer-events:auto;font:600 13px Arial;color:#f4efe6;display:none}
+#rch .rb{all:unset;cursor:pointer;background:rgba(15,14,13,.55);border:1px solid rgba(240,207,115,.55);border-radius:18px;padding:7px 14px;color:#f0cf73;font:700 14px Arial}
+#rch .k{background:rgba(15,14,13,.62);border:1px solid #5cff8a;border-radius:12px;padding:7px 11px;width:170px}#rch .h{display:flex;justify-content:space-between;align-items:center;color:#5cff8a}#rch .cx{all:unset;cursor:pointer;font:700 16px Arial;color:#f4efe6;padding:0 2px}
+#rch .w{font:700 30px Barlow Condensed,Arial;line-height:1.1}#rch .w span{font-size:15px}#rch .h .w{font-size:23px;line-height:1}#rch .l{font-weight:400;font-size:12px;opacity:.85}#rch .j{height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin:6px 0 3px}#rch .j i{display:block;height:100%;border-radius:3px}
+#rch .mo{display:none}#rch.mini .fo{display:none}#rch.mini .mo{display:block}#rch.mini .k{padding:4px 9px 5px}#rch.mini .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rch.mini .j{height:5px;margin:3px 0 2px}
 #bot{left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));height:58px;padding:4px 8px}
 body.wkc #bot{height:86px}body.wkc #spz,body.wkc #kmz{bottom:calc(98px + var(--sb))}body.wkc #rw,body.wkc #vw{bottom:calc(98px + var(--sb))}body.wkc #att{bottom:calc(96px + var(--sb))}
 #pfz{position:absolute;right:6px;top:4px;padding:3px 8px;font:700 11px system-ui;border-radius:8px;background:rgba(14,19,26,.75);border:1px solid rgba(255,255,255,.25);color:#fff;z-index:2}
@@ -1093,7 +1100,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
 <canvas id="bmap"></canvas>
 <div id="rw"></div>
 <div id="dg" onclick="diagShow()"></div><div id="velp" onclick="velPaceNext()"></div><div id="spr"></div><div id="spz"></div><div id="kmz"></div><div id="cch"></div><canvas id="fx"></canvas>
-<div id="att">Parcours : ton GPX · Relief © AWS Terrain Tiles (SRTM) · Relief fin © IGN RGE ALTI · Photos © IGN · Bâtiments, forêts, eau © IGN BD TOPO / © contributeurs OpenStreetMap · Arbres, fleurs, rochers et matières : Poly Haven (CC0)</div>
+<div id="att">© IGN · © contributeurs OpenStreetMap · © Esri · AWS Terrain Tiles (SRTM) · Poly Haven</div>
 
 <script>
 /**
@@ -1144,7 +1151,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='31/12/2026 · ee';const ERRL=[];
+const VCT_VER='01/01/2027 · ef';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -2390,7 +2397,7 @@ function srfPart(SR,s0,s1){if(!SR)return undefined;const o=[];for(const r of SR)
 function srfNow(){if(!SF||!NET.ready||typeof RID==='undefined'||RID.e==null)return 0;try{return SF[sampleAt(RID.e,RID.u)[0]]|0}catch(e){return 0}}
 function sfbTick(){let el=$('sfb');const on=!!SF&&NET.ready&&mode!=='home'&&!VEL.on&&srfNow()===1;
  if(!el){if(!on)return;el=document.createElement('div');el.id='sfb';el.style.cssText='position:fixed;left:10px;bottom:76px;z-index:30;pointer-events:none;padding:4px 10px;border-radius:12px;background:rgba(122,78,34,.85);color:#fff;font:700 13px system-ui;text-shadow:0 1px 2px #0008;display:none';el.textContent='🪨 Gravel';document.body.appendChild(el)}
- el.style.display=on?'block':'none'}
+ const d=on?'block':'none';if(el.style.display!==d)el.style.display=d}
 // choix du revêtement dans les écrans de génération
 function srfHTML(){const m=srfMode(),p=srfPct();
  return '<h3>Revêtement</h3><div class="chips" id="srfm">'+[['road','🛣️ Route'],['gravel','🪨 Gravel'],['mix','🔀 Mix']].map(([k,t])=>'<button data-v="'+k+'"'+(m===k?' class="on"':'')+'>'+t+'</button>').join('')+'</div>'+
@@ -7316,7 +7323,7 @@ function castStageKill(){const v=$('castv');if(v)v.remove();document.body.classL
 function castUiRefresh(){const m=$('castwm');if(m&&CAST.msg)m.textContent=CAST.msg;const s=$('castvs');if(s)s.textContent=(CAST.msg||'')+(CAST.vst?' · '+CAST.vst:'');if(CAST.host)castHostBadge();if($('castd')&&$('castd').style.display!=='none'&&CAST.pnl)castPanelDraw()}
 function castStageFit(){const st=$('castst');if(!st)return;st.style.width=innerWidth+'px';st.style.height=innerHeight+'px';st.style.transform='';st.style.left=st.style.top='0px';castSend({t:'rs',w:innerWidth,h:innerHeight});castLayoutRun()}
 // mise en page propre à la tablette : les deux fonctions qui placent des panneaux par calcul (uiLayout, fitScr) tournent DANS le miroir, à la taille de la tablette
-function castLayoutInit(w){try{w.CMP={on:!!CV.cmon};w.$=id=>w.document.getElementById(id);w.eval('var uiLayout='+uiLayout.toString()+';var fitScr='+fitScr.toString()+';')}catch(e){console.warn('cast : mise en page',e)}}
+function castLayoutInit(w){try{w.CMP={on:!!CV.cmon};w.$=id=>w.document.getElementById(id);w.eval('var uiFree='+uiFree.toString()+';uiFree.k={};var uiLayout='+uiLayout.toString()+';var fitScr='+fitScr.toString()+';')}catch(e){console.warn('cast : mise en page',e)}}
 function castLayoutRun(){const f=$('castif'),w=f&&f.contentWindow;if(!w||!w.uiLayout)return;try{w.CMP.on=!!CV.cmon;w.uiLayout();w.fitScr()}catch(e){}}
 function castPickFile(m){const i=document.createElement('input');i.type='file';if(m.acc)i.accept=m.acc;i.multiple=!!m.mul;i.onchange=async()=>{const fs=[];for(const f of i.files){if(f.size>8e6)continue;fs.push({n:f.name,ty:f.type,b:castB64(new Uint8Array(await f.arrayBuffer()))})}castSend({t:'pickres',id:m.id,files:fs})};i.click()}
 function castStageInit(m){const f=$('castif');if(!f)return;CV.nodes=new Map();CV.id=new WeakMap();CV.vw=m.vw;CV.vh=m.vh;
@@ -7515,6 +7522,7 @@ function regRender(){const box=document.querySelector('#s-reg .cards');box.inner
  hcard(box,'🔌 Matériel',(conn?'Home trainer connecté':'Home trainer non connecté')+' · '+(hr?'cardio connectée':'cardio non connectée'),()=>showScr('s-hw'));
  hcard(box,'👕 Vestiaire','Maillots, casque, lunettes, couleurs du vélo, roues',()=>{kitRender();showScr('s-kit')});
  hcard(box,'🔧 Garage','Points, équipement, historique FTP, records de sprint',()=>{garage();showScr('s-gar')});
+ hcard(box,'ℹ️ Crédits','Cartes, photos, relief, arbres et matières utilisés par l\'appli',()=>mod('Crédits<br><small>Parcours : tes GPX.<br>Relief : © AWS Terrain Tiles (SRTM), relief fin © IGN RGE ALTI.<br>Photos aériennes : © IGN, © Esri World Imagery hors de France.<br>Bâtiments, forêts, eau, routes : © IGN BD TOPO, © contributeurs OpenStreetMap.<br>Arbres, fleurs, rochers et matières : Poly Haven (CC0).</small>',[['Fermer',()=>{}]]));
  hcard(box,'🩺 Diagnostic des blocages','Mesure ce qui ralentit l\'appli pendant une sortie, puis rapport à copier',diagPanel);
  hcard(box,'🎛️ Préférences','Sprints, voix, musique, météo, nuit, affichage, FC max',()=>{prefRender();showScr('s-pref')});
  hcard(box,'🖥️ Graphismes','Qualité actuelle : '+QPRE[QK].n+(SET.autoQ===0?'':' · automatique'),()=>mod('Qualité graphique<br><small>Actuelle : '+QPRE[QK].n+'. Changement immédiat, sans recharger.</small>',
@@ -7703,7 +7711,7 @@ function frVoice(){const vs=self.speechSynthesis?speechSynthesis.getVoices().fil
 function speak(txt,key,cool,prio){const now=performance.now();if(key){if(now-(VOX.last[key]||-1e9)<(cool||20000))return;VOX.last[key]=now}
  coachLine(txt);if(!SET.voice||!self.speechSynthesis)return;
  try{if(prio)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=1.06;u.volume=1;const fv=frVoice();if(fv)u.voice=fv;speechSynthesis.speak(u)}catch(e){}}
-let cchT=0;function coachLine(txt){const el=$('cch');if(!el||mode==='home')return;el.textContent=txt;el.style.display='block';clearTimeout(cchT);cchT=setTimeout(()=>el.style.display='none',5500)}
+let cchT=0;function coachLine(txt){const el=$('cch');if(!el||mode==='home')return;el.textContent=txt;el.style.display='block';try{uiLayout()}catch(x){}clearTimeout(cchT);cchT=setTimeout(()=>el.style.display='none',5500)}
 // ---- grand écran de résultat (sprint, côte) ----
 let resT=0;
 function resultShow(o){const el=$('spr');el.className=o.kind;el.innerHTML='<div class="sh">'+esc(o.title)+'</div><div class="bg">'+o.big+'</div><div class="sb">'+esc(o.sub)+'</div>'+
@@ -9380,7 +9388,7 @@ function cEl(id,css){let e=$(id);if(!e){e=document.createElement('div');e.id=id;
 '#cmh{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(15,14,13,.78);border:1px solid #3a342c;border-radius:14px;padding:7px 12px;color:#f4efe6;font:600 13px Arial;min-width:250px;max-width:46vw;text-align:center;pointer-events:auto;}'+
 '#cmh .l1{font:700 17px "Barlow Condensed",Arial;color:#f0cf73;letter-spacing:.3px}#cmh .l2{margin-top:2px;color:#e9e2d6}#cmh .wb{height:6px;border-radius:3px;background:#27241f;margin:5px 0 4px;overflow:hidden}#cmh .wb i{display:block;height:100%;background:linear-gradient(90deg,#e9a178,#f0cf73)}'+
 '#cmh .ob{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}#cmh .ob button{font:700 12px Arial;padding:4px 7px;border-radius:9px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6}#cmh .ob button.on{background:#f0cf73;color:#1c1a17;border-color:#f0cf73}'+
-'#cmr{position:fixed;left:50%;top:122px;transform:translateX(-50%);z-index:31;max-width:min(620px,92vw);background:rgba(15,14,13,.86);border:1px solid #c99a34;border-radius:12px;padding:8px 14px;color:#f4efe6;font:600 14px Arial;line-height:1.35;display:none;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}'+
+'#cmr{position:fixed;left:50%;top:122px;transform:translateX(-50%);z-index:31;max-width:min(620px,92vw);background:rgba(15,14,13,.72);border:1px solid #c99a34;border-radius:12px;padding:6px 12px;color:#f4efe6;font:600 clamp(13px,2.1vmin,16px) Arial;line-height:1.35;display:none;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}'+
 '#cmr b{color:#f0cf73}#cmr.co{border-color:#5cff8a}#cmr.co b{color:#5cff8a}'+
 '#cmcd{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.8)}#cmcd .n{font:800 22vmin "Barlow Condensed",Arial;color:#f0cf73}#cmcd .t{font:700 4vmin Arial}'+
 '.cmp{position:fixed;inset:0;z-index:60;background:#0f0e0d;color:#f4efe6;overflow:auto;font:14px Arial;padding:14px 16px 30px;display:none}.cmp h2{font:700 22px "Space Grotesk",Arial;margin:4px 0 10px;color:#f0cf73}.cmp h3{font:700 15px Arial;margin:14px 0 6px;color:#e9a178}'+
@@ -9579,7 +9587,7 @@ function crPump(){if(CRQ.busy)return;if(typeof VXO!=='undefined'&&VXO.busy){clea
  let it=null;while(CRQ.q.length){const x=CRQ.q.shift();if(performance.now()-x.t<(x.co?9000:14000)){it=x;break}}if(!it)return;
  CRQ.busy=true;const tk=++CRQ.tk,e=cEl('cmr'),clean=it.txt.replace(/<[^>]+>/g,'');clearTimeout(CRQ.th);try{if(DRKRE.test(clean))drkStart()}catch(e){}// le coach dit de boire : le cycliste boit (22 déc. 2026)
  
- e.className=it.co?'co':'';e.innerHTML=(it.co?'<b>🎧 Coach</b> · ':'<b>📻 Directeur sportif</b> · ')+it.txt;e.style.display='block';
+ e.className=it.co?'co':'';e.innerHTML=(it.co?'<b>🎧 Coach</b> · ':'<b>📻 Directeur sportif</b> · ')+it.txt;e.style.display='block';try{uiLayout()}catch(x){}
  let ended=false;const end=()=>{if(ended||CRQ.tk!==tk)return;ended=true;clearTimeout(CRQ.t0);clearTimeout(CRQ.t1);
   CRQ.t1=setTimeout(()=>{if(CRQ.tk!==tk)return;CRQ.busy=false;if(CRQ.q.length)crPump();else CRQ.th=setTimeout(()=>{if(!CRQ.busy)e.style.display='none'},it.co?3500:4500)},400)};
  const est=Math.max(3500,Math.min(16000,clean.length*80));
@@ -10133,19 +10141,17 @@ function rchTick(dt,P){const C=RCH;if(!C.on)return;
  else if(res<15&&P>C.fe&&T-C.low>180&&T-C.ann>30){C.low=T;EXF.low=exfOn()?1:0;cRadio('Réserve basse ('+res+' %) : '+(exfOn()?'on redescend':'redescends')+' vers <b>'+Math.round(C.fe*.9)+' W</b> pour la reconstituer.',true)}}
 // bouton et panneau (à droite, sous la mini-carte) ; le bandeau du coach se place sous le HUD
 function rchUI(){const ok=rchOk(),e=cEl('rch');
- if(!ok){e.style.display='none';if(RCH.pl){RCH.pl=false;const m=$('cmr');if(m)m.style.top=''}return}
- e.style.cssText='position:fixed;top:calc(236px + var(--sa));right:calc(8px + var(--sr));z-index:7;pointer-events:auto;font:600 13px Arial;color:#f4efe6;display:block';
+ if(!ok){if(e.style.display!=='none')e.style.display='none';return}
+ if(e.style.display!=='block')e.style.display='block';
  let h;
- if(!RCH.on)h='<button class="rb" data-r="1" style="all:unset;cursor:pointer;background:rgba(15,14,13,.55);border:1px solid rgba(240,207,115,.55);border-radius:18px;padding:7px 14px;color:#f0cf73;font:700 14px Arial">🧠 Coach</button>';
- else{const res=Math.round(100*Math.max(0,RCH.wbal)/CWP),tg=RCH.tg,p=Math.round(RCH.p30),col=!tg?'#f4efe6':p>tg*1.05?'#ff8a3d':p<tg*.85?'#6aaaf0':'#5cff8a';
-  h='<div style="background:rgba(15,14,13,.62);border:1px solid #5cff8a;border-radius:12px;padding:7px 11px;width:170px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#5cff8a">🧠 COACH</b><button data-r="1" style="all:unset;cursor:pointer;font:700 16px Arial;color:#f4efe6;padding:0 2px">✕</button></div>'
-   +'<div style="font:700 30px Barlow Condensed,Arial;color:'+col+';line-height:1.1">'+(tg?tg+' <span style="font-size:15px">W</span>':'…')+'</div>'
-   +'<div style="font-weight:400;font-size:12px;opacity:.85">'+(tg?'jusqu\''+esc(RCH.lab)+' · '+rchDur(RCH.dur):'calcul…')+'</div>'
-   +'<div style="height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin:6px 0 3px"><i style="display:block;height:100%;width:'+clamp(res,0,100)+'%;background:'+(res<20?'#ff5a4d':res<50?'#f0cf73':'#5cff8a')+';border-radius:3px"></i></div>'
-   +'<div style="font-weight:400;font-size:12px;opacity:.85">Réserve '+res+' % · '+p+' W sur 30 s<br>Sortie : '+Math.round(RCH.sum/Math.max(1,RCH.tt))+' W moy · '+Math.round(RCH.kj)+' kJ</div></div>'}
- if(h!==RCH.h){RCH.h=h;e.innerHTML=h;e.querySelectorAll('[data-r]').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();rchToggle()};b.onpointerdown=ev=>ev.stopPropagation()})}
- // bandeau du coach (#cmr) sous le HUD quand celui-ci est centré en haut
- {const m=$('cmr'),hd=$('hud');if(m&&RCH.on&&document.body.classList.contains('hfr')&&hd&&hd.getClientRects().length){m.style.top=(hd.getBoundingClientRect().bottom+8)+'px';RCH.pl=true}else if(m&&RCH.pl){m.style.top='';RCH.pl=false}}}
+ if(!RCH.on)h='<button class="rb" data-r="1">🧠 Coach</button>';
+ else{const res=Math.round(100*Math.max(0,RCH.wbal)/CWP),tg=RCH.tg,p=Math.round(RCH.p30),col=!tg?'#f4efe6':p>tg*1.05?'#ff8a3d':p<tg*.85?'#6aaaf0':'#5cff8a',w='" style="color:'+col+'">'+(tg?tg+' <span>W</span>':'…')+'</div>';
+  h='<div class="k"><div class="h"><b>🧠<span class="fo"> COACH</span></b><div class="w mo'+w+'<button class="cx" data-r="1">✕</button></div>'
+   +'<div class="w fo'+w
+   +'<div class="l">'+(tg?'jusqu\''+esc(RCH.lab)+' · '+rchDur(RCH.dur):'calcul…')+'</div>'
+   +'<div class="j"><i style="width:'+clamp(res,0,100)+'%;background:'+(res<20?'#ff5a4d':res<50?'#f0cf73':'#5cff8a')+'"></i></div>'
+   +'<div class="l">Réserve '+res+' % · '+p+' W<span class="fo"> sur 30 s<br>Sortie : '+Math.round(RCH.sum/Math.max(1,RCH.tt))+' W moy · '+Math.round(RCH.kj)+' kJ</span></div></div>'}
+ if(h!==RCH.h){RCH.h=h;e.innerHTML=h;e.querySelectorAll('[data-r]').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();rchToggle()};b.onpointerdown=ev=>ev.stopPropagation()})}}
 // ---- panneau de course ----
 // ---- classement de l'étape à droite : place, écart, place au général, danger, coupe, leader ----
 function cmpBoard(force){const e=cEl('cmk');if(!CMP.on||CMP.hold&&CMP.cd>5){e.style.display='none';return}const now=performance.now();if(!force&&now-(cmpBoard.t||0)<700)return;cmpBoard.t=now;
@@ -10249,16 +10255,41 @@ function cmpGcDS(rem){const E=CMP.ev,T=CMP.T,g=cmpGcVirt();if(!g||rem<1500||T-(E
  E.gvR=g.my;E.gvY=yid;if(!t)return;E.gvT=T;E.mdT=T;cRadio(t)}
 // ---- disposition des fenêtres de course : rien ne se chevauche (version v) ----
 function uiLayout(){const ids=['dg','cmh','cmr','cme','cmk','att'];
- if(typeof CMP==='undefined'||!CMP.on){if(uiLayout.act){uiLayout.act=false;ids.forEach(i=>{const e=$(i);if(e){e.style.left=e.style.top=e.style.right=e.style.bottom=e.style.transform=e.style.maxWidth=e.style.maxHeight=e.style.overflowY=''}})}return}
- uiLayout.act=true;const W=innerWidth,vis=id=>{const e=$(id);return e&&e.style.display!=='none'&&e.getClientRects().length?e:null},R=e=>e.getBoundingClientRect();
+ if(typeof CMP==='undefined'||!CMP.on){if(uiLayout.act){uiLayout.act=false;ids.forEach(i=>{const e=$(i);if(e){e.style.left=e.style.top=e.style.right=e.style.bottom=e.style.transform=e.style.maxWidth=e.style.maxHeight=e.style.overflowY=''}})}uiFree();return}
+ uiLayout.act=true;uiFree.k={};const W=innerWidth,vis=id=>{const e=$(id);return e&&e.style.display!=='none'&&e.getClientRects().length?e:null},R=e=>e.getBoundingClientRect();
  const hud=$('hud'),hr=hud&&hud.getClientRects().length?R(hud):{right:0,bottom:0},gm=vis('gm');let lb=Math.max(hr.bottom,gm?R(gm).bottom:0)+6;
- const xL=hr.right+10,avail=W-110-xL,wide=avail>=250,mw=wide?Math.min(avail,420):Math.min(W-16,460);let y=wide?6:lb;
- ['dg','cmh','cmr'].map(vis).filter(Boolean).forEach(e=>{e.style.transform='none';e.style.left=(wide?xL:8)+'px';e.style.top=y+'px';e.style.maxWidth=mw+'px';y+=R(e).height+6});
- if(!wide)lb=y;const ce=vis('cme');if(ce){ce.style.left='8px';ce.style.top=lb+'px'}
+ const low=innerHeight<520&&W>700,xL=hr.right+10,avail=W-110-xL,wide=avail>=250,mw=wide?Math.min(avail,420):Math.min(W-16,460);let y=wide?6:lb;
+ (low?['dg','cmh']:['dg','cmh','cmr']).map(vis).filter(Boolean).forEach(e=>{e.style.transform='none';e.style.left=(wide?xL:8)+'px';e.style.top=y+'px';e.style.maxWidth=mw+'px';y+=R(e).height+6});
+ if(!wide)lb=y;const ce=vis('cme'),cm=low?vis('cmr'):null;if(ce){ce.style.left='8px';ce.style.top=lb+'px'}
  const bot=$('bot'),bt=bot&&bot.getClientRects().length?R(bot).top:innerHeight-70,mp=$('map'),mb=mp&&mp.getClientRects().length?R(mp).bottom:120,ck=vis('cmk');
- if(ck){ck.style.top=(mb+6)+'px';ck.style.maxHeight=Math.max(120,bt-mb-14)+'px';ck.style.overflowY='auto'}
- const at=$('att');if(at){const cl=ck?R(ck).left:W;at.style.left='8px';at.style.right='auto';at.style.bottom=(innerHeight-bt+2)+'px';at.style.maxWidth=Math.max(160,cl-24)+'px'}}
+ // écran peu haut : le message du DS va dans la colonne de gauche (sous la fenêtre ÉCHAPPÉE, ou au-dessus s'il n'y a pas la place), pas au milieu
+ if(cm){cm.style.transform='none';cm.style.left='8px';cm.style.maxWidth=Math.round(Math.min(300,W*.34))+'px';const h=R(cm).height,cb=ce?R(ce).bottom+6:lb;if(cb+h<=bt-14)cm.style.top=cb+'px';else if(lb+h<=bt-14){cm.style.top=lb+'px';if(ce)ce.style.top=(lb+h+6)+'px'}else{const c2=vis('cmh'),x=Math.max(8,c2&&!wide?R(c2).right+8:8);cm.style.left=x+'px';cm.style.top=(hr.bottom+6)+'px';cm.style.maxWidth=Math.max(170,Math.min(300,(ck?R(ck).left:W)-x-8))+'px'}}
+ if(ck){ck.style.top=(mb+6)+'px';ck.style.maxHeight=Math.max(84,bt-mb-14)+'px';ck.style.overflowY='auto'}
+ const at=$('att');if(at){const cl=ck?R(ck).left:W;at.style.left='8px';at.style.right='auto';at.style.bottom=(innerHeight-bt+2)+'px';at.style.maxWidth=Math.max(160,cl-24)+'px'}let yb=innerHeight-bt+6+(at?at.offsetHeight:0);['sfb','casth'].map(vis).filter(Boolean).forEach(e=>{e.style.top='auto';e.style.bottom=Math.round(yb)+'px';yb+=e.offsetHeight+5})}
 uiLayout.t=0;
+// (01/01/2027) hors course : messages du coach (#cmr, #cch), panneau du coach, barre d'exploration et pastilles rangés autour du cycliste, jamais dessus.
+// Aussi évaluée dans l'écran de la tablette (cast) : n'utiliser que $ et le DOM.
+function uiFree(){const b=document.body,W=innerWidth,H=innerHeight,vis=id=>{const e=$(id);return e&&e.style.display!=='none'&&e.getClientRects().length?e:null},R=e=>e.getBoundingClientRect(),
+  set=(e,o)=>{for(const k in o)if(e.style[k]!==o[k])e.style[k]=o[k]};
+ const ch=$('casth');if(b.classList.contains('hm')){if(ch)set(ch,{top:'8px',bottom:'auto'});uiFree.k={};return}
+ const bot=vis('bot'),bt=bot?R(bot).top:H-8,map=vis('map'),mb=map?R(map).bottom:120,fsb=vis('fsb'),hud=vis('hud'),rc=vis('rch');
+ if(rc){const av=bt-mb-20,mini=av<165;if(rc.classList.contains('mini')!==mini)rc.classList.toggle('mini',mini);
+  if(av<74&&map&&fsb)set(rc,{top:(R(fsb).bottom+8)+'px',right:(W-R(map).left+6)+'px'});else set(rc,{top:(mb+6)+'px',right:''})}
+ const pad=vis('pad');if(pad){const w=pad.offsetWidth,l=rc?R(rc).left-6:W,clash=rc&&(W+w)/2>l&&R(rc).bottom>R(pad).top;set(pad,clash?{left:Math.round(8+Math.max(0,(l-8-w)/2))+'px',transform:'none'}:{left:'',transform:''})}
+ // pastilles en bas à gauche : gravel, ultra, cast ; au-dessus de la barre d'exploration si elle vient jusque-là
+ {const y0=pad&&R(pad).left<190?R(pad).top-6:H;let y=Math.min(H-76,bt-(W<640?18:4),y0);['sfb','ultb','casth'].forEach(i=>{const e=vis(i);if(!e)return;if(i==='ultb')y=Math.min(y,H-104);set(e,{top:'auto',bottom:Math.round(H-y)+'px'});y-=e.offsetHeight+5})}
+ // messages : dans la bande libre en haut à droite du HUD, sinon dans la colonne de gauche ; on garde la place qui ne couvre rien
+ const ms=['cmr','cch'].map(vis).filter(Boolean);if(!ms.length){uiFree.k={};return}
+ const n=b.classList.contains('hfr')&&hud?hud.querySelector('.n'):null,ob=['hud','gm','dg','map','fsb','mn','vb','pad','rch','bot','velp','sfb','ultb','casth','demob','spz','kmz','toast'].map(vis).filter(Boolean).map(R);
+ if(n&&n.getClientRects().length)ob.push(R(n));const hr=hud?R(hud):{left:8,right:0,top:0,bottom:0},x1=(fsb?R(fsb).left:W)-8,Z={left:W*.36,right:W*.64,top:H*.3,bottom:bt},
+  ov=(a,c)=>Math.max(0,Math.min(a.right,c.right)-Math.max(a.left,c.left))*Math.max(0,Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top));
+ for(const e of ms){const key=[W,H,e.innerHTML].join('|');if(uiFree.k[e.id]===key){const r=R(e);if(ob.every(o=>ov(r,o)<1)&&ov(r,Z)<1){ob.push(r);continue}}// déjà bien placé : il ne bouge plus
+  const C=[],x0=hr.right+8;if(W>600&&x1-x0>=220)C.push([x0,8,Math.min(420,x1-x0)]);
+  const lw=W>600?Math.min(300,n&&hr.left>206?hr.left-16:W*.34):W-140;C.push([8,8,lw]);if(W>600)C.push([8,8,Math.min(230,W*.3)]);else C.push([8,8,W-16]);
+  let best=null;for(const[x,y,w]of C){set(e,{transform:'none',left:Math.round(x)+'px',top:y+'px',maxWidth:Math.round(w)+'px'});let r=R(e),t=y;for(let i=0;i<8;i++){const q={left:x,right:x+r.width,top:t,bottom:t+r.height},o=ob.find(a=>a.top<H*.6&&ov(q,a)>1);if(!o)break;t=o.bottom+6}
+   const q={left:x,right:x+r.width,top:t,bottom:t+r.height},sc=ob.reduce((a,o)=>a+ov(q,o),0)+2*ov(q,Z)+(q.bottom>bt?1e6:0);if(!best||sc<best.sc-1)best={sc,x,t,w};if(sc<1)break}
+  set(e,{left:Math.round(best.x)+'px',top:Math.round(best.t)+'px',maxWidth:Math.round(best.w)+'px'});ob.push(R(e));uiFree.k[e.id]=key}}
+uiFree.k={};
 /* sortie libre : le HUD (vitesse, puissance, pente, cardio…) passe au centre en haut avec une police plus grande (classe hfr) ; le bandeau des points #gm le suit */
 function hudFreeTick(){const on=mode==='ride'&&!(typeof VEL!=='undefined'&&VEL.on)&&!(typeof CMP!=='undefined'&&CMP.on),b=document.body;
  if(b.classList.contains('hfr')!==on)b.classList.toggle('hfr',on);
