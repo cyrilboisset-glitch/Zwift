@@ -1151,7 +1151,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='01/01/2027 · ef';const ERRL=[];
+const VCT_VER='02/01/2027 · eg';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1227,7 +1227,7 @@ const WEAK_GPU=/Adreno[^0-9]*([1-5]\d\d|6[0-3]\d)\b|Mali-(T|G[1-7]\d\b)|PowerVR|
 const QPRE={
  ultra:{n:'Ultra',dpr:2,shadow:4096,sh:85,near:1800,cor:2400,tree:1300,treeNear:120,treeN:26000,grass:30000,grassP:80,bld:1400,bldD:650,clip:2048,photoZ:16,clouds:1,npc:13,ped:34},
  high:{n:'Élevée',dpr:1.75,shadow:2048,sh:70,near:1300,cor:1800,tree:1000,treeNear:90,treeN:17000,grass:22000,grassP:68,bld:1100,bldD:480,clip:2048,photoZ:16,clouds:1,npc:10,ped:26},
- med:{n:'Moyenne',dpr:1.5,shadow:2048,sh:58,near:1000,cor:1400,tree:750,treeNear:66,treeN:10000,grass:13000,grassP:52,bld:850,bldD:340,clip:1024,photoZ:16,clouds:1,npc:7,ped:18},
+ med:{n:'Moyenne',minPR:.6,dpr:1.5,shadow:2048,sh:58,near:1000,cor:1400,tree:750,treeNear:66,treeN:10000,grass:13000,grassP:52,bld:850,bldD:340,clip:1024,photoZ:16,clouds:1,npc:7,ped:18},
  low:{n:'Basse',dpr:1.1,shadow:1024,sh:45,near:700,cor:1000,tree:480,treeNear:45,treeN:4500,grass:5000,grassP:36,bld:600,bldD:220,clip:1024,photoZ:15,clouds:0,npc:4,ped:10,npcSeg:.6},
  // tablette (Redmi Pad SE, Adreno 610) : pas d'anticrénelage, ombres simples et courtes, pas de nuages, distances réduites, PNJ simplifiés
  tab:{n:'Tablette',dpr:1,shadow:1024,sh:32,near:560,cor:760,tree:380,treeNear:33,treeN:2500,grass:2200,grassP:24,bld:460,bldD:140,clip:1024,photoZ:15,clouds:0,npc:3,ped:8,npcSeg:.45,road:3200,aa:0,ani:4,soft:0,data:4000,minPR:.55,fpsLo:28,fpsHi:50}};
@@ -1565,6 +1565,13 @@ const AQ={t:performance.now(),lo:0,hi:0,max:QK,fail:{},fps:0,n:0},DPRS={lo:0,hi:
 
 const HL=new T.HemisphereLight(0xcfe3ff,0x56603c,.62);sc.add(HL);
 const SUNL=new T.DirectionalLight(0xfff0d8,1.55);sc.add(SUNL,SUNL.target);
+// (28/12/2026 · eg) Moyenne : bord d'ombre filtré avec 4 lectures au lieu d'environ 16 (les ombres couvrent tout le bas de l'écran)
+if(QK==='med'){const C=T.ShaderChunk,s=C.shadowmap_pars_fragment,i=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'),j=s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )');
+ if(i>0&&j>i)C.shadowmap_pars_fragment=s.slice(0,i)+`#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+ vec2 texelSize=vec2(1.)/shadowMapSize,uv=shadowCoord.xy,f=fract(uv*shadowMapSize+.5);uv-=f*texelSize;
+ shadow=mix(mix(texture2DCompare(shadowMap,uv,shadowCoord.z),texture2DCompare(shadowMap,uv+vec2(texelSize.x,0.),shadowCoord.z),f.x),
+  mix(texture2DCompare(shadowMap,uv+vec2(0.,texelSize.y),shadowCoord.z),texture2DCompare(shadowMap,uv+texelSize,shadowCoord.z),f.x),f.y);
+`+s.slice(j);else console.warn('ombres : filtre non remplacé')}
 SUNL.castShadow=true;{const k=SUNL.shadow.camera,z=Math.min(QP.shadow,MAXTEX);SUNL.shadow.mapSize.set(z,z);k.left=k.bottom=-QP.sh;k.right=k.top=QP.sh;k.near=10;k.far=1400;
  SUNL.shadow.bias=-.00025;SUNL.shadow.normalBias=.035;k.updateProjectionMatrix()}
 const SUN=V(.4,.6,.5).normalize(),MD=V(0,-1,0),LD=V(.4,.6,.5).normalize();
@@ -1702,7 +1709,7 @@ function clmTick(){const on=clmOn()&&mode!=='home'||clmOn()&&typeof IN!=='undefi
  if(CLM.w<0){CLM.w=[0,1,2].find(k=>k!==CLM.cur&&k!==CLM.prev);CLM.i=0;CLM.ph=0;CLM.t0=now;u.uC.value.copy(cam.position);u.uW.value.set(CLU.uT.value*.0012,CLU.uT.value*.0005,CLU.uCov.value,0);u.uB.value.set(CLOUD_Y,MONT?1250:1100);u.uJ.value=(u.uJ.value+.618)%1;u.uCi.value=.42;u.uSun.value=SUN.y>-.09?SUN:MD;u.uDn.value=.16+.84*sm(-7,2,ELEV);
   // changement brusque (moment de la journée, parcours) : carte refaite tout de suite
   const k=[SUN.x,SUN.y,SUN.z,cam.position.x/4e3,cam.position.z/4e3],o=CLM.k;if(!o||Math.hypot(...k.map((v,i)=>v-o[i]))>.12)CLM.first=true;CLM.k=k}
- const ac=ren.autoClear,rt0=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,nT=CLM.L.length;ren.autoClear=false;ren.shadowMap.autoUpdate=false;let nb=CLM.first?(CLM.cur<0?12:6):1;
+ const ac=ren.autoClear,rt0=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,nT=CLM.L.length;ren.autoClear=false;ren.shadowMap.autoUpdate=false;let nb=CLM.first?(CLM.cur<0?12:6):1;if(!CLM.first&&QK!=='high'&&QK!=='ultra'&&(CLM.sk^=1))nb=0;
  if(CLM.ph)nb*=5;const R=CLM.ph?CLM.rt[CLM.w]:CLM.rt[3];CLM.q2.material=CLM.ph?CLM.mf:CLM.m;R.scissorTest=true;
  for(;nb>0&&CLM.i<nT;nb--){const q=CLM.L[CLM.i++];R.scissor.set(q[0],q[1],96,96);ren.setRenderTarget(R);ren.render(CLM.sc,CLM.cam)}
  ren.setRenderTarget(rt0);ren.autoClear=ac;ren.shadowMap.autoUpdate=sh;
@@ -2017,16 +2024,17 @@ function dstTick(){const on=!SPACE.on&&!VEL.on&&mode!=='home'&&SHW('dust')&&!!SF
   const sz=ren.getDrawingBufferSize(_dsV);DUS.uni.uPS.value=sz.y/(2*Math.tan(cam.fov*Math.PI/360));
   const day=clamp(DAYF,0,1),l=.3+.7*day;DUS.uni.uC.value.setRGB(.96*l,(.9+.02*GLD)*l,(.78+.02*GLD)*l)}}
 const _dsV=new T.Vector2();
-function renderScene(){cdgFrame();try{clmTick()}catch(e){CLM.st=9;cloudMat.visible=true;CLMU.uClm.value.x=0;errNote('nuages : '+e.message)}try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{tshTick()}catch(e){TSA.w=0;TSD.err=String(e&&e.stack||e)}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}try{dstTick()}catch(e){if(DUS.p)DUS.p.visible=false}try{snwTick()}catch(e){if(SNW.g)SNW.g.visible=false}try{wfTick()}catch(e){WFL.err=String(e&&e.stack||e).slice(0,400);for(const q of WFL.L)if(q.g)q.g.visible=false}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MONT?1:0;matTick();if(waterMat.userData.k!==WATK){waterMat.userData.k=WATK;const e0=waterMat.userData.e0||(waterMat.userData.e0=waterMat.envMapIntensity);waterMat.envMapIntensity=WATK?.62:e0;waterMat.color.setHex(WATK?0x22342f:0x1d3b3c)}rdTick();TU.uSnA.value=MTN.snow;if(MONT&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
+function renderScene(){cdgFrame();try{btTick()}catch(e){RGP.on=false;RGP.err=String(e&&e.stack||e);errNote('regroupement : '+e.message)}try{clmTick()}catch(e){CLM.st=9;cloudMat.visible=true;CLMU.uClm.value.x=0;errNote('nuages : '+e.message)}try{riderLodCam()}catch(e){}fogSun();try{cshTick()}catch(e){CSA.z=0}try{tshTick()}catch(e){TSA.w=0;TSD.err=String(e&&e.stack||e)}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}try{dstTick()}catch(e){if(DUS.p)DUS.p.visible=false}try{snwTick()}catch(e){if(SNW.g)SNW.g.visible=false}try{wfTick()}catch(e){WFL.err=String(e&&e.stack||e).slice(0,400);for(const q of WFL.L)if(q.g)q.g.visible=false}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MONT?1:0;matTick();if(waterMat.userData.k!==WATK){waterMat.userData.k=WATK;const e0=waterMat.userData.e0||(waterMat.userData.e0=waterMat.envMapIntensity);waterMat.envMapIntensity=WATK?.62:e0;waterMat.color.setHex(WATK?0x22342f:0x1d3b3c)}rdTick();TU.uSnA.value=MTN.snow;if(MONT&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.clear();
  // caméra embarquée (07/12/2026 · cs) : plan proche à 3 cm, donc passe rapprochée raccourcie à 100 m (même précision de profondeur qu'avant, pas de scintillement de la route)
  const nr=CAM.nr&&!IN.on?CAM.nr:0,spl=nr?100:SPLIT,hd2=(spl*.77)**2;
  cam.near=spl*.985;cam.far=160000;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=false;
+ sc.updateMatrixWorld();sc.matrixWorldAutoUpdate=false;// les deux passes et les ombres réutilisent les mêmes matrices
  {const hid=_FARH;hid.length=0;const hide=g=>{if(g&&g.visible&&g.position.distanceToSquared(cam.position)<hd2){g.visible=false;hid.push(g)}};hide(R);for(const n of NPCS)hide(n.R);
   // l'herbe (au plus 80 m autour de la caméra) est entièrement dans la passe proche : inutile de l'envoyer à la passe lointaine (plan proche à 256 m)
   const gm=GRASS.mesh,gv=!!(gm&&gm.visible);if(gv)gm.visible=false;
   ren.render(sc,cam);if(gv)gm.visible=true;for(const g of hid)g.visible=true}
  ren.clearDepth();const sv=sky.visible,cv=clouds.visible,mv=moon.visible,tv=stars.visible;sky.visible=clouds.visible=moon.visible=stars.visible=false;
- cam.near=nr||RNEAR;cam.far=spl;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=true;ren.render(sc,cam);
+ cam.near=nr||RNEAR;cam.far=spl;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=true;ren.render(sc,cam);sc.matrixWorldAutoUpdate=true;
  sky.visible=sv;clouds.visible=cv;moon.visible=mv;stars.visible=tv;cam.near=n0;cam.far=f0;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=true;
  fxPost(mode==='home')}
 
@@ -8364,7 +8372,7 @@ const DGN={'job:b':'Construction des bâtiments','job:n':'Terrain proche','job:c
  app:'Calculs divers de l\'appli',gpu:'Carte graphique (dessin de l\'image, mesuré)',other:'Navigateur / carte graphique (attente, mémoire, images…)'};
 const dgn=k=>DGN[k]||(k.startsWith('job:')?'Tâche « '+k.slice(4)+' »':k);
 function diagStart(){if(DIAG.on)return;
- Object.assign(DIAG,{on:true,t0:performance.now(),last:0,frames:0,ride:0,cur:{},bw:{},curTot:0,agg:{},slow:[],cause:{},causeMs:{},cnt:[0,0,0,0],worst:0,lt:0,ltMs:0,texMB:0,texT:0,shaders:0,fpsN:0,fpsT:performance.now(),fps:0,inLoop:false});
+ Object.assign(DIAG,{on:true,t0:performance.now(),last:0,frames:0,ride:0,cur:{},bw:{},curTot:0,agg:{},slow:[],cause:{},causeMs:{},cnt:[0,0,0,0],worst:0,lt:0,ltMs:0,texMB:0,texT:0,shaders:0,cSum:0,tSum:0,fpsN:0,fpsT:performance.now(),fps:0,inLoop:false});
  try{localStorage.v3diag='1'}catch(e){}
  $('dg').style.display='block';
  if(DIAG.wrapped)return;DIAG.wrapped=true;
@@ -8380,7 +8388,7 @@ function diagStart(){if(DIAG.on)return;
  DIAG.gpuPoll=()=>{if(!ext)return;let dj=false;try{dj=gl.getParameter(ext.GPU_DISJOINT_EXT)}catch(e){}
   while(DIAG.q.length&&gl.getQueryParameter(DIAG.q[0],gl.QUERY_RESULT_AVAILABLE)){const q=DIAG.q.shift();if(!dj){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;DIAG.gpuRead+=ms;DIAG.gpuSum+=ms;DIAG.gpuN++}gl.deleteQuery(q)}};
  const R0=ren.render.bind(ren);ren.render=(s,c)=>{if(!DIAG.on)return R0(s,c);const t0=performance.now(),x0=DIAG.texT,p0=ren.info.programs?ren.info.programs.length:0;
-  let q=null;if(ext&&rd===0&&DIAG.q.length<10){q=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,q)}rd++;try{R0(s,c)}finally{rd--;if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);DIAG.q.push(q)}}
+  let q=null;if(ext&&rd===0&&DIAG.q.length<10){q=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,q)}rd++;const ar=ren.info.autoReset;ren.info.autoReset=false;ren.info.reset();try{R0(s,c)}finally{rd--;ren.info.autoReset=ar;if(DIAG.inLoop){DIAG.cSum+=ren.info.render.calls;DIAG.tSum+=ren.info.render.triangles}if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);DIAG.q.push(q)}}
   const d=performance.now()-t0-(DIAG.texT-x0),p1=ren.info.programs?ren.info.programs.length:0;if(p1>p0){DIAG.shaders+=p1-p0;add('shader',d)}else add('render',d)};
  const L0=window.loop;window.loop=function(now){if(!DIAG.on||mode==='home'){if(DIAG.on){DIAG.last=0;DIAG.cur={};DIAG.bw={}}return L0(now)}
   const gap=DIAG.last?now-DIAG.last:0;DIAG.last=now;
@@ -8414,7 +8422,7 @@ function diagReport(){if(!DIAG.frames)return 'Diagnostic : aucune image mesurée
  L.push('');L.push('Durée mesurée en sortie : '+fmt(sec)+' · '+n+' images · '+dgf(n/Math.max(1,sec))+' images/s en moyenne');
  L.push('Images lentes : > 50 ms : '+D.cnt[0]+' ('+dgf(100*D.cnt[0]/n)+' %) · > 100 ms : '+D.cnt[1]+' · > 250 ms : '+D.cnt[2]+' · > 500 ms : '+D.cnt[3]+' · pire : '+Math.round(D.worst)+' ms');
  L.push('Tâches longues du navigateur : '+D.lt+' ('+dgf(D.ltMs/1000)+' s au total)');
- L.push(D.gpuExt?'Temps de la carte graphique (mesuré) : '+dgf(D.gpuSum/Math.max(1,D.gpuN))+' ms par image en moyenne ('+D.gpuN+' mesures)':'Temps de la carte graphique : mesure directe non disponible sur cet appareil');
+ L.push(D.gpuExt?'Temps de la carte graphique (mesuré) : '+dgf(D.gpuSum/Math.max(1,D.frames))+' ms par image en moyenne ('+D.gpuN+' mesures)':'Temps de la carte graphique : mesure directe non disponible sur cet appareil');
  L.push('');L.push('CAUSE PRINCIPALE DES IMAGES LENTES (> 50 ms) :');
  Object.entries(D.cause).sort((a,b)=>D.causeMs[b[0]]-D.causeMs[a[0]]).slice(0,12).forEach(([k,c],i)=>L.push('  '+(i+1)+'. '+dgn(k)+' — '+c+' fois — '+dgf(D.causeMs[k]/1000)+' s'));
  L.push('');L.push('TEMPS MOYEN PAR IMAGE (ms) :');
@@ -8422,7 +8430,7 @@ function diagReport(){if(!DIAG.frames)return 'Diagnostic : aucune image mesurée
  L.push('');L.push('15 PIRES BLOCAGES (seconde · durée · 3 plus grosses causes en ms) :');
  D.slow.slice().sort((a,b)=>b.g-a.g).slice(0,15).forEach(s=>L.push('  à '+fmt(s.t)+' · '+s.g+' ms · '+s.top.map(([k,v])=>dgn(k)+' '+v).join(' · ')));
  const mem=performance.memory?dgf(performance.memory.usedJSHeapSize/1048576,0)+' Mo':'?';
- L.push('');L.push('Mémoire JavaScript : '+mem+' · triangles : '+nf(ren.info.render.triangles)+' · appels de dessin : '+ren.info.render.calls+' · effets 3D préparés pendant la sortie : '+D.shaders+' · images envoyées : '+dgf(D.texMB,0)+' Mo');
+ L.push('');L.push('Mémoire JavaScript : '+mem+' · par image : '+nf(Math.round(D.tSum/Math.max(1,D.frames)))+' triangles et '+nf(Math.round(D.cSum/Math.max(1,D.frames)))+' dessins, ombres comprises'+(RGP.err?' · regroupement coupé : '+String(RGP.err).slice(0,120):'')+' · effets 3D préparés pendant la sortie : '+D.shaders+' · images envoyées : '+dgf(D.texMB,0)+' Mo');
  L.push('Bâtiments : '+nf(DATA.n.b)+' · zones de carte : '+DATA.tiles.size+' · tâches en attente : '+JOBS.length+' · PNJ : '+NPCS.length+' · parcours : '+(COURSE?COURSE.name:'aucun'));
  return L.join('\n')}
 function diagShow(){const txt=diagReport();
@@ -12247,6 +12255,76 @@ function shadowTrim(){const lo=QK==='tab'||QK==='low';const f=g=>{if(g)g.travers
 const SHTRIM=900,SHT={t:0};
 // 21 nov. 2026 (2e diagnostic Redmi Pad) : les toutes petites pièces du cycliste (rayon < 4 cm : vis, câbles, galets, doigts, yeux…) passent sur le calque 1,
 // que la caméra ne dessine pas en Tablette / Basse quand elle est à plus de 3 m (≈ 2 pixels à la résolution de la tablette) : ≈ 80 dessins de moins par image
+// ====================== moins de dessins (28/12/2026 · eg) : pièces fixes du cycliste regroupées, arbres en un seul appel ======================
+// Le cycliste et son vélo sont faits d'environ 280 pièces : chacune coûtait un dessin, plus un dans la passe des ombres.
+// Les pièces qui ne bougent pas les unes par rapport aux autres sont fusionnées (même matière) ; une surveillance à chaque image
+// défait le groupe dès qu'une pièce bouge, change ou se cache, puis le refait sans elle. Même image à l'écran.
+const RGP={on:true,HID:0,st:new Map(),SHP:[],frame:0,tree:{m:[null,null],sig:''},err:null};
+{const l=new T.Layers();l.set(31);RGP.HID=l.mask;// calque jamais affiché : les pièces d'origine y passent tant qu'elles sont regroupées
+ const f=ren.shadowMap.render;ren.shadowMap.render=function(a,b,c){const P=RGP.SHP;for(let i=0;i<P.length;i++)P[i].visible=true;try{f.call(this,a,b,c)}finally{for(let i=0;i<P.length;i++)P[i].visible=false}}}
+function btSnap(o){if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale;return[p.x,p.y,p.z,q.x,q.y,q.z,q.w,s.x,s.y,s.z]}return o.matrix.elements.slice()}
+function btSame(o,a){if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale;return Math.abs(p.x-a[0])+Math.abs(p.y-a[1])+Math.abs(p.z-a[2])+Math.abs(q.x-a[3])+Math.abs(q.y-a[4])+Math.abs(q.z-a[5])+Math.abs(q.w-a[6])+Math.abs(s.x-a[7])+Math.abs(s.y-a[8])+Math.abs(s.z-a[9])<2e-5}
+ const e=o.matrix.elements;for(let i=0;i<16;i++)if(Math.abs(e[i]-a[i])>1e-6)return false;return true}
+const BTOBR=T.Object3D.prototype.onBeforeRender;
+function btOk(o){const m=o.material,g=o.geometry;if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.userData.bt||!o.visible||!g||!g.attributes.position||!m||Array.isArray(m))return false;
+ if(!m.visible||m.transparent||m.isShaderMaterial||m.alphaTest>0||m.alphaMap||m.displacementMap||o.customDepthMaterial||o.onBeforeRender!==BTOBR||o.layers.mask===RGP.HID)return false;
+ if(Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'))return false;// matière à shader propre : ses motifs peuvent dépendre de la position de la pièce
+ if(Object.keys(g.morphAttributes).length||g.attributes.tangent||g.drawRange.start!==0||g.drawRange.count!==Infinity)return false;// (les « groupes » d'un cylindre ou d'un cube ne comptent pas avec une seule matière)
+ for(const n in g.attributes)if(g.attributes[n].isInterleavedBufferAttribute)return false;return true}
+// fusionne des pièces (géométrie replacée dans le repère de l'ancre) ; posOnly : pour l'ombre, seules les positions comptent
+function btMerge(items,posOnly){const names=posOnly?['position']:Object.keys(items[0].o.geometry.attributes).sort();let nv=0,ni=0;
+ for(const it of items){const g=it.o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+ const out=new T.BufferGeometry(),A={};for(const n of names){const a0=items[0].o.geometry.attributes[n];A[n]=new T.BufferAttribute(new a0.array.constructor(nv*a0.itemSize),a0.itemSize,a0.normalized)}
+ const I=new(nv>65535?Uint32Array:Uint16Array)(ni),nm=new T.Matrix3(),p=V();let v=0,k=0;
+ for(const it of items){const g=it.o.geometry,c=g.attributes.position.count,M=it.rel,flip=M.determinant()<0;nm.getNormalMatrix(M);
+  for(const n of names){const a=g.attributes[n],d=A[n];
+   if(n==='position')for(let i=0;i<c;i++){p.fromBufferAttribute(a,i).applyMatrix4(M);d.setXYZ(v+i,p.x,p.y,p.z)}
+   else if(n==='normal')for(let i=0;i<c;i++){p.fromBufferAttribute(a,i).applyMatrix3(nm).normalize();d.setXYZ(v+i,p.x,p.y,p.z)}
+   else d.array.set(a.array.subarray(0,c*a.itemSize),v*a.itemSize)}
+  const src=g.index?g.index.array:null,m=g.index?g.index.count:c;for(let i=0;i+2<m;i+=3){const a=src?src[i]:i,b=src?src[i+1]:i+1,e=src?src[i+2]:i+2;I[k++]=v+a;I[k++]=v+(flip?e:b);I[k++]=v+(flip?b:e)}v+=c}
+ for(const n of names)out.setAttribute(n,A[n]);out.setIndex(new T.BufferAttribute(I,1));out.computeBoundingSphere();return out}
+function btBuild(S){const root=S.root,groups=new Map();riderLodTag(root);
+ const used=new Set();for(const u of S.units)for(const m of u.members)used.add(m.o);
+ root.traverse(o=>{if(used.has(o)||!btOk(o)||S.anim.has(o)||S.vol.get(o)>RGP.frame)return;
+  let a=o.parent;const chain=[o];while(a&&a!==root&&!S.anim.has(a)&&!a.isBone){chain.push(a);a=a.parent}if(!a)return;
+  for(const n of chain)if(!n.visible)return;
+  const rel=new T.Matrix4();for(let i=chain.length-1;i>=0;i--){const n=chain[i];if(n.matrixAutoUpdate)n.updateMatrix();rel.multiply(n.matrix)}
+  const m=o.material,g=o.geometry,key=[a.id,m.id,o.castShadow?1:0,o.receiveShadow?1:0,o.layers.mask,o.renderOrder,Object.keys(g.attributes).sort().map(n=>n+g.attributes[n].itemSize+g.attributes[n].array.constructor.name+(g.attributes[n].normalized?'n':'')).join()].join('|');
+  let G=groups.get(key);if(!G)groups.set(key,G={a,items:[]});G.items.push({o,rel,chain})});
+ // par ancre : un maillage par matière (dès 2 pièces) et une seule silhouette pour l'ombre de toutes ses pièces (même seules)
+ const units=new Map(),unit=a=>{let U=units.get(a);if(!U)units.set(a,U={a,members:[],meshes:[],shad:[],cast:new Map()});return U};
+ for(const G of groups.values()){const U=unit(G.a);for(const it of G.items){const m=it.o.material;if(it.o.castShadow){const sk=m.side+'|'+m.shadowSide+'|'+it.o.layers.mask;let c=U.cast.get(sk);if(!c)U.cast.set(sk,c={side:m.side,ss:m.shadowSide,mask:it.o.layers.mask,items:[]});c.items.push(it)}}}
+ const mem=(U,it,hidden,noCast)=>{const o=it.o;if(it.m){if(hidden)it.m.hidden=true;return}if(noCast)o.castShadow=false;const rec={o,mat:o.material,geo:o.geometry,ver:o.geometry.attributes.position.version,cs:o.castShadow,mask:o.layers.mask,hidden,noCast,chain:it.chain.map(n=>({n,par:n.parent,s:btSnap(n)}))};it.m=rec;U.members.push(rec)};
+ for(const U of units.values())for(const c of U.cast.values()){if(c.items.length<2)continue;const mm=new T.MeshBasicMaterial({side:c.side});mm.shadowSide=c.ss;const s=new T.Mesh(btMerge(c.items,true),mm);s.userData.bt=1;s.userData.rl=1;s.castShadow=true;s.visible=false;s.layers.mask=c.mask;U.a.add(s);U.shad.push(s);RGP.SHP.push(s);for(const it of c.items)mem(U,it,false,true)}
+ for(const G of groups.values()){if(G.items.length<2)continue;const U=unit(G.a),it0=G.items[0],o0=it0.o,mesh=new T.Mesh(btMerge(G.items,false),o0.material);mesh.userData.bt=1;mesh.userData.rl=1;mesh.receiveShadow=o0.receiveShadow;mesh.layers.mask=o0.layers.mask;mesh.renderOrder=o0.renderOrder;
+  mesh.castShadow=!!(o0.castShadow&&!(it0.m&&it0.m.noCast));G.a.add(mesh);U.meshes.push(mesh);for(const it of G.items){mem(U,it,true,false);it.o.layers.mask=RGP.HID}}
+ for(const U of units.values()){delete U.cast;if(U.members.length)S.units.push(U)}}
+function btDrop(U){for(const m of U.members){if(m.hidden&&m.o.layers.mask===RGP.HID)m.o.layers.mask=m.mask;if(m.noCast&&!m.o.castShadow)m.o.castShadow=true}
+ for(const p of U.meshes){U.a.remove(p);p.geometry.dispose()}
+ for(const p of U.shad){U.a.remove(p);p.geometry.dispose();p.material.dispose();const i=RGP.SHP.indexOf(p);if(i>=0)RGP.SHP.splice(i,1)}}
+// une pièce a-t-elle bougé ou changé ? si oui : on retient ce qui bouge (nœud animé) ou ce qui change (pièce laissée seule un moment)
+function btBad(S,U){let bad=false;for(const m of U.members){const o=m.o;if(o.material!==m.mat||o.geometry!==m.geo||m.geo.attributes.position.version!==m.ver||o.castShadow!==m.cs||o.layers.mask!==(m.hidden?RGP.HID:m.mask)){bad=true;S.vol.set(o,RGP.frame+900);continue}
+  for(const c of m.chain){if(c.n.visible&&c.n.parent===c.par&&btSame(c.n,c.s))continue;bad=true;if(!c.n.visible||c.n.parent!==c.par)S.vol.set(o,RGP.frame+900);else S.anim.add(c.n)}}
+ return bad}
+function btRider(root){let S=RGP.st.get(root);if(!S){if(!root.visible)return;RGP.st.set(root,S={root,anim:new Set(),vol:new Map(),units:[],snap:null,ready:false,age:0,dirty:0})}
+ if(!root.visible)return;S.age++;
+ if(!S.ready){// 1 s d'observation : ce qui bouge en pédalant (manivelles, roues, os…) ne sera pas regroupé avec le reste
+  if(!S.snap){S.snap=new Map();root.traverse(o=>{if(o!==root)S.snap.set(o,btSnap(o))});return}
+  if(S.age<45)return;for(const[o,s]of S.snap)if(!btSame(o,s))S.anim.add(o);S.snap=null;S.ready=true;btBuild(S);return}
+ for(let i=S.units.length-1;i>=0;i--)if(btBad(S,S.units[i])){btDrop(S.units[i]);S.units.splice(i,1);S.dirty=S.age}
+ if((S.dirty&&S.age-S.dirty>30)||S.age%300===0){S.dirty=0;btBuild(S)}}
+// arbres en images : toutes les cellules réunies en deux maillages (avec et sans ombre portée) au lieu de deux par cellule
+function btTrees(){const A=RGP.tree;if(RGP.frame%6&&A.sig)return;const src=[];
+ if(BIL.m)for(const c of VEG.cells.values()){const G=c.g;if(!G||G.parent!==WORLD)continue;for(const im of G.children)if(im.isInstancedMesh&&im.material===BIL.m&&im.count)src.push(im)}
+ let sig='|';for(const o of src)sig+=o.id+',';
+ if(sig!==A.sig){A.sig=sig;for(let k=0;k<2;k++){const L=src.filter(o=>o.castShadow===(k===0));let n=0;for(const o of L)n+=o.count;let M=A.m[k];
+   if(n&&(!M||M.userData.cap<n)){if(M){if(M.parent)M.parent.remove(M);M.dispose()}const cap=Math.max(256,Math.ceil(n*1.3));M=A.m[k]=new T.InstancedMesh(BIL.g,BIL.m,cap);M.userData.cap=cap;M.userData.bt=1;M.setColorAt(0,_white);M.frustumCulled=false;M.matrixAutoUpdate=false;M.castShadow=k===0;M.receiveShadow=false;M.customDepthMaterial=BIL.md}
+   if(!M)continue;let off=0;for(const o of L){const c=o.count;M.instanceMatrix.array.set(o.instanceMatrix.array.subarray(0,c*16),off*16);if(o.instanceColor)M.instanceColor.array.set(o.instanceColor.array.subarray(0,c*3),off*3);off+=c;o.layers.mask=RGP.HID}
+   M.count=n;M.instanceMatrix.needsUpdate=true;M.instanceColor.needsUpdate=true}}
+ for(const M of A.m)if(M){if(M.parent!==WORLD)WORLD.add(M);M.visible=M.count>0}}
+function btTick(){if(!RGP.on)return;RGP.frame++;const roots=[R];if(CMP.on&&CMP.hi)for(const h of CMP.hi)roots.push(h.R);
+ for(const[root,S]of RGP.st)if(!roots.includes(root)){for(const U of S.units)btDrop(U);RGP.st.delete(root)}
+ for(const root of roots)btRider(root);btTrees()}
 const _rlV=V();
 function riderLodTag(g){if(g)g.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||!m.geometry||m.userData.rl)return;m.userData.rl=1;const gg=m.geometry;if(!gg.boundingSphere)gg.computeBoundingSphere();
   m.getWorldScale(_rlV);if(gg.boundingSphere.radius*Math.max(_rlV.x,_rlV.y,_rlV.z)<.04)m.layers.set(1)})}
