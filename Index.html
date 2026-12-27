@@ -1151,7 +1151,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='11/01/2027 · ep';const ERRL=[];
+const VCT_VER='12/01/2027 · eq';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5864,7 +5864,18 @@ function npcBike(frameHex){const bk=buildBike(),fc=new T.Color(frameHex);
  const pedR=bk.armR.userData.ped,pedL=bk.armL.userData.ped;
  collapse(pedR);collapse(pedL);collapse(bk.crank,[pedR,pedL]);
  for(const W of[bk.wf,bk.wr]){collapse(W);W.userData={spokes:{material:{}},blur:{material:{}}}}
- collapse(bk.G,[bk.crank,bk.wf,bk.wr],rec);bk.ctex={offset:{x:0}};return bk}
+ if(bk.rbar)collapse(bk.rbar);collapse(bk.G,[bk.crank,bk.wf,bk.wr,bk.rbar],rec);bk.ctex={offset:{x:0}};return bk}
+// poings des autres coureurs sur le vélo de chrono (12/01/2027 · eq) : la main du joueur (version allégée) figée dans la prise G (AE ou AH), une géométrie par prise et par côté
+const NFI={},NFM=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0});
+function npcFist(w,k){const key=w+k;if(NFI[key])return NFI[key];const G=w?AH:AE,s2=k?-1:1,sd=k?'R':'L',g=rvGeo('S'),ix=(g.userData.lod||g).index.array,p=g.attributes.position.array,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,h=BI['hd'+sd],fa=BI['fa'+sd],b0=BN.length+(k?14:0),J=RVJ[sd],A=new T.Matrix4().fromArray(RVA[h]).invert(),M=[],E=new T.Euler();
+ const ch=(P,rot)=>{let m=new T.Matrix4(),pp=[0,0,0];P.forEach((q,j)=>{m=m.clone().multiply(new T.Matrix4().makeRotationFromEuler(E.set(...rot[j])).setPosition(q[0]-pp[0],q[1]-pp[1],q[2]-pp[2]));pp=q;M.push(m.clone().multiply(new T.Matrix4().makeTranslation(-q[0],-q[1],-q[2])))})};
+ J.F.forEach((P,f)=>{const a=G.F[f];ch(P,[[a[0],0,s2*a[3]],[a[1],0,0],[a[2],0,0]])});ch(J.TH,[[G.T[0],s2*G.T[1],s2*G.T[2]],[G.T[3],0,0]]);
+ const id=new Map(),wl=new Map(),pos=[],col=[],tri=[],v=V(),q=V(),o=V(),vx=i=>{let r=id.get(i);if(r!==undefined)return r;let t=0,sk=0;v.set(p[i*3],p[i*3+1],p[i*3+2]).applyMatrix4(A);const wk=Math.round(v.x*1e4)+','+Math.round(v.y*1e4)+','+Math.round(v.z*1e4);o.set(0,0,0);
+   for(let j=0;j<4;j++){const w=sw[i*4+j]/255,b=si[i*4+j];if(!w)continue;const f=b-b0;if(f>=0&&f<14){o.addScaledVector(q.copy(v).applyMatrix4(M[f]),w);t+=w;if(f>11?f===13:f%3)sk+=w}else if(b===h||b===fa){o.addScaledVector(v,w);t+=w}}
+   if(t<.9||v.y<-.014)r=-1;else{r=wl.get(wk);if(r===undefined){r=pos.length/3;wl.set(wk,r);pos.push(o.x/t,o.y/t,o.z/t);col.push(...(sk>.5*t?SKIN:GLOVE))}}id.set(i,r);return r};
+ for(let t=0;t<ix.length;t+=3){const a=vx(ix[t]);if(a<0)continue;const b=vx(ix[t+1]);if(b<0)continue;const c=vx(ix[t+2]);if(c<0||a===b||b===c||a===c)continue;tri.push(a,b,c)}
+ const r=new T.BufferGeometry();r.setAttribute('position',new T.Float32BufferAttribute(pos,3));r.setAttribute('color',new T.Float32BufferAttribute(col,3));r.setIndex(tri);r.computeVertexNormals();return NFI[key]=r}
+function npcFists(Rd,k,on,ho){const F=Rd.nf||(Rd.nf=[[null,null],[null,null]]),w=on?(ho?1:0):-1;for(let j=0;j<2;j++){let m=F[k][j];if(!m&&w===j){m=F[k][j]=new T.Mesh(npcFist(j,k),NFM);m.userData.bt=m.userData.rl=m.userData.nc=1;Rd.bones[BI[k?'hdR':'hdL']].add(m)}if(m)m.visible=w===j}}
 function npcHead(helmetHex){const hc=new T.Color(helmetHex),gs=GSEG,mk=bare=>{const g0=GSEG;GSEG=gs;const G=headParts();GSEG=g0;if(bare)for(const o of G.children.slice())if(!o.userData.sk)G.remove(o);collapse(G,null,o=>o.material&&o.material.color&&o.material.color.getHex()===0xf4f5f7?hc:null);return G};
  const H=new T.Group(),full=mk(false),u=H.userData;H.add(full);u.shell=full;u.simple=1;
  u.tt=on=>{if(on&&!u.tail){const b=u.tail=mk(true),h=ttHelmGrp(hc,TTACC,TTLEN,true);h.position.set(0,.05,-.022);b.add(h);H.add(b)}full.visible=!on;if(u.tail)u.tail.visible=on};return H}// tt(on) : casque de contre-la-montre
@@ -6223,6 +6234,15 @@ function vbKit(){if(!VB.mats)return;const P=VBU.pc.value,Q=VBU.pr.value,S=(i,c,r
 // ---- poste de pilotage de contre-la-montre (26 nov. 2026, refait le 30 nov. 2026) : cintre « corne de vache » profilé, freins en bout de cintre,
 // supports et coques de coudières, rallonges en S (ski bend) qui remontent sous les doigts, manettes au bout ; groupe caché hors contre-la-montre (bk.tt).
 // Placés d'après la position du cycliste (épaule → coude 0,30 m, avant-bras 0,26 m relevé de 12°) : les coudes reposent dans les coques.
+// prise des prolongateurs (12/01/2027 · eq) : tout part du poignet gauche AE.W. y = sens de la main (du poignet vers les doigts), z = normale de la paume (vers l'intérieur),
+// x = rangée des doigts (vers le bas) ; la poignée passe dans le creux de la main en AE.C, selon AE.u (vers le haut). F, T : fermeture des doigts et du pouce,
+// calculées hors ligne sur la vraie main (contact avec une poignée de 2,9 cm sans la traverser). Main droite : symétrique.
+const AE=(()=>{const d=Math.PI/180,W=V(.080,.970,.729),th=-10*d,ps=5*d,ro=8*d,be=.1,y=V(-Math.sin(ps)*Math.cos(th),Math.sin(th),Math.cos(ps)*Math.cos(th)),x=V(0,-1,0).addScaledVector(y,y.y).normalize().applyAxisAngle(y,-ro),z=V().crossVectors(x,y),
+ u=x.clone().multiplyScalar(-Math.cos(be)).addScaledVector(y,Math.sin(be)),C=W.clone().addScaledVector(y,.087).addScaledVector(z,.038);
+ return{W,y,x,z,u,C,r:.0145,top:.047,F:[[.61,-.1,.64,-.24],[.74,-.11,.64,-.05],[.74,-.4,.62,.1],[.56,-.4,-.08,.26]],T:[.93,-.6,.27,-.87]}})(),
+// cornes du cintre de base (debout, côte raide) : poing autour de la corne, pouce à l'intérieur, index vers l'avant ; mêmes champs que AE (ro : pronation, be : biais de la barre dans la main)
+AH=(()=>{const C=V(.2005,.8222,.59),u=V(.04,-.14,1).normalize(),be=.35,ro=.17,d=V(0,-1,0).addScaledVector(u,u.y).normalize().applyAxisAngle(u,ro),y=d.clone().multiplyScalar(Math.cos(be)).addScaledVector(u,Math.sin(be)),x=d.clone().multiplyScalar(Math.sin(be)).addScaledVector(u,-Math.cos(be)),z=V().crossVectors(x,y),
+ W=C.clone().addScaledVector(y,-.087).addScaledVector(z,-.036);return{W,y,x,z,u,C,F:[[.14,.32,.39,-.2],[.64,.08,.61,-.05],[.78,-.39,.68,.09],[.69,-.47,-.06,.24]],T:[.46,.11,-.04,-.43]}})();
 function ttBars(pl){const g=new T.Group(),blk=stdM(0x101114,.45,.25),car=pl?stdM(0xffffff,.38,.35,{map:carbonTex()}):stdM(0x17181c,.28,.45),foam=stdM(0x232428,.95,0),alu2=stdM(0x8d9299,.3,.85);
  const ad=m=>{g.add(m);return m},L2b=(a,b,t)=>a+(b-a)*t;
  // cintre de base en aile : centre sur la potence, cornes vers l'avant, légèrement plongeantes
@@ -6233,16 +6253,20 @@ function ttBars(pl){const g=new T.Group(),blk=stdM(0x101114,.45,.25),car=pl?stdM
   // levier de frein dans le bout de corne + embout
   ad(tubeAB(V(s2*.198,.814,.655),V(s2*.197,.812,.668),.0128,.0118,12,blk));ad(tubeAB(V(s2*.197,.812,.664),V(s2*.195,.788,.712),.0062,.0038,10,blk));
   // support de coudière (entretoises) puis coque et coussin, inclinés comme l'avant-bras
-  ad(tubeAB(V(s2*.079,.836,.5),V(s2*.079,.852,.51),.0105,.0105,12,alu2));ad(tubeAB(V(s2*.079,.842,.505),V(s2*.079,.848,.508),.0122,.0122,12,blk));
-  const cup=new T.Group();cup.position.set(s2*.079,.894,.516);cup.rotation.set(-.21,s2*.18,0,'YXZ');
+  ad(tubeAB(V(s2*.079,.836,.5),V(s2*.079,.852,.507),.0105,.0105,12,alu2));ad(tubeAB(V(s2*.0795,.85,.507),V(s2*.0835,.874,.513),.0125,.0125,14,blk));ad(tubeAB(V(s2*.0808,.858,.509),V(s2*.0815,.862,.51),.0131,.0131,14,alu2));ad(tubeAB(V(s2*.079,.842,.505),V(s2*.079,.848,.508),.0122,.0122,12,blk));
+  const cup=new T.Group();cup.position.set(s2*.0865,.9155,.514);cup.rotation.set(-.225,-s2*.03,0,'YXZ');
   const sh=new T.CylinderGeometry(.044,.044,.12,sg(18),1,true,-Math.PI/2,Math.PI);sh.rotateX(Math.PI/2);cup.add(new T.Mesh(sh,blk));
   const pd=new T.CylinderGeometry(.039,.039,.112,sg(18),1,true,-Math.PI/2+.25,Math.PI-.5);pd.rotateX(Math.PI/2);cup.add(new T.Mesh(pd,foam));
   const lip=new T.Mesh(new T.TorusGeometry(.044,.003,6,sg(18),Math.PI),blk);lip.rotation.z=Math.PI;lip.position.z=-.06;cup.add(lip);
   ad(cup);
-  // rallonge en S : passe sous l'avant-bras, remonte sous les doigts ; manettes au bout
-  ad(curveTube([V(s2*.078,.851,.455),V(s2*.071,.855,.56),V(s2*.056,.885,.68),V(s2*.043,.914,.77),V(s2*.038,.95,.82),V(s2*.036,.984,.846)],.0112,car,34));
-  ad(tubeAB(V(s2*.036,.984,.846),V(s2*.0355,.997,.85),.0112,.0105,10,blk));
-  const sw=new T.Mesh(new T.CapsuleGeometry(.0045,.018,3,6),stdM(0x2a2c31,.35,.6));sw.position.set(s2*(.036+.009),.99,.842);sw.rotation.x=.35;ad(sw);// manette
+  // rallonge : droite sous l'avant-bras, puis relevée ; poignée ergonomique dans l'axe exact du creux de la main (AE), commande sous le pouce
+  {const m=v=>V(s2*v.x,v.y,v.z),at=a=>AE.C.clone().addScaledVector(AE.u,a),P0=V(.071,.8555,.56),P3=at(-.052),P1=P0.clone().add(V(-.008,.006,.12)),P2=P3.clone().addScaledVector(AE.u,-.062),Q=[V(.078,.851,.455),V(.0745,.853,.51)];
+   for(let i=0;i<=12;i++){const t=i/12,e=1-t;Q.push(P0.clone().multiplyScalar(e*e*e).addScaledVector(P1,3*e*e*t).addScaledVector(P2,3*e*t*t).addScaledVector(P3,t*t*t))}
+   Q.push(at(-.035));ad(curveTube(Q.map(m),.0112,car,44));
+   const gr=pl?stdM(0x1b1d21,.86,0):blk,N=12,GP=[];for(let i=0;i<=N;i++)GP.push(m(at(-.056+(AE.top+.056)*i/N)));
+   ad(loft(GP,t=>{const r=.0116+(.0145-.0116)*sm(.16,.6,t)-.0016*sm(.94,1,t);return[r,r,r]},gr,{ns:N*2,ref:V(0,0,1)}));
+   ad(tubeAB(m(at(-.058)),m(at(-.054)),.0128,.0128,14,alu2));// bague de serrage
+   ad(tubeAB(m(at(AE.top-.001)),m(at(AE.top+.0025)),.0128,.0112,14,blk))}
   ad(curveTube([V(s2*.074,.849,.5),V(s2*.04,.846,.5),V(0,.845,.5)],.0068,blk,10))}// pont entre les rallonges
  g.traverse(o=>{if(o.isMesh){o.castShadow=!!pl;o.receiveShadow=false}});g.visible=false;return g}
 // roues de chrono : choix du joueur (SET.ttwf avant : 'deep' haut profil 90 mm ou 'bat' 3 bâtons ; SET.ttwr arrière : 'disc' lenticulaire, 'deep' ou 'bat' 4 bâtons)
@@ -6265,7 +6289,7 @@ const TTH={on:false,dbg:false};// état de la position de contre-la-montre du jo
 function ttHelm(on){TTH.on=on;try{const hd=RIDER.bones&&RIDER.bones[BI.head].children.find(o=>o.userData.shell);if(!hd)return;const a=KIT.helmT===1||on;
  if(hd.userData.real){hd.userData.shell.visible=!a;hd.userData.tail.visible=a;(hd.userData.road||[]).forEach(o=>o.visible=!a);const gl=RIDER.head&&RIDER.head.userData.gls;if(gl)gl.visible=!a&&(KIT.gls|0)!==2}/* sous la visière, pas de lunettes */}catch(e){}}
 function makeRiderInst(o){o=o||{};const R=new T.Group();R.rotation.order='YXZ';
- const bike=o.simple?npcBike(o.frame||0x15171b):vbBike();if(SPACE.on)o.simple?spaceNpcBike(bike):spaceBike(bike);R.add(bike.G);bike.tt=ttBars(!o.simple);(bike.st||bike.G).add(bike.tt);
+ const bike=o.simple?npcBike(o.frame||0x15171b):vbBike();if(SPACE.on)o.simple?spaceNpcBike(bike):spaceBike(bike);R.add(bike.G);bike.tt=ttBars(!o.simple);if(o.simple){const m=collapse(bike.tt);if(m)m.castShadow=false}(bike.st||bike.G).add(bike.tt);
  const bones=BN.map(n=>{const b=new T.Bone();b.name=n;return b});const root=bones[0];for(let k=1;k<bones.length;k++)root.add(bones[k]);
  const inv=[new T.Matrix4()],q=new T.Quaternion();
  for(let k=1;k<bones.length;k++){const[p,y]=BIND[BN[k]];basisQ(y,XREF,q);bones[k].position.copy(p);bones[k].quaternion.copy(q);inv.push(new T.Matrix4().compose(p,q,V(1,1,1)).invert())}
@@ -6546,6 +6570,8 @@ function etiArm(k,s2,hip,d,nrm,lat,hand,wrist){const w=ETI.o.w[k];if(!(w>.002))r
 // hy, hz, be = hauteur et avance du bassin (m), angle du buste (rad) en danseuse ; b0, bh, bc = angle du buste assis (plat, effort, côte) ; hzc, bec = hz et be dans la vue embarquée (le guidon reste à l'image) ; zh, zc = avance du bassin assis (effort, côte) ; q = part des balancements gardée quand il est assis
 const RAP={hy:1.077,hz:.1,be:.635,hzc:-.09,bec:.66,b0:.645,bh:.014,bc:.006,zh:.004,zc:.002,q0:.14,q1:1,lx:.03,bob:.014,sh:.13,tb:.085,cv:.045,cu:.36,ls:.13,lb:.093,lh:1.02,lz:.0};
 // (09/01/2027 · en) q0, q1 = part des balancements assis à faible effort et à fond (selon la puissance lissée ÷ FTP), lx = buste qui penche vers la jambe qui pousse ; tb = buste un peu plus redressé mains en haut du cintre ; ls, lb = main dans le bas du dos ; lh, lz = bassin de l'étirement des jambes ; (10/01/2027 · eo) cv = arrondi du dos assis (m), cu = part retirée en danseuse (dos plus plat, la tête ne part plus sous le niveau du dos)
+const _eW=V(),_eH=V(),_eX=V(),_eY=V(),_eU=V(),_eV=V(),_eP=V();
+function aeGrip(G,s2){_eW.set(s2*G.W.x,G.W.y,G.W.z);_eY.set(s2*G.y.x,G.y.y,G.y.z);_eX.set(G.x.x,s2*G.x.y,s2*G.x.z);_eH.copy(_eW).addScaledVector(_eY,.085);if(_RD.bike.st){_eW.applyMatrix4(_stM);_eH.applyMatrix4(_stM);_eX.transformDirection(_stM)}_eW.applyMatrix4(_rollM);_eH.applyMatrix4(_rollM);_eX.transformDirection(_rollM)}
 function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, lean}
  Rd=Rd||RIDER;_RD=Rd;const bk=Rd.bike;if(!Rd.R)return;
  if(Rd===RIDER){if(VIC.on){VIC.dt=dt;VIC.t+=dt;vicOrbit();if(VIC.t>VIC.dur){VIC.on=false;vicCam(false)}}else if(VIC.k>=0&&VIC.t<=VIC.dur){VIC.dt=dt;VIC.t=Math.max(VIC.t,6.9)+dt}vicBody(Rd);try{etiTick(Rd,dt,st)}catch(e){etiEnd()}Rd.vc=(VIC.on||(Rd.vs&&(Rd.vs[0].w>.003||Rd.vs[1].w>.003)))?1:0;try{drkTick(Rd,dt,st)}catch(e){DRK.on=false;DRK.pend=0;Rd.dln=Rd.dhu=0}}
@@ -6586,7 +6612,7 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  {const aer=Math.max(Rd.ttf,Rd.tf)>.3;prg(Rd,'up',wantUp?1/(aer?1.08:.93):-1/1.03,dt)}
  const U=Rd.up,uHd=sm(0,.35,U),uH=[sm(.14,.55,U),sm(0,.4,U)],uT=sm(.18,.72,U),uP=sm(.32,.88,U),uR=sm(.55,1,U);// tête, mains (gauche, droite), buste, bassin, balancement
  Rd.sf=uP;const sf=uP,ttf=Rd.ttf*(1-uT),tf=Rd.tf*(1-uT)*(1-ttf),ttP=Rd.ttf*(1-uP),ttH=Rd.ttf*(1-uHd);// ttf : position de contre-la-montre (avant-bras sur les coudières, mains sur les rallonges, dos plat, tête basse)
- const tbk=Math.max(Rd.ttf,Rd.ttb);if(bk.tt)bk.tt.visible=tbk>.02;if(bk.rbar&&!bk._sp)bk.rbar.visible=tbk<.5;// vélo de chrono pendant tout le contre-la-montre, même debout ou en côte
+ const tbk=Math.max(Rd.ttf,Rd.ttb);if(bk.tt){bk.tt.visible=tbk>.02;const p=bk._sp||!bk.st?bk.G:bk.st;if(bk.tt.parent!==p)p.add(bk.tt)}/* monde Néon : le guidon est caché, les prolongateurs se fixent au cadre */if(bk.rbar&&!bk._sp)bk.rbar.visible=tbk<.5;// vélo de chrono pendant tout le contre-la-montre, même debout ou en côte
  {const tw=tbk>.5?(st.ttw||ttwPlayer()):null,kk=tw?tw.join():'';if(bk._twk!==kk){bk._twk=kk;ttWheels(bk,tw);if(Rd!==RIDER){const hd=Rd.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.tt)hd.userData.tt(!!tw)}}}// roues de chrono (30 nov. 2026)
  // danseuse (8 novembre 2026) : le vélo se balance du côté opposé à la pédale qui descend (on tire sur la cocotte du même côté),
  // le corps reste au-dessus et descend sur chaque pédale ; assis : petit roulis du bassin, appui plus marqué quand l'effort monte
@@ -6649,16 +6675,17 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
   _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttE)).addScaledVector(cy,lerp(.13,RAP.sh,uT)).addScaledVector(cz,-.01+.012*pa);
   const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;{const bh=bRs*(1-tth);hand.z+=bh*lerp(BHK.hz,BHK.dz,tfh);hand.y+=bh*lerp(BHK.hy,BHK.dy,tfh)}const fu=FID.k===k?fidB:0;hand.y+=.016*fu;hand.z-=.011*fu;hand.x+=.004*fu;{const w=1-tth,u0=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,es=u0>=0?sm(0,.3,u0)*(1-sm(.62,1,u0)):0;hand.x+=lerp(HG.ox,HG.dox,tfh)*w;hand.y+=lerp(HG.oy,HG.doy,tfh)*w-.014*es*(1-.6*cm);hand.z+=lerp(HG.oz,HG.doz,tfh)*w+.006*es}/* vitesse : la main descend un peu pour que l'index atteigne le bouton */const tp=tpS[k];if(tp>0){const a=Math.sin(Math.PI*tp);_tpv.set(HG.px,HG.py-(Rd.fg?0:.008),HG.pz+(Rd.fg?0:.036));hand.lerp(_tpv,tp);hand.y+=.045*a;hand.z-=.015*a}hand.x*=s2;if(bk.st)hand.applyMatrix4(_stM);hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
   const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tfh),.03,tth)+.02*arc,lerp(lerp(-.09,-.055,tfh),-.07,tth)));if(tp>0)wrist.lerp(_tpv.copy(hand).add(_tpw.set(s2*HG.wx,HG.wy,HG.wz)),tp);// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
+  const hw=Math.max(Rd.ttb,tth);if(hw>0){aeGrip(AH,s2);_eU.copy(_eW);_eV.copy(_eH);_eP.copy(_eX);aeGrip(AE,s2);_eW.lerpVectors(_eU,_eW,tth);_eH.lerpVectors(_eV,_eH,tth);_eX.lerpVectors(_eP,_eX,tth);_eW.y+=.07*arc;_eW.z-=.03*arc;_eH.y+=.06*arc;_eH.z-=.035*arc;wrist.lerp(_eW,hw);hand.lerp(_eH,hw)}// vélo de chrono : poignet et main posés exactement sur la corne ou sur la poignée du prolongateur (suivent le guidon et l'inclinaison)
   const vw0=Rd.vc?vicArm(Rd,k,s2,_sh[k],hand,wrist):0,dw=(DRK.on&&k===1&&Rd===RIDER)?drkArm(Rd,hand,wrist,_sh[k],look,_spn[4]):0,ew=EO.w[k]>0?etiArm(k,s2,hip,d,nrm,_lat,hand,wrist):0,vw=Math.max(vw0,dw,ew);
   _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));_pole.x+=s2*(pa*.9+.22*tp+.35*spH[k]);if(ew>0)_pole.lerp(_tpv.set(s2*.8,.15,-.6),ew);if(vw0>0&&Rd.vs)_pole.lerp(Rd.vs[k].pole,vw0);{/* bras presque tendu : l'épaule avance vers la main (jusqu'à 4,5 cm), le coude ne se bloque pas */const D=_tpv.copy(wrist).sub(_sh[k]),l=D.length(),e=l-.5415;if(e>0)_sh[k].addScaledVector(D,Math.min(.045,e<.024?e*e/.048:e-.012)/l)}const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
   // prise « poignée de main » (07/12/2026 · ct2, demande de Cyril) : sur les cocottes (et en bas du cintre) la main est tournée de 90° autour de l'avant-bras,
   // paume vers l'intérieur, pouce à l'intérieur de la cocotte, doigts qui l'entourent par l'avant (avant : main à plat dessus, paume vers le bas) ;
   // la moitié de la rotation est portée par l'avant-bras (pas de poignet tordu) ; rien sur les rallonges de chrono ni pendant une célébration
   const ha=-s2*lerp(HG.a,HG.da,tfh)*(1-tth)*(1-vw)*(1-tp);
-  setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));_t1.copy(wrist).sub(el);_t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha*HG.fa);if(dw>0)_prf.lerp(DRK.hx,.5*dw).normalize();else if(ew>0)_prf.lerp(ETI.hx[k],.5*ew).normalize();setBone(BI['fa'+sd],el,_t1,_prf);_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh)*(1-dw)*(1-ew),0));
+  setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));_t1.copy(wrist).sub(el);_t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha*HG.fa);if(dw>0)_prf.lerp(DRK.hx,.5*dw).normalize();else if(ew>0)_prf.lerp(ETI.hx[k],.5*ew).normalize();if(hw>0)_prf.lerp(_eX,.5*hw*(1-vw)).normalize();setBone(BI['fa'+sd],el,_t1,_prf);_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh)*(1-dw)*(1-ew)*(1-hw),0));
   {const u2=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,pr=u2>=0?.17*(1-.6*cm)*sm(0,.3,u2)*(1-sm(.62,1,u2)):0,pf=.08*fu;// changement de vitesse : le poignet tourne un peu pour que l'index passe derrière le levier
-   _t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha+s2*(pr-pf));if(dw>0)_prf.lerp(DRK.hx,dw).normalize();else if(ew>0)_prf.lerp(ETI.hx[k],ew).normalize();setBone(BI['hd'+sd],wrist,_t1,_prf)}
-  if(Rd.fg)fingPose(Rd,k,s2,bRs*(1-tth)*(1-tp),tfh,SHA,dt,Math.max(fu,1.3*ew,.8*Math.sin(Math.PI*tp)),(1-tth)*(1-vw)*(1-tp),dw,tp*(1-ew))}
+   _t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha+s2*(pr-pf));if(dw>0)_prf.lerp(DRK.hx,dw).normalize();else if(ew>0)_prf.lerp(ETI.hx[k],ew).normalize();if(hw>0)_prf.lerp(_eX,hw*(1-vw)).normalize();setBone(BI['hd'+sd],wrist,_t1,_prf)}
+  if(Rd.fg)fingPose(Rd,k,s2,bRs*(1-tth)*(1-tp),tfh,SHA,dt,Math.max(fu,1.3*ew,.8*Math.sin(Math.PI*tp),1.1*Math.sin(Math.PI*tth)),(1-hw)*(1-vw)*(1-tp),dw,tp*(1-ew),tth*(1-vw)*(1-ew)*(1-dw),(hw-tth)*(1-vw)*(1-ew)*(1-dw));else if(Rd.nf||hw>.5)npcFists(Rd,k,hw>.5&&vw<.3,tth<=.5)}
  // jambes : cheville au-dessus de la pédale, angle du pied qui varie (talon qui descend à 3 h)
  for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',a=th+(k?0:Math.PI),phi=_phi[k];
   const P=_ped[k];const ank=_ank[k].set(P.x,P.y+.12*Math.sin(phi)+.095*Math.cos(phi),P.z-.12*Math.cos(phi)+.095*Math.sin(phi));let fy=0;if(!k&&fdF>0){const q=fdF,b=Math.sin(Math.PI*q);ank.lerp(_fdv.set(FDN.x,FDN.y,FDN.z),q);ank.x+=.05*b;ank.y+=.045*b;fy=q}
@@ -6677,7 +6704,7 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
 const BHK={hz:.004,hy:-.004,dz:.006,dy:.002},FPK={r:[[.06,.12,.1],[-1.3,.8,0]],p:[[.2,.16,.18],[.15,.2,.25]],lv:.13};// cw : les doigts reposent déjà sur le levier ; au freinage ils glissent un peu plus bas et le tirent (course du levier 0,13 rad)
 const _FD=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
 const _tpv=V(),_tpw=V(),_fdv=V();
-function fingPose(Rd,k,s2,r,dr,SH,dt,op,gw,dk,tp){op=op||0;gw=gw||0;dk=dk||0;tp=tp||0;const FG=Rd.fg[k],D=_FD,L=Rd.bike.lev&&Rd.bike.lev[k];for(const d of D)d[0]=d[1]=d[2]=d[3]=0;
+function fingPose(Rd,k,s2,r,dr,SH,dt,op,gw,dk,tp,ae,ah){op=op||0;ae=ae||0;ah=ah||0;gw=gw||0;dk=dk||0;tp=tp||0;const FG=Rd.fg[k],D=_FD,L=Rd.bike.lev&&Rd.bike.lev[k];for(const d of D)d[0]=d[1]=d[2]=d[3]=0;
  // levier : suit la traction des doigts avec un ressort (léger rebond au relâchement)
  let pu=0;if(L){const lv=(Rd.lv||(Rd.lv=[{a:0,w:0},{a:0,w:0}]))[k],tg=(Rd.bP||0)*(r>.01?1:0)*FPK.lv,h=Math.min(dt,.05);lv.w+=((tg-lv.a)*420-lv.w*20.5)*h;lv.a+=lv.w*h;L.g.rotation.x=lv.a;pu=clamp(lv.a/FPK.lv,-.2,1.2)}
  // freinage : l'index et le majeur se tendent vers le levier (r) puis le tirent (pu) ; annulaire et auriculaire restent sur la cocotte ou le cintre
@@ -6691,11 +6718,12 @@ function fingPose(Rd,k,s2,r,dr,SH,dt,op,gw,dk,tp){op=op||0;gw=gw||0;dk=dk||0;tp=
   if(L){const b=L.b[lo];b.position.x=b.userData.x0+s2*.0022*ep}}
  {const c=dr*gw*(1-dk);if(c>0)for(let f=0;f<4;f++){const d=D[f],q=c*(f<2?1-r*.8:1);const e=f===0?1.5:f===1?1.3:1;d[0]+=q*HG.dc[0];d[1]+=q*HG.dc[1]*e;d[2]+=q*HG.dc[2]*e}}
  if(tp>0)for(let f=0;f<4;f++){const d=D[f];d[0]+=tp*HG.pc[0];d[1]+=tp*HG.pc[1];d[2]+=tp*HG.pc[2]}// haut du cintre
+ if(ae+ah>0)for(let f=0;f<4;f++){const d=D[f],a=AE.F[f],b=AH.F[f];for(let j=0;j<4;j++)d[j]+=(j===3?s2:1)*(ae*a[j]+ah*b[j])}// poignée des prolongateurs, cornes du cintre de base
  if(op)for(let f=0;f<4;f++){const d=D[f];d[0]-=op*.32;d[1]-=op*.42;d[2]-=op*.3}
  if(dk>0){const o=DRK.fo*dk;for(let f=0;f<4;f++){const d=D[f],q=f===3?1.4:1;d[0]+=dk*DRK_FC[0]*q-o*.4;d[1]+=dk*DRK_FC[1]*q-o*.5;d[2]+=dk*DRK_FC[2]*q-o*.4}}// prise du bidon : courbure réglée sur le rayon du bidon, doigts ouverts le temps de saisir// reprise de la cocotte : les doigts s'ouvrent puis se referment
  for(let f=0;f<4;f++){const B=FG.F[f],d=D[f];B[0].rotation.set(d[0],0,d[3]);B[1].rotation.x=d[1];B[2].rotation.x=d[2]}
  // pouce : il s'enroule sous la cocotte quand les doigts partent sur le levier (la main tient par le pouce), s'écarte pendant la reprise
- const T0=FG.TH[0],T1=FG.TH[1];if(T0&&T1){T0.rotation.set(gw*(HG.tx+dr*HG.dt[0])+.18*r-.3*op+dk*DRK_TH[0]+tp*HG.pt[0],0,s2*(gw*(HG.tz+dr*HG.dt[1])+.1*op-.06*r+dk*DRK_TH[1]+tp*HG.pt[1]));T1.rotation.x=tp*HG.pt[2]+gw*(HG.t1+dr*HG.dt[2])+.32*r-.22*op+dk*DRK_TH[2]}}
+ const T0=FG.TH[0],T1=FG.TH[1];if(T0&&T1){T0.rotation.set(gw*(HG.tx+dr*HG.dt[0])+.18*r-.3*op+dk*DRK_TH[0]+tp*HG.pt[0]+ae*AE.T[0]+ah*AH.T[0],s2*(ae*AE.T[1]+ah*AH.T[1]),s2*(ae*AE.T[2]+ah*AH.T[2]+gw*(HG.tz+dr*HG.dt[1])+.1*op-.06*r+dk*DRK_TH[1]+tp*HG.pt[1]));T1.rotation.x=ae*AE.T[3]+ah*AH.T[3]+tp*HG.pt[2]+gw*(HG.t1+dr*HG.dt[2])+.32*r-.22*op+dk*DRK_TH[2]}}
 // demande de changement de vitesse : k = main (0 gauche / plateau, 1 droite / pignon), btn 'A' ou 'B', ring / cog = vitesse obtenue après l'appui
 function riderShift(Rd,k,btn,ring,cog){if(!Rd||!Rd.bike||!Rd.bike.drv)return;const q=Rd.shq||(Rd.shq=[]);q.push({k,btn,ring,cog});if(q.length>6)q.splice(0,q.length-6)}
 // dérailleur Wheeltop connecté : chaque changement lu (pignon 0x98, plateau 0x88) fait appuyer le coureur sur le bon bouton ; vitesse de départ posée sans animation
