@@ -1151,7 +1151,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='07/01/2027 · el';const ERRL=[];
+const VCT_VER='08/01/2027 · em';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -1167,7 +1167,7 @@ addEventListener('unhandledrejection',e=>{const r=e.reason;errNote('promesse : '
 // sont rangées sous « p:<id>:<clé> ». Le changement de compte se fait AU DÉBUT du chargement suivant (sessionStorage.v3pnext), avant toute lecture :
 // ce que l'ancienne page écrit en partant (sortie en cours…) reste ainsi dans le bon compte. Historique complet des sorties : une base IndexedDB par compte.
 // Partagé entre les comptes : la liste des comptes, la qualité graphique, le dernier home trainer, le diagnostic, le fond de carte, le film d'ouverture.
-const PROF=(()=>{const SH=new Set(['v3prof','v3q2','v3tr','v3diag','v3mrb','v3mrv','v3hwt','v3intro','v3cast','v3castrelay','v3abk']),P={list:[],cur:''};
+const PROF=(()=>{const SH=new Set(['v3prof','v3q2','v3tr','v3diag','v3mrb','v3mrv','v3hwt','v3intro','v3cast','v3castrelay','v3abk','v3ped']),P={list:[],cur:''};
  const own=k=>!SH.has(k)&&!/^p:/.test(k);
  try{Object.assign(P,JSON.parse(localStorage.v3prof||'{}'))}catch(e){}
  if(!Array.isArray(P.list)||!P.list.length){P.list=[{id:'p1',name:'Compte 1',col:0,t:Date.now()}];P.cur='p1'}
@@ -5570,7 +5570,7 @@ function drvApply(bk){if(bk.drv.vb)return vbDrive(bk);const D=bk.drv,c=D.c,BB=BK
  for(let k=0;k<=8;k++){const a=-Math.PI/2-k/8*Math.PI;pts.push(V(c.cx,RA.y+Math.sin(a)*c.cr,RA.z+Math.cos(a)*c.cr))}
  const g=new T.TubeGeometry(new T.CatmullRomCurve3(pts,true,'centripetal'),D.seg,.0042,D.rad,true);const o=bk.chain.geometry;bk.chain.geometry=g;if(o)o.dispose()}
 // nouvelle vitesse : le dérailleur bouge d'abord, la chaîne monte ou descend sur le pignon / plateau, puis la chape reprend la tension
-function drvSet(bk,ring,cog,now){const D=bk&&bk.drv;if(!D)return;ring=clamp(ring|0,0,1);cog=clamp(cog|0,0,D.CT.length-1);const to=drvVals(D,ring,cog);D.ring=ring;D.cog=cog;
+function drvSet(bk,ring,cog,now){const D=bk&&bk.drv;if(!D)return;ring=clamp(ring|0,0,1);cog=clamp(cog|0,0,D.CT.length-1);if(D.vb){D.ring=ring;D.cog=cog;if(now||!D.K){vbGear0(D);vbDrive(bk)}return}const to=drvVals(D,ring,cog);D.ring=ring;D.cog=cog;
  if(now||!D.c){D.c=to;D.to=null;drvApply(bk);return}D.from=Object.assign({},D.c);D.to=to;D.t=0}
 function drvTick(bk,dt){const D=bk&&bk.drv;if(!D||!D.to)return;D.t+=dt;const t=D.t,F=D.from,G=D.to,c=D.c,L=(k,a,b)=>{c[k]=F[k]+(G[k]-F[k])*sm(a,b,t)};
  L('rdx',0,.16);L('cx',.08,.3);L('cr',.1,.32);L('fdx',0,.14);L('rx',.1,.36);L('rr',.12,.38);L('cage',.18,.5);
@@ -5643,7 +5643,7 @@ function rvGeo(w){if(RV.geo[w])return RV.geo[w];const[b64,spec]=RVG['RV'+w],u8=m
  if(w==='H'){const m=take(Int16Array,3),fz=take(Uint8Array,4),vp=take(Uint8Array,1),dj=new Float32Array(n*3);for(let i=0;i<n*3;i++)dj[i]=m[i]/1e4;g.setAttribute('aFZ',new T.BufferAttribute(fz,4,true));g.setAttribute('aVP',new T.BufferAttribute(new Float32Array(vp),1));
   g.morphAttributes.position=[new T.BufferAttribute(dj,3),new T.BufferAttribute(new Float32Array(n*3),3)];g.morphTargetsRelative=true}
  g.userData.mh=1;rvMuscle(g,w);{const l=RVG['RV'+w+'1'];if(l)g.userData.lod=lodGeo(g,mhUnpack(l[0],l[1]))}if(g.userData.lod)g.userData.lod.userData.mh=1;return RV.geo[w]=g}
-// muscles (07/01/2027 · el) : pour chaque sommet, part du quadriceps et du mollet de chaque jambe ; le shader les gonfle de quelques millimètres pendant qu'ils travaillent
+// muscles (08/01/2027 · em) : pour chaque sommet, part du quadriceps et du mollet de chaque jambe ; le shader les gonfle de quelques millimètres pendant qu'ils travaillent
 const RVM_P='\nattribute vec4 aMu;uniform vec4 uMu;',RVM_V='\ntransformed+=objectNormal*dot(aMu,uMu)*.0075;';
 function rvMuscle(g,w){if(w==='H')return;const n=g.attributes.position.count,p=g.attributes.position.array,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,M=new Uint8Array(n*4),A=['thL','thR','shL','shR'].map(k=>[BI[k],new T.Matrix4().fromArray(RVA[BI[k]]).invert()]),v=V();
  for(let i=0;i<n;i++){let b=0,bw=-1;for(let j=0;j<4;j++)if(sw[i*4+j]>bw){bw=sw[i*4+j];b=si[i*4+j]}const k=A.findIndex(a=>a[0]===b);if(k<0)continue;v.set(p[i*3],p[i*3+1],p[i*3+2]).applyMatrix4(A[k][1]);const t=v.y/.435,r=Math.hypot(v.x,v.z)||1,f=-v.z/r;// f : +1 devant, −1 derrière
@@ -5813,7 +5813,7 @@ const VBG={"F":{"g":["jL0HQBPn/z/+XDggyApLQBlRlqJIACVqgCcSNSoO3LtGW6u1jtS2aKOeGB
 "Q":{"g":["7ZQ/TFtXFMbP8wvGcRQgkZLSEMDw7MEiCzA0DKAOkUpRxkr1AOoIHVqsBqMutWt3qXBSmXYojBUMHjqntMoEA+kALEEe7BcHAwkhSgNE2MTxe7fffb7HKhkTVVn8See95/vv/L5zrvy9RvSxi+ivYouXigdeH4LwffNOyy26c3DLhyB8T11vuU/XD+77EITvmxstvbRx0OtDEL6n6vvfaf/n/ZU1d59Ys/v19XK/a+3BQnG0dfFoTF84N7q3eH5sNvQi3RU6SIvQhXQ+1JKeCezlegOPs3rgg+yGvy1bWHk4eANBy8bgvZWuoaVoLj4SzSYo5k/cjQXi7fFsbARB8UDsLqI9kY2OxHNR53fCH/tjdis8lNqadKU6wsspX3gn+zjQm9sLWLkr/o1sq/928FmmJ7if0YKXMpvBy5lfxo4WW0eLC9Zo0+LeqHdxc+1Mf3ldA7nV54aLa2NejDctWGPHWPdyYTJ9IZRPt4S09ItQV/ogNI0zN7JXAlb2KfLsBjoGu1fuIWjIXLkxmF8eBtPdRAB8uajk3oYH6YNi2fgIYjsagC9/wvkNr59OdqaWw52zdriQGgo/Sl0NXEFdWrO6/zHqtJebylwKbmYuB0XmWbAnsx/8aqEJdfWO6YtHqHNxlOtCqk6FCf/80oQx5xrPzQ2Pm/OfrHSjrt2obx51NofajA5z1WgzdaNgDhi75hR6kkdv7NAh+vRP+uvk2chh0h3Rk6VIc7Ic6elzoa/6ut1vo8/W2oOZ1xgvTutYc4i1s2DqAZsA4yZYZ3DmAM7WkWMVubYnt+BrC/588NmRWpowwZUDnwFO//xVVRdSdeqYy40Pz5kT9rx/YmneGP9z8CHq+hD17UKdjeVds2AMmLuGZXYYq2abcRs96UJvXOlm9Oli6OdIKdkcKSetyNnkYcSd3Fy30Verz7XmQp/1/mvTDRj3zlhY04y1k7gTm7gbGu5ID+7KNM5cxdkWcgwgV/tsJ+5VJ+7XI9yzQnh4zgCXH3wmOHPjwiIXWUIFvnWqkC5UUEXYpJEtVOD7zfn6/nfa350XPkKIPDlhPxKd5AR1CkSlINoJIQrkRPmJaCUnqFUgTg5FEzlBTQJReiXc5AS5BaL0HzbJWnJGZVRXlS6K5+QEPReIE+dUUctSbhM75ATtCETFoRI1StuhJ0Uv8poaF2qd7tCToheFBnWuUHkaT9GLQ88pevHKc4peWJ5T9MLtUfTCoRcXG1VdOEuDohcOvWjTVV2Zkk/mHnqOySsQdCyc8CgyUnVu3KdLAkH7womGmrNqn3RVCVJ91WqVqf621ZsrVlFcXOWyOpdUnhPli7tUUlykOEuqLuyg5IyK2qqSqis7OHFOFbUs5drNqvapcoqW8nbtZlZ/azVn1XFd3QuuckOtMtU8jepecZc8tcpWOUnTNMvlqj/rz7d6EiSo/qw/3/4Zh+Q7Bsl3ApLvKFSf/3/ni5AH8kInUAZ6CQWh89DfkBv6CCpDv0PH0GfQOegn6Az0DVSBfoBs6DvIBcnc+KPQZG4ByXkdkvMW9Csk930JyXPk+ZJFni/ZlqDX0DDUAEm+JkjyHUHMzT6Ym30wN/tgbvbB3OyDudkHc7MP5mYfzM0+mJt9MDf7YG72wT3hHn0LyXU/QnKf5JN5JJ/M+wUkz/8NkudLf42Q9PcK+hCSvp9Asg5yjZyXe+S8HJf55TqZX3LJeckp5+W5JUjmOQtJX9Kf9Cn9SS75lpxy/M27xdzsg7nZB3OzD+ZmH8zNPpibfTA3+2Bu9sHc7IO52Qdzsw93Xe9Voq73qn8B",[[2,3,0,1],[2,1,1,1],[1,3,0,0],[1,1,0,0],[1,1,0,0]]],"n":384},
 "dec":{"g":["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",[[2,3,0,1],[2,1,1,1],[1,3,0,0],[2,2,0,1]]],"n":1082},
 "bdec":{"g":["5ZY9T8JQFIbPLbGCIS50sXFzoHHVoX/g/g9dOzgwITEajalM3WR38A84uHR0cXF1M3EwTkx+UWrite+5pIRCSe1gojwnebg9p+/tR0hgj4geBdGlpFBytZMObUAWZEIx1IceoDsohK5D0inZTaf9NGGmu/B+W5CELqiR9K3EVw3LahRWudiuTx2fq46Ln0H+DGUG1CGd8t9wtK9b08oMKkRqVDNQeYrURC6jXN6T6+l6rSQUVrmYMfcmc0VzX0k+QnwZgpShxISjmvhYGRAcUVUMakNaFlE1NpZEbH7SlMUf6ZsL9ryjr4fKWs3o/Rsv0PN6rZanqw0OwCE4ArziHk9bwAO9IOjp6oJTcAKOAa+4x9MA9AD9KtJ1pa5NsA5WAU9fwBO4B7cgZJJPXTzgU/hkjvEGvBVv6gIJxr8eAv6JSsSUTc821zbSa5CdtxofUskYOVxN2nEcp1lY5WLnJg1Nrnr6D6WAbsrFvgE=",[[2,3,0,1],[2,1,1,1],[1,3,0,0],[2,2,0,1]]],"n":110}},VBM={"BD":[[0.0,0.61837,0.36673,0.0,1.01733,0.40931,0.0045],[0.0,0.62962,0.37845,0.0,1.01733,0.40931,0.0014],[0.03292,0.55234,-0.17443,0.13191,-0.67827,-0.72288,0.015],[0.03678,0.53255,-0.19553,0.13191,-0.67827,-0.72288,0.0014],[0.0545,0.42796,0.54498,0.0,-1.06694,0.64902,0.01],[0.0545,0.4106,0.55253,0.0,-1.06694,0.64902,0.0014]],"P0":[0.2068,0.856,0.5885],"LF":[[0.01068,-0.01738,0.293,0.0],[0.01481,-0.01403,0.28302,0.07583],[0.00055,0.02039,0.25375,0.1465],[-0.00474,0.01984,0.20718,0.20718],[0.02039,0.00055,0.1465,0.25375],[0.01955,0.00581,0.07583,0.28302],[-0.01738,0.01068,0.0,0.293],[-0.01955,0.00581,-0.07583,0.28302],[0.00972,0.01794,-0.1465,0.25375],[0.00474,0.01984,-0.20718,0.20718],[-0.01794,-0.00972,-0.25375,0.1465],[-0.01481,-0.01403,-0.28302,0.07583],[-0.01068,0.01738,-0.293,0.0],[-0.01481,0.01403,-0.28302,-0.07583],[-0.00055,-0.02039,-0.25375,-0.1465],[0.00474,-0.01984,-0.20718,-0.20718],[-0.02039,-0.00055,-0.1465,-0.25375],[-0.01955,-0.00581,-0.07583,-0.28302],[0.01738,-0.01068,-0.0,-0.293],[0.01955,-0.00581,0.07583,-0.28302],[-0.00972,-0.01794,0.1465,-0.25375],[-0.00474,-0.01984,0.20718,-0.20718],[0.01794,0.00972,0.25375,-0.1465],[0.01481,0.01403,0.28302,-0.07583]],"LR":[[0.01308,-0.0213,0.293,0.0],[0.01539,-0.01458,0.28302,0.07583],[0.00068,0.02499,0.25375,0.1465],[-0.00493,0.02062,0.20718,0.20718],[0.02499,0.00068,0.1465,0.25375],[0.02032,0.00604,0.07583,0.28302],[-0.0213,0.01308,0.0,0.293],[-0.02032,0.00604,-0.07583,0.28302],[0.01191,0.02198,-0.1465,0.25375],[0.00493,0.02062,-0.20718,0.20718],[-0.02198,-0.01191,-0.25375,0.1465],[-0.01539,-0.01458,-0.28302,0.07583],[-0.01308,0.0213,-0.293,0.0],[-0.01539,0.01458,-0.28302,-0.07583],[-0.00068,-0.02499,-0.25375,-0.1465],[0.00493,-0.02062,-0.20718,-0.20718],[-0.02499,-0.00068,-0.1465,-0.25375],[-0.02032,-0.00604,-0.07583,-0.28302],[0.0213,-0.01308,-0.0,-0.293],[0.02032,-0.00604,0.07583,-0.28302],[-0.01191,-0.02198,0.1465,-0.25375],[-0.00493,-0.02062,0.20718,-0.20718],[0.02198,0.01191,0.25375,-0.1465],[0.01539,0.01458,0.28302,-0.07583]]};
-// ====================== vélo réaliste du joueur (07/01/2027 · el) ======================
+// ====================== vélo réaliste du joueur (08/01/2027 · em) ======================
 // Demande de Cyril : « un vélo le plus réaliste possible ». Cadre, fourche, poste de pilotage, pédalier, dérailleurs, étriers, selle, pédales, bidon sculptés hors ligne
 // (champs de distance, congés, usinages ; scripts hors dépôt), ombres de contact calculées sur le vélo complet ; plateaux et pignons à vraies dents générés ici d'après
 // Réglages → Dérailleur ; vraie chaîne à maillons de longueur constante (la chape du dérailleur prend la tension, comme sur un vrai vélo) qui engrène avec les dents ;
@@ -5889,10 +5889,12 @@ function vbWheel(rear){const G=new T.Group(),M=vbMats(),old=wheel(rear,true),u=o
 // ---- montage ----
 function vbBottle(){const g=new T.Group(),M=vbMats(),b=new T.Mesh(vbGeo('O'),M.part),d=new T.Mesh(vbGeo('bdec'),M.dec);b.castShadow=b.receiveShadow=true;b.userData.bt=d.userData.bt=1;d.userData.nc=1;g.add(b,d);VB.lod.push(b);return g}
 function vbBike(){const G=new T.Group(),{BB,RA,FA}=BK,M=vbMats(),add=(p,g,m)=>{const q=new T.Mesh(g,m||M.part);q.castShadow=q.receiveShadow=true;q.userData.bt=q.userData.rl=1;p.add(q);if(g.userData.lod)VB.lod.push(q);return q};
- add(G,vbGeo('F'),M.paint);add(G,vbGeo('S'));{const d=new T.Mesh(vbGeo('dec'),M.dec);d.receiveShadow=true;d.userData.bt=d.userData.rl=d.userData.nc=1;G.add(d)}
- const RB=new T.Group();G.add(RB);add(RB,vbGeo('B'));const LEV=[null,null],vL=vbGeo('V'),vR=vbMirror(vL),p0=VBM.P0;
+ const ST=new T.Group();G.add(ST);// direction (em) : fourche, cintre, compteur, étrier et roue avant
+ {const sp=k=>VB.geo[k+'_s']||(VB.geo[k+'_s']=vbSplit(vbGeo(k),k==='dec'?c=>c[2]>.37&&!(c[4]<.80&&Math.abs(c[0])<.02):c=>c[2]>.36)),F2=sp('F'),S2=sp('S'),D2=sp('dec');add(G,F2[0],M.paint);add(ST,F2[1],M.paint);add(G,S2[0]);add(ST,S2[1]);
+  D2.forEach((q,i)=>{const d=new T.Mesh(q,M.dec);d.receiveShadow=true;d.userData.bt=d.userData.rl=d.userData.nc=1;(i?ST:G).add(d)})}
+ const RB=new T.Group();ST.add(RB);add(RB,vbGeo('B'));const LEV=[null,null],vL=vbGeo('V'),vR=vbMirror(vL),p0=VBM.P0;
  for(const s of[1,-1]){const l=new T.Group();l.position.set(s*p0[0],p0[1],p0[2]);RB.add(l);add(l,s>0?vL:vR);const b=[0,1].map(()=>{const o=new T.Object3D();o.userData.x0=0;l.add(o);return o});LEV[s>0?0:1]={g:l,b,s2:s}}
- {const scr=new T.Mesh(new T.PlaneGeometry(.042,.060),new T.MeshBasicMaterial({map:compInit()}));scr.rotation.x=-Math.PI/2+.12;scr.position.set(0,.8625+.0079*Math.cos(.12),.5480+.0079*Math.sin(.12));scr.userData.rl=scr.userData.nc=scr.userData.bt=1;G.add(scr)}
+ {const scr=new T.Mesh(new T.PlaneGeometry(.042,.060),new T.MeshBasicMaterial({map:compInit()}));scr.rotation.x=-Math.PI/2+.12;scr.position.set(0,.8625+.0079*Math.cos(.12),.5480+.0079*Math.sin(.12));scr.userData.rl=scr.userData.nc=scr.userData.bt=1;ST.add(scr)}
  // pédalier
  let RT=[50,34],CT=[11,12,13,14,15,17,19,21,24,28,32];try{const C=grCfg();RT=[C.rings[0],C.rings[1]||C.rings[0]];CT=C.cogs.slice(-12)}catch(e){}if(CT.length<2)CT=[11,12,13,14,15,17,19,21,24,28,32];
  const crank=new T.Group();crank.position.copy(BB);G.add(crank);add(crank,vbRings(RT));const arm=s=>{const g=new T.Group(),ped=new T.Group();ped.position.set(-s*.0855,s*.1725,0);g.add(ped);add(ped,s>0?vbMirror(vbGeo('L')):vbGeo('L'));g.userData.ped=ped;crank.add(g);return g},armR=arm(1),armL=arm(-1);add(armR,vbGeo('C'));
@@ -5901,38 +5903,41 @@ function vbBike(){const G=new T.Group(),{BB,RA,FA}=BK,M=vbMats(),add=(p,g,m)=>{c
  const NL=70,ch=['K','I'].map((k,i)=>{const g=vbGeo(k);g.userData.lod=vbGeo('ki'[i]);const m=new T.InstancedMesh(g,M.part,NL);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.userData.bt=m.userData.rl=1;G.add(m);VB.lod.push(m);return m});
  // bidon
  const bo=vbBottle();bo.position.set(0,.547,.163);bo.quaternion.setFromUnitVectors(UP,V(0,.13,.11).normalize());G.add(bo);G.userData.bid=[bo];
- const wf=vbWheel(false),wr=vbWheel(true);wf.position.copy(FA);wr.position.copy(RA);G.add(wf,wr);
+ const wf=vbWheel(false),wr=vbWheel(true);wf.position.copy(FA);wr.position.copy(RA);ST.add(wf);G.add(wr);
  let c17=0;CT.forEach((t,i)=>{if(Math.abs(t-17)<Math.abs(CT[c17]-17))c17=i});
- const drv={vb:1,RT,CT,rd,rm,cg,p1,p2,fd:fc,cas,ch,cr17:17*.0127/6.2832,ring:0,cog:c17,c:null,to:null,t:0},bk={G,vb:1,crank,armR,armL,wf,wr,chain:ch[0],ctex:{offset:{x:0}},decal:null,rbar:RB,lev:LEV,drv};
+ const drv={vb:1,RT,CT,rd,rm,cg,p1,p2,fd:fc,cas,ch,cr17:17*.0127/6.2832,ring:0,cog:c17,c:null,to:null,t:0},bk={G,vb:1,crank,armR,armL,wf,wr,chain:ch[0],ctex:{offset:{x:0}},decal:null,rbar:RB,lev:LEV,drv,st:ST};
  // nombre de maillons : grand plateau et grand pignon, chape presque tendue
- {const c=drvVals(drv,0,CT.length-1);drv.N=2*Math.ceil(vbBelt(c,-.62).L/.0254)}
+ drv.cog=CT.length-1;vbGear0(drv);drv.N=2*Math.ceil(vbBelt(drv.c,-.62).L/.0254)
  drvSet(bk,0,c17,true);vbKit();return bk}
 // ---- chaîne : tangentes entre plateau, galet tendeur, galet guide et pignon (vue du côté droit : z vers l'avant, y vers le haut) ----
 const VBCG=.076,VBRP=12*.0127/6.2832,VBH=[-.0335,.0560,-.0205];
-function vbBelt(c,th){const BB=BK.BB,RA=BK.RA,dg=.0585+.62*c.cr,gz=RA.z+dg*.1197,gy=RA.y-dg*.9928,gx=c.cx,C=[{z:BB.z,y:BB.y,r:c.rr,s:1,x:c.rx},{z:gz-VBCG*Math.sin(th),y:gy-VBCG*Math.cos(th),r:VBRP,s:1,x:gx},{z:gz,y:gy,r:VBRP,s:-1,x:gx},{z:RA.z,y:RA.y,r:c.cr,s:1,x:c.cx}],N_=[];
- for(let i=0;i<4;i++){const a=C[i],b=C[(i+1)%4],dz=b.z-a.z,dy=b.y-a.y,D=Math.hypot(dz,dy),ez=dz/D,ey=dy/D,k=clamp((a.s*a.r-b.s*b.r)/D,-1,1),h=Math.sqrt(1-k*k);N_.push([ez*k-ey*h,ey*k+ez*h])}
+function vbBelt(c,th){const BB=BK.BB,RA=BK.RA,dg=.0585+.62*c.gr,gz=RA.z+dg*.1197,gy=RA.y-dg*.9928,gx=c.gx,K=c.K,R=c.R,W=(q,x)=>q.on?sm(0,q.L,q.h-x):1,I=(p,q,w)=>p+(q-p)*w,cir=(z,y,q)=>{const a=W(q,0),b=W(q,q.W);return{z,y,r:I(q.r0,q.r1,a),q:I(q.r0,q.r1,b),x:I(q.x0,q.x1,a),xo:I(q.x0,q.x1,b),s:1,S:q}},
+ C=[cir(BB.z,BB.y,R),{z:gz-VBCG*Math.sin(th),y:gy-VBCG*Math.cos(th),r:VBRP,q:VBRP,s:1,x:gx,xo:gx},{z:gz,y:gy,r:VBRP,q:VBRP,s:-1,x:gx,xo:gx},cir(RA.z,RA.y,K)],N_=[];// r, x : rayon et ligne de chaîne à l'entrée ; q, xo : à la sortie (différents pendant un changement de vitesse)
+ for(let i=0;i<4;i++){const a=C[i],b=C[(i+1)%4],dz=b.z-a.z,dy=b.y-a.y,D=Math.hypot(dz,dy),ez=dz/D,ey=dy/D,k=clamp((a.s*a.q-b.s*b.r)/D,-1,1),h=Math.sqrt(1-k*k);N_.push([ez*k-ey*h,ey*k+ez*h])}
  const S=[];let L=0;for(let i=0;i<4;i++){const c0=C[i],b=C[(i+1)%4],ni=N_[(i+3)%4],no=N_[i],ai=Math.atan2(ni[1]*c0.s,ni[0]*c0.s),ao=Math.atan2(no[1]*c0.s,no[0]*c0.s);let d=(c0.s>0?ai-ao:ao-ai)%6.283185;if(d<0)d+=6.283185;if(d>6.1)d=0;
-  S.push({a:1,s:L,l:c0.r*d,c:c0,a0:ai});L+=c0.r*d;const p=[c0.z+no[0]*c0.s*c0.r,c0.y+no[1]*c0.s*c0.r],q=[b.z+no[0]*b.s*b.r,b.y+no[1]*b.s*b.r],l=Math.hypot(q[0]-p[0],q[1]-p[1]);S.push({a:0,s:L,l,p,q,x0:c0.x,x1:b.x,i});L+=l}
+  let l0=c0.r*d,U=null;if(c0.S&&c0.S.on&&d>0){const q=c0.S,n=48,h=d/n;U=[0];let u=0,r=c0.r;for(let j=0;j<n;j++){const u1=u+h*r,r1=I(q.r0,q.r1,W(q,u1)),m=(r+r1)/2;u+=Math.sqrt(m*m*h*h+(r1-r)*(r1-r));r=I(q.r0,q.r1,W(q,u));U.push(u)}l0=u}// pendant un changement : longueur réelle le long de la marche, maillons au pas constant
+  S.push({a:1,s:L,l:l0,c:c0,a0:ai,d,U});L+=l0;const p=[c0.z+no[0]*c0.s*c0.q,c0.y+no[1]*c0.s*c0.q],q=[b.z+no[0]*b.s*b.r,b.y+no[1]*b.s*b.r],l=Math.hypot(q[0]-p[0],q[1]-p[1]);S.push({a:0,s:L,l,p,q,x0:c0.xo,x1:b.x,i});L+=l}
  return{S,L,gx,gy,gz}}
 function vbDrive(bk){const D=bk.drv,c=D.c,RA=BK.RA;let lo=-1.25,hi=1.45;const LT=D.N*.0127;for(let i=0;i<18;i++){const m=(lo+hi)/2;vbBelt(c,m).L<LT?lo=m:hi=m}let th=(lo+hi)/2;
- if(D.to){const u=clamp((D.t-.32)/.5,0,1);th+=.10*Math.sin(u*12.566)*(1-u)}
- const B=D.B=vbBelt(c,th);{const x=LT-B.L,e=B.S[1];if(x>1e-4){e.h=Math.sqrt(3*x*e.l/8);e.l+=x;for(let i=2;i<B.S.length;i++)B.S[i].s+=x;B.L+=x}}/* petit plateau et petit pignon : la chape est au bout de sa course, le brin du bas pend un peu */D.pt=B.L/D.N;D.rd.position.set(B.gx,B.gy,B.gz);D.cg.rotation.x=th;D.fd.position.x=c.fdx;
+ th=clamp(th+D.os[0],-1.3,1.5);
+ const B=D.B=vbBelt(c,th);D.K.W=B.S[6].l;D.R.W=B.S[0].l;{const x=LT-B.L,e=B.S[1];if(x>1e-4){e.h=Math.sqrt(3*x*e.l/8);e.l+=x;for(let i=2;i<B.S.length;i++)B.S[i].s+=x;B.L+=x}}/* petit plateau et petit pignon : la chape est au bout de sa course, le brin du bas pend un peu */D.pt=B.L/D.N;D.rd.position.set(B.gx,B.gy,B.gz);D.cg.rotation.x=th;D.fd.position.x=c.fdx;
  const h=[RA.x-.0793-B.gx,RA.y-.0265-B.gy,RA.z-.0105-B.gz],q=[(h[0]-VBH[0])/VBH[1],(h[1]-VBH[1])/VBH[1],(h[2]-VBH[2])/VBH[1]];D.rm.matrix.set(1,q[0],0,0,0,1+q[1],0,0,0,q[2],1,0,0,0,0,1);D.rm.matrixWorldNeedsUpdate=true;D.k=null}
+const vbUa=(e,u)=>{const U=e.U,n=U.length-1;let a=0,b=n;while(b-a>1){const m=a+b>>1;U[m]<=u?a=m:b=m}return(a+(u-U[a])/Math.max(1e-9,U[b]-U[a]))/n*e.d};
 const _vbP=[0,0,0],_vbM=new T.Matrix4();
-function vbAt(B,s,w){s%=B.L;if(s<0)s+=B.L;const S=B.S;let i=S.length-1;while(i>0&&S[i].s>s)i--;const e=S[i],u=s-e.s;if(e.a){const a=e.a0-e.c.s*u/e.c.r;_vbP[0]=e.c.x;_vbP[1]=e.c.y+Math.sin(a)*e.c.r;_vbP[2]=e.c.z+Math.cos(a)*e.c.r}else{const f=e.l?u/e.l:0,k=w&&e.i===0?w*Math.sin(Math.PI*f):w&&e.i===3?w*.25*Math.sin(Math.PI*f):0,h=e.h?-4*e.h*f*(1-f):0;_vbP[0]=e.x0+(e.x1-e.x0)*f;_vbP[1]=e.p[1]+(e.q[1]-e.p[1])*f+k+h;_vbP[2]=e.p[0]+(e.q[0]-e.p[0])*f}return _vbP}
+function vbAt(B,s,w){s%=B.L;if(s<0)s+=B.L;const S=B.S;let i=S.length-1;while(i>0&&S[i].s>s)i--;const e=S[i],u=s-e.s;if(e.a){const c=e.c,a=e.a0-c.s*(!e.l?0:e.U?vbUa(e,u):u/e.l*e.d),k=c.S&&c.S.on?c.S:null,w1=k?sm(0,k.L,k.h-u):0,r=k?k.r0+(k.r1-k.r0)*w1:c.r;_vbP[0]=k?k.x0+(k.x1-k.x0)*w1:c.x;_vbP[1]=c.y+Math.sin(a)*r;_vbP[2]=c.z+Math.cos(a)*r}else{const f=e.l?u/e.l:0,k=w&&e.i===0?w*Math.sin(Math.PI*f):w&&e.i===3?w*.25*Math.sin(Math.PI*f):0,h=e.h?-4*e.h*f*(1-f):0;_vbP[0]=e.x0+(e.x1-e.x0)*f;_vbP[1]=e.p[1]+(e.q[1]-e.p[1])*f+k+h;_vbP[2]=e.p[0]+(e.q[0]-e.p[0])*f}return _vbP}
 // maillons posés selon l'angle du pédalier : un axe de chaîne dans chaque creux de dent ; pignons et galets tournent avec la chaîne
 const vbWrap=(a,p)=>a-Math.round(a/p)*p;
-function vbChain(bk,th,w,dt){const D=bk.drv,B=D.B,c=D.c;if(!B)return;const mv=!!D.to||Math.abs(D.of||0)>1e-5||(D.er||0)>1e-4,key=th.toFixed(4)+(w?w.toFixed(5):'');if(D.k===key&&!mv)return;D.k=key;
+function vbChain(bk,th,w,dt){const D=bk.drv,B=D.B,c=D.c;if(!B)return;const mv=D.sh||Math.abs(D.of||0)>1e-5||(D.er||0)>1e-4,key=th.toFixed(4)+(w?w.toFixed(5):'');if(D.k===key&&!mv)return;D.k=key;
  const S=B.S,p=D.pt,f0=Math.PI/2-S[0].a0,ex=(th-f0)*c.rr,dh=D.lt==null?0:th-D.lt,e_=dt?Math.exp(-dt*11):0;D.lt=th;if(D.ph==null)D.ph=ex;D.ph+=dh*c.rr;
- if(D.to)D.of=vbWrap(D.ph-ex,2*p);else D.of=(D.of||0)*e_;D.ph=ex+D.of;let s0=D.ph%(2*p);
+ if(D.fr)D.of=vbWrap(D.ph-ex,2*p);else D.of=(D.of||0)*e_;D.ph=ex+D.of;let s0=D.ph%(2*p);
  // pignons et galets : tournent avec la chaîne, un axe de chaîne dans chaque creux de dent
- const T_=[[2,12,D.p2.rotation,-D.cg.rotation.x],[4,12,D.p1.rotation,0],[6,D.CT[D.cog],D.cas.rotation,0]];if(!D.an)D.an=[0,0,0];D.er=0;
- T_.forEach(([i,n,r,o],k)=>{const e=S[i],sg_=e.c.s;D.an[k]+=sg_*dh*c.rr/e.c.r;const g=Math.PI/2-e.a0+sg_*(s0-e.s)/e.c.r,d=vbWrap(g-D.an[k],6.283185/n);if(!D.to){D.an[k]+=d*(1-e_);D.er=Math.max(D.er,Math.abs(d)*e_)}r.x=D.an[k]+o});
+ const T_=[[2,12,D.p2.rotation,-D.cg.rotation.x],[4,12,D.p1.rotation,0],[6,D.CT[D.K.i],D.cas.rotation,0]];if(!D.an)D.an=[0,0,0];D.er=0;
+ T_.forEach(([i,n,r,o],k)=>{const e=S[i],sg_=e.c.s;D.an[k]+=sg_*dh*c.rr/e.c.r;const g=Math.PI/2-e.a0+sg_*(s0-e.s)/e.c.r,d=vbWrap(g-D.an[k],6.283185/n);if(!D.fr&&!(k===2&&D.K.on)){D.an[k]+=d*(1-e_);D.er=Math.max(D.er,Math.abs(d)*e_)}r.x=D.an[k]+o});
  const n=D.N/2,A0=D.ch[0].instanceMatrix.array,A1=D.ch[1].instanceMatrix.array;let q=vbAt(B,s0,w),x=q[0],y=q[1],z=q[2];const X=x,Y=y,Z=z;
  for(let k=0;k<D.N;k++){let x1,y1,z1;if(k===D.N-1){x1=X;y1=Y;z1=Z}else{q=vbAt(B,s0+(k+1)*p,w);x1=q[0];y1=q[1];z1=q[2]}const dx=x1-x,dy=y1-y,dz=z1-z,l=Math.hypot(dx,dy,dz)||1,a=k&1?A1:A0,o=(k>>1)*16,uz=dz/l,uy=dy/l;a[o]=1;a[o+1]=a[o+2]=a[o+3]=0;a[o+4]=0;a[o+5]=uz;a[o+6]=-uy;a[o+7]=0;a[o+8]=dx/l;a[o+9]=uy;a[o+10]=uz;a[o+11]=0;a[o+12]=x;a[o+13]=y;a[o+14]=z;a[o+15]=1;x=x1;y=y1;z=z1}
  for(const m of D.ch){m.count=n;m.instanceMatrix.needsUpdate=true}}
 // chaque image : chaîne, flou des roues (pose d'environ 1/90 s, comme une photo de course)
-function vbTick(bk,dt,st,th,ped){const D=bk.drv;bk.vt=(bk.vt||0)+dt;const w=ped?.0011*Math.sin(bk.vt*41)*(.6+.4*Math.sin(bk.vt*7.3)):0;vbChain(bk,th,w,dt);
+function vbTick(bk,dt,st,th,ped){const D=bk.drv;bk.vt=(bk.vt||0)+dt;if(vbShift(bk,dt,D.lt==null?0:(th-D.lt)*D.c.rr))vbDrive(bk);vbChain(bk,th,D.wo[0],dt);
  const om=Math.abs(st.v||0)/BK.r,b=om*.011;VB.bl.value=Math.min(.16,b/6.2832);VB.ob.value=sm(.02,.09,b);const op=1-sm(.03,.11,b),M=VB.mats;M.sp.opacity=op;for(const W of[bk.wf,bk.wr]){const u=W.userData;if(!u.vb)continue;const v=u.spokes.visible;u.blur.visible=v&&b>.02;u.valve.visible=!VB.far&&b<.09;u.spokes.material=M.sp}}
 // ---- versions allégées : de loin (moins de 230 pixels par mètre) et pour toutes les ombres portées ----
 function vbLodSet(far){if(VB.cur===far)return;VB.cur=far;for(const m of VB.lod){const g=m.geometry,b=m.userData.g0||(m.userData.g0=g),l=b.userData.lod;if(l)m.geometry=far?l:b}}
@@ -5996,7 +6001,7 @@ const TTH={on:false,dbg:false};// état de la position de contre-la-montre du jo
 function ttHelm(on){TTH.on=on;try{const hd=RIDER.bones&&RIDER.bones[BI.head].children.find(o=>o.userData.shell);if(!hd)return;const a=KIT.helmT===1||on;
  if(hd.userData.real){hd.userData.shell.visible=!a;hd.userData.tail.visible=a;(hd.userData.road||[]).forEach(o=>o.visible=!a);const gl=RIDER.head&&RIDER.head.userData.gls;if(gl)gl.visible=!a&&(KIT.gls|0)!==2}/* sous la visière, pas de lunettes */else if(hd.userData.tail){hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}catch(e){}}
 function makeRiderInst(o){o=o||{};const R=new T.Group();R.rotation.order='YXZ';
- const bike=o.simple?npcBike(o.frame||0x15171b):vbBike();if(SPACE.on)o.simple?spaceNpcBike(bike):spaceBike(bike);R.add(bike.G);bike.tt=ttBars(!o.simple);bike.G.add(bike.tt);
+ const bike=o.simple?npcBike(o.frame||0x15171b):vbBike();if(SPACE.on)o.simple?spaceNpcBike(bike):spaceBike(bike);R.add(bike.G);bike.tt=ttBars(!o.simple);(bike.st||bike.G).add(bike.tt);
  const bones=BN.map(n=>{const b=new T.Bone();b.name=n;return b});const root=bones[0];for(let k=1;k<bones.length;k++)root.add(bones[k]);
  const inv=[new T.Matrix4()],q=new T.Quaternion();
  for(let k=1;k<bones.length;k++){const[p,y]=BIND[BN[k]];basisQ(y,XREF,q);bones[k].position.copy(p);bones[k].quaternion.copy(q);inv.push(new T.Matrix4().compose(p,q,V(1,1,1)).invert())}
@@ -6009,6 +6014,105 @@ function makeRiderInst(o){o=o||{};const R=new T.Group();R.rotation.order='YXZ';
  const fg=rb?rb.fg:null;
  return{R,bike,bones,body,head,fg,headMesh:rb?rb.head:null,th:Math.random()*6.28,sf:0,tf:0,ttf:0,roll:0,steer:0,coast:0,ph:0,gear:17}}
 function makeRider(){const inst=makeRiderInst();Object.assign(RIDER,inst);return inst.R}
+// ====================== cinématique, transmission et pédales (08/01/2027 · em) ======================
+// Demande de Cyril : « pousse au max toutes les cinématiques du cycliste, le plus fluide et réaliste possible, jusqu'au positionnement de la chaîne en fonction des vitesses du Wheeltop,
+// de la cadence de pédalage et de la position assis / danseuse grâce aux Magene P715 ».
+// kx : part d'un lissage du 1er ordre, exacte quel que soit le nombre d'images par seconde ; spg : ressort amorti critique (départ et arrivée sans à-coup), état gardé dans o[k] = [valeur, vitesse]
+const kx=(dt,k)=>1-Math.exp(-k*dt);
+function spg(o,k,t,w,dt){const a=o[k]||(o[k]=[t,0]),x=a[0]-t,b=a[1]+w*x,e=Math.exp(-w*dt);a[0]=t+(x+b*dt)*e;a[1]=(b-w*(x+b*dt))*e;return a[0]}
+// avancement 0 → 1 (ou retour) à vitesse limitée, sans saut de vitesse quand on change d'avis en cours de route
+function prg(o,k,v,dt){const n=k+'v',u=(o[n]||0)+(v-(o[n]||0))*kx(dt,10);let x=(o[k]||0)+u*dt;if(x<=0||x>=1){x=x<=0?0:1;o[n]=0}else o[n]=u;return o[k]=x}
+// ---- guidon : fourche, cintre, compteur, étrier et roue avant tournent autour de l'axe de direction ----
+const VBSX=V(0,.143,-.044).normalize(),_stM=new T.Matrix4(),_stq=new T.Quaternion(),_stv=V();
+// sépare une géométrie en deux selon la position de chaque morceau (les sommets sont partagés, seuls les triangles changent)
+function vbSplit(g,test){const p=g.attributes.position.array,n=p.length/3,par=new Int32Array(n),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a},H=new Map(),ix=g.index.array;for(let i=0;i<n;i++)par[i]=i;
+ for(let i=0;i<n;i++){const q=Math.round(p[i*3]*2e4)+','+Math.round(p[i*3+1]*2e4)+','+Math.round(p[i*3+2]*2e4),j=H.get(q);if(j!=null)par[f(i)]=f(j);else H.set(q,i)}
+ for(let i=0;i<ix.length;i+=3){par[f(ix[i])]=f(ix[i+1]);par[f(ix[i+1])]=f(ix[i+2])}
+ const C=new Map();for(let i=0;i<n;i++){const r=f(i);let c=C.get(r);if(!c)C.set(r,c=[9,9,9,-9,-9,-9]);for(let j=0;j<3;j++){const v=p[i*3+j];if(v<c[j])c[j]=v;if(v>c[j+3])c[j+3]=v}}
+ const on=new Map();for(const[r,c]of C)on.set(r,!!test(c));const cut=ix0=>{const a=[],b=[];for(let i=0;i<ix0.length;i+=3)(on.get(f(ix0[i]))?b:a).push(ix0[i],ix0[i+1],ix0[i+2]);return[a,b]};
+ const mk=(ix1,lo)=>{const o=new T.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(new T.BufferAttribute(new Uint16Array(ix1),1));o.boundingSphere=g.boundingSphere;if(lo){const l=new T.BufferGeometry();for(const k in g.attributes)l.setAttribute(k,g.attributes[k]);l.setIndex(new T.BufferAttribute(new Uint16Array(lo),1));l.boundingSphere=g.boundingSphere;o.userData.lod=l}return o};
+ const[a,b]=cut(ix),L=g.userData.lod,[la,lb]=L?cut(L.index.array):[null,null];return[mk(a,la),mk(b,lb)]}
+function vbSteer(bk,a){if(!bk.st)return;if(bk._sp)a=0;_stq.setFromAxisAngle(VBSX,a);bk.st.quaternion.copy(_stq);bk.st.position.copy(BK.HT).sub(_stv.copy(BK.HT).applyQuaternion(_stq));_stM.makeRotationFromQuaternion(_stq).setPosition(bk.st.position)}
+// ---- changement de vitesse dent par dent (vélo du joueur) ----
+// Le moteur déplace le dérailleur (≈ 0,2 s) ; la chaîne attend une rampe (4 par tour de pignon ou de plateau), puis le nouveau pignon la prend par le bas et la « marche » fait le tour
+// au rythme des maillons qui passent : vite à 100 tr/min sur le grand plateau, lentement à 60 sur le petit ; si on ne pédale pas, elle reste sur l'ancien pignon, dérailleur décalé.
+const VBZ=6.283185/4,VBLK=.0127;
+function vbGear0(D){const g=drvVals(D,D.ring,D.cog);D.K={i:D.cog,r0:g.cr,r1:g.cr,x0:g.cx,x1:g.cx,h:0,L:4*VBLK,W:g.cr*3.4,on:false,z:null};D.R={i:D.ring,r0:g.rr,r1:g.rr,x0:g.rx,x1:g.rx,h:0,L:8*VBLK,W:g.rr*3.3,on:false,z:null};
+ D.m={gx:[g.cx,0],gr:[g.cr,0],fd:[g.fdx,0]};D.os=[0,0];D.wo=[0,0];D.c={rr:g.rr,fdx:g.fdx,gx:g.cx,gr:g.cr,K:D.K,R:D.R};D.to=null;D.sh=false}
+function vbShift(bk,dt,dl){const D=bk.drv,K=D.K,R=D.R,c=D.c;if(!K)return false;const go=Math.max(0,dl);let mv=false;
+ // cible des moteurs : la vitesse demandée, sans dépasser deux pignons d'avance sur la chaîne
+ const ti=K.i+clamp(D.cog-K.i,-2,2),tv=drvVals(D,D.ring,ti);
+ for(const[k,t,w]of[['gx',tv.cx+(D.cog!==K.i&&!K.on?Math.sign(D.cog-K.i)*.0006:0),30],['gr',tv.cr,30],['fd',tv.fdx,17]]){const m=D.m[k];if(Math.abs(m[0]-t)>2e-6||Math.abs(m[1])>1e-5){spg(D.m,k,t,w,dt);mv=true}else m[0]=t,m[1]=0}
+ c.gx=D.m.gx[0];c.gr=D.m.gr[0];c.fdx=D.m.fd[0];
+ // arrière : prise sur une rampe, puis tour du pignon
+ if(K.on){K.h+=go;if(go>0)mv=true;if(K.h>=K.W+K.L){K.on=false;K.r0=K.r1;K.x0=K.x1;K.h=0;D.os[1]+=1.1;mv=true}}
+ if(!K.on&&K.i!==D.cog){const n=K.i+Math.sign(D.cog-K.i),g=drvVals(D,D.ring,n);if(Math.abs(c.gx-K.x1)>Math.abs(g.cx-K.x1)*.6){const z=Math.floor((D.an?D.an[2]:0)/VBZ);if(K.z==null)K.z=z;else if(z!==K.z&&go>0){K.on=true;K.z=null;K.r0=K.r1;K.x0=K.x1;K.r1=g.cr;K.x1=g.cx;K.h=0;K.i=n;K.L=(g.cr>K.r0?4.5:3.2)*VBLK;D.os[1]-=1.6;mv=true}}}else if(!K.on)K.z=null;
+ // avant : la fourchette pousse la chaîne en haut du plateau, les pions la montent (ou elle tombe sur le petit), la marche fait le demi-tour du plateau
+ if(R.on){R.h+=go;if(go>0)mv=true;if(R.h>=R.W+R.L){R.on=false;R.r0=R.r1;R.x0=R.x1;R.h=0;D.os[1]+=2;mv=true}}
+ if(!R.on&&R.i!==D.ring){const g=drvVals(D,D.ring,D.cog);if(Math.abs(D.m.fd[0]-g.fdx)<.0022){const z=Math.floor((D.lt||0)/VBZ);if(R.z==null)R.z=z;else if(z!==R.z&&go>0){R.on=true;R.z=null;R.r0=R.r1;R.x0=R.x1;R.r1=g.rr;R.x1=g.rx;R.h=0;R.i=D.ring;R.L=(g.rr>R.r0?9:7)*VBLK;D.os[1]+=g.rr>R.r0?2.4:-3.4;mv=true}}}else if(!R.on)R.z=null;
+ c.rr=R.on?R.r0+(R.r1-R.r0)*sm(0,R.L,R.h):R.r1;
+ // chape : ressort (la tension bouge à chaque marche) ; brins : la chaîne fouette un peu quand la vitesse de chaîne change
+ {const o=D.os,h=Math.min(dt,.05);if(Math.abs(o[0])+Math.abs(o[1])*.03>4e-4){for(let q=0;q<2;q++){o[1]+=(-o[0]*900-o[1]*17)*h/2;o[0]+=o[1]*h/2}mv=true}else o[0]=o[1]=0;
+  const cv=dt>0?dl/dt:0,a=cv-(D.cv||0);D.cv=cv;const w=D.wo;w[1]+=clamp(a,-1.5,1.5)*.05+(cv>.05?(Math.random()-.5)*.011*Math.min(1,cv/1.2):0);for(let q=0;q<2;q++){w[1]+=(-w[0]*1700-w[1]*9)*h/2;w[0]+=w[1]*h/2}w[0]=clamp(w[0],-.006,.006);if(Math.abs(w[0])<2e-5&&Math.abs(w[1])<1e-3&&cv<.05)w[0]=w[1]=0}
+ D.sh=K.on||R.on;D.fr=R.on;return mv}
+// ---- sans dérailleur connecté : le coureur choisit lui-même un braquet cohérent avec sa vitesse et sa cadence (visuel seulement) ----
+const AGR={w:null,t:0,cd:0};
+function autoGear(dt,st){const D=RIDER.bike&&RIDER.bike.drv;if(!D||!D.vb||GEAR.on)return;AGR.cd-=dt;if(st.coast||!(st.cad>30)||!(st.v>1))return;
+ const w=Math.log(clamp(st.v/(st.cad/60*2.105),D.RT[1]/D.CT[D.CT.length-1],D.RT[0]/D.CT[0]));AGR.w=AGR.w==null?w:AGR.w+(w-AGR.w)*kx(dt,.9);const cur=Math.log(D.RT[D.ring]/D.CT[D.cog]);
+ AGR.t=Math.abs(cur-AGR.w)>.085?AGR.t+dt:0;if(AGR.t<.9||AGR.cd>0||RIDER.sha||RIDER.shq&&RIDER.shq.length)return;
+ let b=null,n=D.CT.length;for(let r=0;r<2;r++)for(let i=0;i<n;i++){const x=Math.abs(Math.log(D.RT[r]/D.CT[i])-AGR.w)+(r!==D.ring?.16:0)+(r===0?Math.max(0,i-(n-3))*.05:Math.max(0,2-i)*.05);if(!b||x<b[0])b=[x,r,i]}
+ AGR.t=0;AGR.cd=1.5;if(b[1]!==D.ring){riderShift(RIDER,0,b[1]<D.ring?'A':'B',b[1],null)}if(b[2]!==D.cog){const s2=b[2]>D.cog?1:-1,m=Math.min(3,Math.abs(b[2]-D.cog)),k0=D.cog;for(let i=1;i<=m;i++)riderShift(RIDER,1,s2>0?'A':'B',null,k0+s2*i)}}
+// ---- arrêt : pied à terre ----
+// Rd.fd (0 → 1) : arrêté sans pédaler, il avance devant la selle, pose le pied gauche au sol et garde le pied droit sur la pédale, prête à pousser ; au départ, il pousse, se rassoit et rechausse
+const FDN={x:.215,y:.092,z:.045,hy:.955,hz:.0,hx:.075,rl:-.075,th:.72,be:.86};
+// ---- pédales dans le jeu (Magene P715 en Bluetooth : service Cycling Power) ----
+// cadence et position des manivelles d'après les tours comptés par les pédales (horloge du capteur, 1/1 024 s) ; équilibre gauche / droite ; assis / debout reconnu par un calcul appris
+// sur le test guidé (les pédales n'annoncent pas cette position en Bluetooth : elle n'existe, d'après les tests publiés, que dans leur liaison ANT+, que Chrome ne lit pas).
+var TCAD=0,TCT=-1e9;// cadence du home trainer, gardée à part quand celle des pédales la remplace
+const PX={tm:-1e9,cr:null,ct:0,rev:0,Ts:0,per:0,pp:0,off:null,cad:0,ev:-1e9,bal:null,bref:0,f:null,lo:0,s:-1,tz:0,hT:0,cal:null};
+try{PX.cal=JSON.parse(localStorage.v3pcal||'null')}catch(e){}
+function pxReset(){PX.cr=null;PX.off=null;PX.per=PX.pp=0;PX.rev=0;PX.Ts=0;PX.cad=0;PX.bal=null;PX.lo=0;PX.s=-1}
+function pxData(o){const now=performance.now()/1e3,dN=Math.min(3,now-PX.tm);PX.tm=now;if(o.bal!=null){PX.bal=PX.bal==null?o.bal:PX.bal+(o.bal-PX.bal)*.3;PX.bref=o.f&2?1:0}
+ if(o.cr!=null){if(PX.cr==null||now-PX.ev>40&&PX.off!=null){const r=PX.rev;pxReset();PX.rev=r;PX.cr=o.cr;PX.ct=o.ct;PX.ev=now}
+  else{const dr=(o.cr-PX.cr+65536)%65536,dc=((o.ct-PX.ct+65536)%65536)/1024;
+   if(dr>0&&dr<12&&dc>.2*dr){PX.rev+=dr;PX.Ts+=dc;const p=dc/dr,l=now-PX.Ts;if(p<3){PX.pp=PX.per;PX.per=p;PX.cad=60/p}else{PX.pp=0;PX.per=0;PX.cad=0}
+    PX.off=PX.off==null||l<PX.off?l:Math.min(l,PX.off+.0003*dr);PX.cr=o.cr;PX.ct=o.ct;PX.ev=now}
+   else if(dr>=12){pxReset();PX.cr=o.cr;PX.ct=o.ct;PX.ev=now}
+   else if(PX.per>0){const el=now-(PX.Ts+PX.off);if(el>PX.per*1.35)PX.cad=el>Math.max(PX.per*2,1.9)?0:60/el}}}
+ const x=pxFeat(o,PX);PX.f=x;const C=PX.cal;if(C&&C.ok&&PX.cad>25&&(o.pw||0)>25){const z=pxScore(C,x);if(z!=null){PX.lo+=(clamp(z,-3,3)-PX.lo)*(1-Math.exp(-dN/1.1));PX.s=PX.lo>.7?1:PX.lo<-.5?0:PX.s<0?(PX.lo>0?1:0):PX.s}}}
+const pxLive=()=>PEDS.on&&SET.pedA!==0&&!PT.on&&performance.now()/1e3-PX.tm<3;
+// cadence des pédales (null si elles n'envoient pas de tours de manivelle) ; le home trainer, plus rapide, a le dernier mot pour dire qu'on s'est arrêté
+function pxCad(){if(!pxLive()||PX.off==null)return null;if(conn&&CADOK&&performance.now()-TCT<1500&&(TCAD<1||!(PX.cad>0)))return TCAD<1?0:TCAD;return PX.cad}// au redémarrage, celle du home trainer sert le temps que les pédales aient compté un tour
+// tours de manivelle à cet instant (prédits depuis le dernier passage), pour caler les jambes de l'avatar sur les vraies jambes
+function pxPhase(){if(!pxLive()||PX.off==null||!(PX.cad>20)||!(PX.per>0))return null;const u=(performance.now()/1e3-(PX.Ts+PX.off)+.05)/PX.per;return u<0||u>2.6?null:PX.rev+u}
+// part de la jambe gauche (0,5 = équilibré) ; null si les pédales ne disent pas de quel côté elles comptent et que le test ne l'a pas montré
+function pxLeft(){if(!pxLive()||PX.bal==null)return null;const l=PX.bref?1:PX.cal?PX.cal.bL:0;return l?clamp((l>0?PX.bal:100-PX.bal)/100,.2,.8):null}
+// ce qui peut distinguer assis et debout : forme du coup de pédale (forces, couples et angles extrêmes, points morts), jamais la puissance ni la cadence seules
+function pxFeat(o,S){const x={},tq=o.pw>20&&S.cad>25?o.pw/(S.cad*.10472):0;if(o.amax!=null)x.amax=o.amax;if(o.amin!=null)x.amin=o.amin;if(o.top!=null)x.top=o.top;if(o.bot!=null)x.bot=o.bot;
+ if(tq){if(o.fmax!=null)x.fmax=o.fmax*.1725/tq;if(o.fmin!=null)x.fmin=o.fmin*.1725/tq;if(o.tmax!=null)x.tmax=o.tmax/tq;if(o.tmin!=null)x.tmin=o.tmin/tq}
+ if(S.per>0&&S.pp>0)x.jit=Math.min(.4,Math.abs(S.per-S.pp)/S.per);if(o.bal!=null&&S.bal!=null)x.db=Math.min(12,Math.abs(o.bal-S.bal));return x}
+function pxScore(C,x){let z=C.b;for(let i=0;i<C.k.length;i++){const v=x[C.k[i]];if(v==null)return null;z+=C.w[i]*clamp((v-C.m[i])/C.s[i],-5,5)}return z}
+// analyse discriminante (Fisher) : chaque étape du test compte autant, quelle que soit sa durée
+function pxFit(A){const K=['amax','amin','top','bot','fmax','fmin','tmax','tmin','jit','db'].filter(k=>[0,1].every(c=>{const r=A.filter(a=>a.y===c);return r.length>5&&r.filter(a=>a.x[k]!=null).length>r.length*.8}));if(!K.length)return null;
+ const R=A.filter(a=>K.every(k=>a.x[k]!=null)),nb={};for(const a of R)nb[a.st]=(nb[a.st]||0)+1;const W=[0,0],mu=[K.map(()=>0),K.map(()=>0)];for(const a of R){a.p=1/nb[a.st];W[a.y]+=a.p;K.forEach((k,i)=>mu[a.y][i]+=a.p*a.x[k])}if(!W[0]||!W[1])return null;for(const c of[0,1])mu[c]=mu[c].map(v=>v/W[c]);
+ const n=K.length,S=K.map(()=>K.map(()=>0));for(const a of R)for(let i=0;i<n;i++)for(let j=0;j<n;j++)S[i][j]+=a.p*(a.x[K[i]]-mu[a.y][i])*(a.x[K[j]]-mu[a.y][j])/(W[0]+W[1]);
+ const s=K.map((k,i)=>Math.max(Math.sqrt(S[i][i]),1e-3*(1+Math.abs(mu[0][i])))),m=K.map((k,i)=>(mu[0][i]+mu[1][i])/2),M=K.map((k,i)=>K.map((q,j)=>S[i][j]/(s[i]*s[j])+(i===j?.25:0)).concat((mu[1][i]-mu[0][i])/s[i]));
+ for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-9)return null;for(let r=0;r<n;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let j=i;j<=n;j++)M[r][j]-=f*M[i][j]}}
+ return{k:K,m,s,w:K.map((k,i)=>M[i][n]/M[i][i]),b:0}}
+// apprentissage après le test des pédales : appris sur une partie des étapes, vérifié sur les autres ; gardé seulement s'il reconnaît au moins 80 % des positions
+function pxTrain(rows){const A=[],S={cr:null,ct:0,per:0,pp:0,cad:0,bal:null};let jl=[],jr=[];for(const r of rows){const o=r.o;if(r.k!=='M'||!o)continue;if(o.bal!=null)S.bal=S.bal==null?o.bal:S.bal+(o.bal-S.bal)*.3;
+  if(o.cr!=null){if(S.cr!=null){const dr=(o.cr-S.cr+65536)%65536,dc=((o.ct-S.ct+65536)%65536)/1024;if(dr>0&&dr<12&&dc>.2*dr&&dc/dr<3){S.pp=S.per;S.per=dc/dr;S.cad=60/S.per}}S.cr=o.cr;S.ct=o.ct}else S.cad=r.tc||0;
+  if(r.tr)continue;if(r.lab==='Jambe gauche'&&o.bal!=null)jl.push(o.bal);if(r.lab==='Jambe droite'&&o.bal!=null)jr.push(o.bal);const y=r.lab==='Assis'?0:r.lab==='Debout'?1:-1;if(y>=0&&o.pw>25&&S.cad>25)A.push({y,x:pxFeat(o,S),st:r.st,t:r.t})}
+ const av=a=>a.reduce((p,q)=>p+q,0)/a.length,bL=jl.length>3&&jr.length>3&&Math.abs(av(jl)-av(jr))>8?(av(jl)>av(jr)?1:-1):0;const R={t:Date.now(),v:1,ok:false,acc:0,bL,n:A.length,why:''};
+ const st=c=>[...new Set(A.filter(a=>a.y===c).map(a=>a.st))],s0=st(0),s1=st(1);if(s0.length<2||s1.length<2){R.why='pas assez de mesures assis et debout';return R}
+ const F=Math.min(3,s0.length,s1.length);let hit=[0,0],tot=[0,0];for(let f=0;f<F;f++){const te=new Set([...s0.filter((x,i)=>i%F===f),...s1.filter((x,i)=>i%F===f)]),C=pxFit(A.filter(a=>!te.has(a.st)));if(!C)continue;let cur=null,lo=0,lt=0;
+  for(const a of A){if(!te.has(a.st))continue;const z=pxScore(C,a.x);if(z==null)continue;if(cur!==a.st){cur=a.st;lo=0;lt=a.t-1000}lo+=(clamp(z,-3,3)-lo)*(1-Math.exp(-Math.min(3000,a.t-lt)/1100));lt=a.t;tot[a.y]++;if((lo>0)===(a.y===1))hit[a.y]++}}
+ const C=pxFit(A);if(!C||!tot[0]||!tot[1]){R.why='tes pédales n\'envoient que la puissance en Bluetooth : rien qui distingue assis et debout';return R}
+ Object.assign(R,C);R.acc=Math.round(50*(hit[0]/tot[0]+hit[1]/tot[1]));R.ok=R.acc>=80;if(!R.ok)R.why='les mesures Bluetooth ne séparent pas assez les deux positions ('+R.acc+' % de réussite, il en faut 80)';return R}
+function pxLearn(){try{const R=pxTrain(PEDS.rows);if(!R.ok&&PX.cal&&PX.cal.ok&&R.n<20)return R;PX.cal=R;PX.lo=0;PX.s=-1;localStorage.v3pcal=JSON.stringify(R);return R}catch(e){errNote&&errNote('calibrage pédales : '+e.message);return null}}
+const pxCalTxt=R=>!R?'pas encore calibré':R.ok?'reconnu à '+R.acc+' % ('+new Date(R.t).toLocaleDateString('fr-FR')+')':'non reconnu : '+R.why;
+// assis (0), debout (1) ou inconnu (−1) ; la règle de l'appli (puissance) peut seulement prendre 2,5 s d'avance sur les pédales
+function pxStand(h,dt){PX.hT=h?PX.hT+dt:0;if(!pxLive()||!PX.cal||!PX.cal.ok||PX.s<0||!(PX.cad>25))return h;return PX.s===1||h&&PX.hT<2.5}
 // ---- animation (pédalage dans le bon sens, danseuse, position aéro, roue libre) ----
 const _phi=[0,0],VBSO=0,_latP=V(1,0,0),_latS=V(1,0,0);
 const _H=V(),_A=V(),_K=V(),_t1=V(),_t2=V(),_pole=V(),_prf=V(),_q2=new T.Quaternion();
@@ -6115,7 +6219,7 @@ function drkArm(Rd,hand,wrist,sh,look,head){if(!DRK.on)return 0;const w=DRK.env;
  wrist.set(wrist.x+(Wp.x-wrist.x)*w,wrist.y+(Wp.y-wrist.y)*w,wrist.z+(Wp.z-wrist.z)*w);
  _cvq.copy(wrist).addScaledVector(hy,.1);hand.set(hand.x+(_cvq.x-hand.x)*w,hand.y+(_cvq.y-hand.y)*w,hand.z+(_cvq.z-hand.z)*w);
  return w}
-// ====================== étirements en roulant (07/01/2027 · el) ======================
+// ====================== étirements en roulant (08/01/2027 · em) ======================
 // Le coach propose d'étirer le dos ou les jambes quand la route le permet (descente douce ou plat, droite, sans relance) ; le cycliste fait le geste.
 // Dos (9,4 s) : mains en haut du cintre, une main dans le bas du dos (buste redressé, creusé, tourné), l'autre, puis dos arrondi.
 // Jambes (≈ 10 s) : debout sur les pédales, une jambe tendue talon vers le bas, un demi-tour de pédalier, l'autre jambe.
@@ -6177,73 +6281,87 @@ function etiArm(k,s2,hip,d,nrm,lat,hand,wrist){const w=ETI.o.w[k];if(!(w>.002))r
 // posture (06/01/2027 · ek, demandes de Cyril : « en danseuse le buste un peu plus avancé, les épaules au-dessus du guidon », « assis qu'il dodeline un peu moins, les bras fléchissent trop ») :
 // hy, hz, be = hauteur et avance du bassin (m), angle du buste (rad) en danseuse ; b0, bh, bc = angle du buste assis (plat, effort, côte) ; hzc, bec = hz et be dans la vue embarquée (le guidon reste à l'image) ; zh, zc = avance du bassin assis (effort, côte) ; q = part des balancements gardée quand il est assis
 const RAP={hy:1.077,hz:.1,be:.635,hzc:-.09,bec:.66,b0:.645,bh:.014,bc:.006,zh:.004,zc:.002,q0:.14,q1:1,lx:.03,bob:.014,sh:.13,tb:.085,ls:.13,lb:.093,lh:1.02,lz:.0};
-// (07/01/2027 · el) q0, q1 = part des balancements assis à faible effort et à fond (selon la puissance lissée ÷ FTP), lx = buste qui penche vers la jambe qui pousse ; tb = buste un peu plus redressé mains en haut du cintre ; ls, lb = main dans le bas du dos ; lh, lz = bassin de l'étirement des jambes
+// (08/01/2027 · em) q0, q1 = part des balancements assis à faible effort et à fond (selon la puissance lissée ÷ FTP), lx = buste qui penche vers la jambe qui pousse ; tb = buste un peu plus redressé mains en haut du cintre ; ls, lb = main dans le bas du dos ; lh, lz = bassin de l'étirement des jambes
 function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, lean}
  Rd=Rd||RIDER;_RD=Rd;const bk=Rd.bike;if(!Rd.R)return;
  if(Rd===RIDER){if(VIC.on){VIC.dt=dt;VIC.t+=dt;vicOrbit();if(VIC.t>VIC.dur){VIC.on=false;vicCam(false)}}else if(VIC.k>=0&&VIC.t<=VIC.dur){VIC.dt=dt;VIC.t=Math.max(VIC.t,6.9)+dt}vicBody(Rd);try{etiTick(Rd,dt,st)}catch(e){etiEnd()}Rd.vc=(VIC.on||(Rd.vs&&(Rd.vs[0].w>.003||Rd.vs[1].w>.003)))?1:0;try{drkTick(Rd,dt,st)}catch(e){DRK.on=false;DRK.pend=0;Rd.dln=Rd.dhu=0}}
  // phase du pédalier (angle 0 = manivelle droite en haut, croissant = sens de marche)
  const EO=Rd===RIDER&&ETI.on?ETI.o:ETI0,eL=EO!==ETI0&&ETI.k==='leg'&&!ETI.ab&&ETI.t<ETI.te+.8;
- const cs=st.cside||0,pedaling=!st.coast&&st.cad>5&&!cs&&!eL;if(cs)Rd.cs=cs;Rd.ca=(Rd.ca||0)+((cs?1:0)-(Rd.ca||0))*Math.min(1,dt*3);Rd.bl=(Rd.bl||0)+((st.blean||0)-(Rd.bl||0))*Math.min(1,dt*8);
+ const cs=st.cside||0,pedaling=!st.coast&&st.cad>5&&!cs&&!eL;if(cs)Rd.cs=cs;Rd.ca=spg(Rd,'_ca',cs?1:0,5.5,dt);Rd.bl=spg(Rd,'_bl',st.blean||0,14,dt);if(Math.abs(Rd.ca)<1e-3)Rd.ca=0;if(Math.abs(Rd.bl)<1e-4)Rd.bl=0;
+ // arrêté sans pédaler (em) : pied gauche à terre après 0,6 s ; dès qu'on repart, il pousse sur la pédale droite et rechausse
+ const hold=!!st.hold&&!pedaling&&!Rd.vc&&!eL;Rd.hw=hold?(Rd.hw||0)+dt:0;prg(Rd,'fd',Rd.hw>.6&&!(Rd===RIDER&&(DRK.on||ETI.on))?1/1.05:-1/.8,dt);const fdF=sm(0,.72,Rd.fd),fdH=sm(.12,1,Rd.fd);
  // vitesse du pédalier : inertie des jambes (on lance, on s'arrête en douceur) et tour pas tout à fait régulier : plus vite quand une jambe pousse, plus lent aux points morts
  const pw0=clamp((st.P||0)/(typeof FTP==='number'&&FTP>0?FTP:200),0,2),clb0=clamp(((st.g||0)-.02)/.07,0,1);
- if(pedaling){const w1=st.cad/60*6.2832;Rd.om=Rd.om==null?w1:Rd.om+(w1-Rd.om)*Math.min(1,dt*9);Rd.ct=null;Rd.th+=Rd.om*(1-(.022+.022*pw0+.03*clb0)*Math.cos(2*(Rd.th-2.2)+Math.PI))*dt;Rd.coast=Math.max(0,Rd.coast-dt*3)}
- else if(eL){const t0=Rd.th;Rd.th=etiTh();Rd.om=clamp((Rd.th-t0)/Math.max(dt,1e-3),0,15);Rd.ct=null;Rd.coast=Math.min(1,Rd.coast+dt*2)}// jambe tendue en bas, demi-tour, l'autre jambe
- else if(cs){// virage (16 nov. 2026) : on arrête de pédaler, manivelle intérieure en haut (droite à 12 h = angle 0), par le plus court
-  Rd.om=0;Rd.ct=null;const b=cs>0?0:Math.PI,tgt=b+Math.round((Rd.th-b)/6.2832)*6.2832;Rd.th+=clamp((tgt-Rd.th)*Math.min(1,dt*5),-dt*9,dt*9);Rd.coast=Math.min(1,Rd.coast+dt*2)}
+ if(pedaling){const w1=st.cad/60*6.2832,a=Rd._om||(Rd._om=[Rd.om||0,0]);if(!Rd.pb){a[0]=Rd.om||0;a[1]=0}Rd.pb=1;Rd.om=spg(Rd,'_om',w1,11,dt);Rd.ct=Rd.cc=null;
+  let lk=0;if(st.ph!=null){const e=st.ph*6.283185-Rd.th;lk=clamp((e-Math.round(e/6.283185)*6.283185)*1.8,-.16*Rd.om,.16*Rd.om)}/* pédales P715 : les jambes de l'avatar se calent en douceur sur les vraies */
+  Rd.th+=(Rd.om*(1-(.022+.022*pw0+.03*clb0)*Math.cos(2*(Rd.th-2.2)+Math.PI))+lk)*dt;Rd.coast=Math.max(0,Rd.coast-dt*2.6)}
+ else if(eL){const t0=Rd.th;Rd.th=etiTh();Rd.om=clamp((Rd.th-t0)/Math.max(dt,1e-3),0,15);Rd.pb=0;Rd.ct=Rd.cc=null;Rd.coast=Math.min(1,Rd.coast+dt*2)}// jambe tendue en bas, demi-tour, l'autre jambe
+ else if(cs){// virage (16 nov. 2026) : on arrête de pédaler, manivelle intérieure en haut (droite à 12 h = angle 0) ; (em) le tour commencé se termine vers l'avant et s'arrête en douceur (avant : arrêt net, parfois à reculons)
+  const om=Rd.om||0;Rd.pb=0;Rd.ct=null;if(Rd.cc==null||Rd.cq!==cs){Rd.cq=cs;const b=cs>0?0:Math.PI;Rd.cc=b+Math.ceil((Rd.th+om/4-b-(om<1?2:.3))/6.283185)*6.283185;Rd.ck=clamp(1.8*om/Math.max(.2,Rd.cc-Rd.th),3.6,7)}const k=Rd.ck,x=Rd.th-Rd.cc,B=om+k*x,e=Math.exp(-k*dt);Rd.th=Rd.cc+(x+B*dt)*e;Rd.om=(B-k*(x+B*dt))*e;Rd.coast=Math.min(1,Rd.coast+dt*2)}
  else{// roue libre : les pieds finissent leur mouvement vers l'avant et s'arrêtent manivelles à l'horizontale (jamais en arrière)
-  const om=Rd.om||0,k=7.5;if(Rd.ct==null)Rd.ct=Math.ceil((Rd.th+Math.max(0,om)/k-Math.PI/2-.15)/Math.PI)*Math.PI+Math.PI/2;const x=Rd.th-Rd.ct,B=om+k*x,e=Math.exp(-k*dt);Rd.th=Rd.ct+(x+B*dt)*e;Rd.om=(B-k*(x+B*dt))*e;Rd.coast=Math.min(1,Rd.coast+dt*2)}
+  const om=Rd.om||0;Rd.pb=0;Rd.cc=null;if(Rd.hw>.6){if(!Rd.hq){Rd.hq=1;Rd.ck=4.2;Rd.ct=FDN.th+Math.round((Rd.th-FDN.th)/6.283185)*6.283185}}else if(Rd.hq){Rd.hq=0;Rd.ct=null}
+  if(Rd.ct==null){Rd.ct=Math.ceil((Rd.th+Math.max(0,om)/4-Math.PI/2-.15)/Math.PI)*Math.PI+Math.PI/2;Rd.ck=clamp(1.8*om/Math.max(.2,Rd.ct-Rd.th),3.6,7)}/* freinage des jambes réglé sur la distance qui reste : pas de coup d'arrêt */const k=Rd.ck||5,x=Rd.th-Rd.ct,B=om+k*x,e=Math.exp(-k*dt);Rd.th=Rd.ct+(x+B*dt)*e;Rd.om=(B-k*(x+B*dt))*e;Rd.coast=Math.min(1,Rd.coast+dt*2)}
  const th=Rd.th;bk.crank.rotation.x=th;
  // assis ⇄ danseuse (30 nov. 2026, demande de Cyril : « transition entre position aéro et danseuse très détaillée ») : une seule progression Rd.up
  // (0 assis → 1 debout ; ≈ 0,85 s pour se lever, 1 s depuis une position aéro, 0,95 s pour se rasseoir) découpée en gestes qui s'enchaînent :
  // se lever : la tête se relève, la main droite puis la gauche quittent les rallonges / le bas du cintre (le coude décolle d'abord, la main décrit un arc)
  // et vont aux cocottes (vélo de chrono : bouts des cornes), le buste se redresse, le bassin décolle de la selle au début d'un coup de pédale, puis le vélo
  // se balance ; se rasseoir = l'ordre inverse (balancement arrêté, bassin reposé, buste abaissé, main gauche puis droite reposées, tête baissée).
- Rd.tf+=((st.tuck&&!(Rd===RIDER&&(ETI.on||ETI.pend>0))?1:0)-Rd.tf)*Math.min(1,dt*1.5);Rd.ttf=(Rd.ttf||0)+((st.tt?1:0)-(Rd.ttf||0))*Math.min(1,dt*1.6);Rd.ttb=(Rd.ttb||0)+(((st.ttb!=null?st.ttb:st.tt)?1:0)-(Rd.ttb||0))*Math.min(1,dt*4);
- // mains en haut du cintre (07/01/2027 · el, demande de Cyril) : assis en côte (pente lissée > 4,2 %, moins de 23 km/h), une main après l'autre, sur la partie plate du cintre ;
+ Rd.tf=spg(Rd,'_tf',st.tuck&&!(Rd===RIDER&&(ETI.on||ETI.pend>0))?1:0,3.4,dt);if(Rd.tf<5e-4)Rd.tf=0;Rd.ttf=spg(Rd,'_tt',st.tt?1:0,3.6,dt);if(Rd.ttf<5e-4)Rd.ttf=0;Rd.ttb=spg(Rd,'_tb',(st.ttb!=null?st.ttb:st.tt)?1:0,8,dt);if(Rd.ttb<5e-4)Rd.ttb=0;
+ // mains en haut du cintre (08/01/2027 · em, demande de Cyril) : assis en côte (pente lissée > 4,2 %, moins de 23 km/h), une main après l'autre, sur la partie plate du cintre ;
  // retour aux cocottes à plat, à gros effort (> ~115 % FTP), pour freiner, se lever ou boire ; pour changer de vitesse, seule la main concernée redescend puis remonte
  const tpk=Rd.tpk||(Rd.tpk=[0,0]),tpw=Rd.tpw||(Rd.tpw=[0,0]);
  {const gs=Rd.gs=Rd.gs==null?(st.g||0):Rd.gs+((st.g||0)-Rd.gs)*Math.min(1,dt*.9),hd=Rd.hd||0,bl=!!(Rd.vc||st.stand||(Rd.up||0)>.02||st.cov||st.brk>.05||st.tuck||st.tt||st.ttb||cs||(Rd===RIDER&&DRK.on));
   if(EO.top)Rd.tg=1;else if(Rd.tg?gs<.025||st.v>7.5||hd>.85:gs>.042&&st.v<6.4&&hd<.6)Rd.tg=Rd.tg?0:1;
   for(let k=0;k<2;k++){const sh=!!(Rd.sha&&Rd.sha.k===k||Rd.shq&&Rd.shq.some(q=>q.k===k));if(sh)tpw[k]=1.4;else if(tpw[k]>0)tpw[k]-=dt;
    let to=Rd.tg&&!bl&&!(tpw[k]>0);if(to&&k&&tpk[1]<.01&&tpk[0]<.5&&!(tpw[0]>0))to=false;/* la gauche d'abord */if(!to&&!k&&!bl&&!(tpw[0]>0)&&tpk[0]>.5&&tpk[1]>.5)to=true;/* retour : la droite d'abord */
-   tpk[k]=clamp(tpk[k]+(to?dt/.75:-dt/(bl||sh?.38:.7)),0,1)}}
+   const tq=Rd.tpv||(Rd.tpv=[0,0]),tv=to?1/.75:-1/(bl||sh?.38:.7);tq[k]+=(tv-tq[k])*kx(dt,14);let x=tpk[k]+tq[k]*dt;if(x<=0||x>=1){x=x<=0?0:1;tq[k]=0}tpk[k]=x}}
  const tpS=[sm(0,1,tpk[0]),sm(0,1,tpk[1])],tpM=Math.min(tpS[0],tpS[1]);
  let wantUp=!!st.stand;Rd.up=Rd.up||0;if(wantUp&&Rd.up<=0&&Math.max(tpk[0],tpk[1])>.4)wantUp=false;
  if(wantUp&&Rd.up<=0&&pedaling){Rd.uw=(Rd.uw||0)+dt;const a0=((th%6.2832)+6.2832)%6.2832;if(!(a0<.7||a0>5.88||(a0>2.74&&a0<3.84))&&Rd.uw<.4)wantUp=false}else Rd.uw=0;// on se lève quand une pédale arrive en haut (prête à pousser), 0,4 s d'attente au plus
- {const aer=Math.max(Rd.ttf,Rd.tf)>.3;Rd.up=clamp(Rd.up+(wantUp?dt/(aer?1.15:1):-dt/1.1),0,1)}
+ {const aer=Math.max(Rd.ttf,Rd.tf)>.3;prg(Rd,'up',wantUp?1/(aer?1.08:.93):-1/1.03,dt)}
  const U=Rd.up,uHd=sm(0,.35,U),uH=[sm(.14,.55,U),sm(0,.4,U)],uT=sm(.18,.72,U),uP=sm(.32,.88,U),uR=sm(.55,1,U);// tête, mains (gauche, droite), buste, bassin, balancement
  Rd.sf=uP;const sf=uP,ttf=Rd.ttf*(1-uT),tf=Rd.tf*(1-uT)*(1-ttf),ttP=Rd.ttf*(1-uP),ttH=Rd.ttf*(1-uHd);// ttf : position de contre-la-montre (avant-bras sur les coudières, mains sur les rallonges, dos plat, tête basse)
  const tbk=Math.max(Rd.ttf,Rd.ttb);if(bk.tt)bk.tt.visible=tbk>.02;if(bk.rbar&&!bk._sp)bk.rbar.visible=tbk<.5;// vélo de chrono pendant tout le contre-la-montre, même debout ou en côte
  {const tw=tbk>.5?(st.ttw||ttwPlayer()):null,kk=tw?tw.join():'';if(bk._twk!==kk){bk._twk=kk;ttWheels(bk,tw);if(Rd!==RIDER){const hd=Rd.bones[BI.head].children.find(o=>o.userData.shell);if(hd&&hd.userData.simple&&hd.userData.tail){const a=!!tw;hd.userData.shell.scale.set(.86,a?.84:.82,a?1.32:1.18);hd.userData.tail.visible=a;if(hd.userData.visor)hd.userData.visor.visible=a;(hd.userData.vents||[]).forEach(x=>x.visible=!a)}}}}// roues de chrono (30 nov. 2026)
  // danseuse (8 novembre 2026) : le vélo se balance du côté opposé à la pédale qui descend (on tire sur la cocotte du même côté),
  // le corps reste au-dessus et descend sur chaque pédale ; assis : petit roulis du bassin, appui plus marqué quand l'effort monte
- const pk=pedaling?1:0,pw=clamp((st.P||0)/(typeof FTP==='number'&&FTP>0?FTP:200),0,2),kh=Rd.hd==null?1:Math.min(1,dt*.7),hard=(Rd.hd=(Rd.hd||0)+(sm(.8,1.3,pw)-(Rd.hd||0))*kh)*(1-sf)*(1-tf)*(1-ttf),climb=(Rd.cl=(Rd.cl||0)+(clamp(((st.g||0)-.03)/.06,0,1)-(Rd.cl||0))*kh)*(1-sf)*(1-tf)*(1-ttf),ef=Rd.ef=Rd.ef==null?pw:Rd.ef+(pw-Rd.ef)*Math.min(1,dt*.65),qR=lerp(RAP.q0,RAP.q1,sm(.6,1.6,ef));// qR (el) : balancement selon la puissance lissée ÷ FTP ; effort et pente lissés sur ~1,5 s : le buste ne suit pas la puissance qui varie à chaque coup de pédale
- const cm=st.calm?1:0,em=Rd.em=(Rd.em||0)+((st.emb?1:0)-(Rd.em||0))*Math.min(1,dt*6),hzU=lerp(RAP.hz,RAP.hzc,em),beU=lerp(RAP.be,RAP.bec,em);// caméra embarquée ou vue des yeux (cv, demande de Cyril : « beaucoup moins gesticuler les bras ») : buste, épaules et bras beaucoup plus calmes
- const roll=-(uR*.12+(1-uR)*(.005+.013*hard+.005*climb)*qR)*(1-.5*cm)*Math.sin(th-.35)*pk+Rd.bl+(Rd.vr||0);Rd.roll+=(roll-Rd.roll)*Math.min(1,dt*10);bk.G.rotation.z=Rd.roll;// + virage : le vélo penche plus que le corps
- _rollM.makeRotationZ(Rd.roll);
+ const pk=Rd.pk0?spg(Rd,'_pk',pedaling?1:0,8,dt):(Rd.pk0=1,Rd._pk=[pedaling?1:0,0],pedaling?1:0),/* 1 quand il pédale ; progressif (em) : rien ne s'arrête net */pw=clamp((st.P||0)/(typeof FTP==='number'&&FTP>0?FTP:200),0,2),kh=Rd.hd==null?1:kx(dt,.7),hard=(Rd.hd=(Rd.hd||0)+(sm(.8,1.3,pw)-(Rd.hd||0))*kh)*(1-sf)*(1-tf)*(1-ttf),climb=(Rd.cl=(Rd.cl||0)+(clamp(((st.g||0)-.03)/.06,0,1)-(Rd.cl||0))*kh)*(1-sf)*(1-tf)*(1-ttf),ef=Rd.ef=Rd.ef==null?pw:Rd.ef+(pw-Rd.ef)*kx(dt,.65),cdT=st.cad||80,qR=lerp(RAP.q0,RAP.q1,sm(.6,1.6,ef*(1+.3*sm(72,48,cdT)*pk)));// (em) en force (cadence basse), il tire plus sur le haut du corps
+ // sprint (em) : debout à plus de 175 % de la FTP, les mains descendent en bas du cintre (la droite d'abord), buste bas et coudes ouverts ; il se relève sous 130 %
+ Rd.ep=Rd.ep==null?pw:Rd.ep+(pw-Rd.ep)*kx(dt,2.2);Rd.spq=U>.7&&!!st.stand&&tbk<.3&&!st.calm&&!Rd.vc&&Rd.ep>(Rd.spq?1.3:1.75);prg(Rd,'spk',Rd.spq?1/.7:-1/.65,dt);const spS=sm(.1,1,Rd.spk)*uT,spH=[sm(.25,1,Rd.spk),sm(0,.75,Rd.spk)];
+ // danseuse : le vélo se balance selon la puissance et la cadence (grands coups lents en force, plus petits quand ça tourne vite) ; jambe qui pousse le plus : balancement plus marqué de son côté (équilibre des pédales)
+ const uK=(lerp(.085,.2,sm(.5,2.3,ef))+.02*spS)*(1.14-.34*sm(58,112,cdT)),uQ=uK/.12,lf=st.lf==null?.5:clamp(st.lf,.3,.7),bal=Math.sin(th)>0?2*(1-lf):2*lf;// qR (el) : balancement selon la puissance lissée ÷ FTP ; effort et pente lissés sur ~1,5 s : le buste ne suit pas la puissance qui varie à chaque coup de pédale
+ const cm=st.calm?1:0,em=Rd.em=(Rd.em||0)+((st.emb?1:0)-(Rd.em||0))*Math.min(1,dt*6),hzU=lerp(lerp(RAP.hz,RAP.hzc,em),.075,spS),beU=lerp(lerp(RAP.be,RAP.bec,em),.33,spS);// caméra embarquée ou vue des yeux (cv, demande de Cyril : « beaucoup moins gesticuler les bras ») : buste, épaules et bras beaucoup plus calmes
+ const roll=-(uR*uK*(.5+.5*bal)+(1-uR)*(.005+.013*hard+.005*climb)*qR)*(1-.5*cm)*Math.sin(th-.35)*pk+Rd.bl+(Rd.vr||0)+FDN.rl*fdF;Rd.roll+=(roll-Rd.roll)*kx(dt,11);bk.G.rotation.z=Rd.roll;// + virage : le vélo penche plus que le corps
+ // route (em) : petites secousses (gravel surtout) prises par le vélo, amorties par les bras et les jambes ; guidon : suit la courbure de la route, corrige l'équilibre à basse vitesse, tourne un peu du côté où le vélo penche en danseuse
+ const vN=st.v||0;Rd.dd=((Rd.dd||0)+vN*dt)%6283.185;const yb=vN>1.2&&!st.home?(.0005+(st.grv?.0026:0))*(1-.5*cm)*sm(1.2,8,vN)*(Math.sin(Rd.dd*4.7)+.7*Math.sin(Rd.dd*8.9+1)+.5*Math.sin(Rd.dd*2.1+2)):0;bk.G.position.y=yb;
+ if(bk.st){const mc=vN>.15&&st.cur!=null?.032*Math.exp(-vN*vN/9)*(1-.4*cm):0;Rd.sr=spg(Rd,'_sr',clamp(Math.atan(.99*(st.cur||0))*1.15,-.2,.2)-.16*uR*(Rd.roll-Rd.bl)+fdF*.13+mc*(Math.sin((Rd.tl||0)*4.1)+.6*Math.sin((Rd.tl||0)*7.3+1)),13,dt);vbSteer(bk,Rd.sr)}
+ _rollM.makeRotationZ(Rd.roll).setPosition(0,yb,0);
  // pédales (repère vélo -> repère cycliste)
  const L=.1725,BB=BK.BB;
  _ped[1].set(-.135,BB.y+Math.cos(th)*L,BB.z+Math.sin(th)*L).applyMatrix4(_rollM);// droite
  _ped[0].set(.135,BB.y+Math.cos(th+Math.PI)*L,BB.z+Math.sin(th+Math.PI)*L).applyMatrix4(_rollM);// gauche
  const cdn=clamp(((st.cad||80)-80)/40,-1,1);for(let k=0;k<2;k++){const a=th+(k?0:Math.PI);// k = 0 gauche, 1 droite
-  let f=.37+.05*cdn*pk-.05*climb-.03*hard+(.205+.03*hard)*Math.sin(a+2.88)+.035*Math.sin(2*a+.6);const lv=lerp(.30,.13,sm(-.4,.4,Math.sin(a)));f=lerp(f,lv,Rd.coast*(1-(Rd.ca||0)));if(Rd.ca)f=lerp(f,Math.cos(a)>0?.30:.10,Rd.ca);f=lerp(f,.52+.20*Math.sin(a+2.75),uP*pk);if(EO.lg>0)f=lerp(f,EO.ft[k],EO.lg);_phi[k]=f;
+  let f=.37+.05*cdn*pk-.05*climb-.03*hard+(.205+.03*hard)*Math.sin(a+2.88)+.035*Math.sin(2*a+.6);const lv=lerp(.30,.13,sm(-.4,.4,Math.sin(a)));f=lerp(f,lv,sm(0,1,Rd.coast)*(1-(Rd.ca||0)));if(Rd.ca)f=lerp(f,lerp(.10,.30,sm(-.5,.5,Math.cos(a))),Rd.ca);f=lerp(f,.52+.20*Math.sin(a+2.75),uP*pk);if(EO.lg>0)f=lerp(f,EO.ft[k],EO.lg);_phi[k]=f;
   (k?bk.armR:bk.armL).userData.ped.rotation.x=-th+(bk.vb?f-VBSO:0)}
  // bassin : assis sur la selle (un peu plus en avant quand on force, en arrière en montée) ; en danseuse au-dessus du pédalier,
  // il descend sur chaque coup de pédale (point bas vers 4 h 30) et se décale vers la jambe qui pousse
- const ph2=2*(th-2.4),sway=(1-.6*cm)*pk*(-uR*.035*Math.sin(th-.2)-(1-sf)*qR*(.005+.006*hard)*Math.sin(th)),bob=(1-.5*cm)*pk*(-Math.cos(ph2)*RAP.bob*uR+Math.sin(2*th)*qR*(.004+.003*hard)*(1-sf));
- const hip=_tmp.set(sway,lerp((bk.vb||bk._sp&&Rd===RIDER?1.055:1.035)-.006*hard,RAP.hy,sf)-tf*.02-ttP*.012+bob,lerp((bk.vb||bk._sp&&Rd===RIDER?-.1805:-.175)+RAP.zh*hard-RAP.zc*climb,hzU,sf)-tf*.02+ttP*.085+pk*uR*.012*Math.cos(ph2));if(EO.lg>0){const l=EO.lg;hip.y=lerp(hip.y,RAP.lh,l)+.03*Math.sin(Math.PI*l);hip.z=lerp(hip.z,RAP.lz-.15*em+EO.hp,l);for(let k=0;k<2;k++){const p=_ped[k],f=_phi[k],ay=p.y+.12*Math.sin(f)+.095*Math.cos(f),az=p.z-.12*Math.cos(f)+.095*Math.sin(f),e=hip.y-(ay+Math.sqrt(Math.max(.4,.7525-(hip.z-az)**2-.002)));if(e>-.02)hip.y-=e>.02?e:(e+.02)**2/.08}}if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));{const bp=(Rd.bP||0)*(1-sf);hip.z-=bp*.026;hip.y-=bp*.005}/* freinage (ct) : le poids recule, les bras se tendent */// assis : le bassin reste sur la selle qui penche
+ const ph2=2*(th-2.4),sway=(1-.6*cm)*pk*(.5+.5*bal)*(-uR*.035*uQ*Math.sin(th-.2)-(1-sf)*qR*(.005+.006*hard)*Math.sin(th)),bob=(1-.5*cm)*pk*(-Math.cos(ph2)*RAP.bob*uR+Math.sin(2*th)*(qR*(.004+.003*hard)+.0065*sm(102,126,cdT))*(1-sf))+yb*.65;// au-delà de ~105 tr/min, il rebondit un peu sur la selle
+ const hip=_tmp.set(sway,lerp((bk.vb||bk._sp&&Rd===RIDER?1.055:1.035)-.006*hard,RAP.hy,sf)-tf*.02-ttP*.012+bob,lerp((bk.vb||bk._sp&&Rd===RIDER?-.1805:-.175)+RAP.zh*hard-RAP.zc*climb,hzU,sf)-tf*.02+ttP*.085+pk*uR*.012*Math.cos(ph2));if(EO.lg>0){const l=EO.lg;hip.y=lerp(hip.y,RAP.lh,l)+.03*Math.sin(Math.PI*l);hip.z=lerp(hip.z,RAP.lz-.15*em+EO.hp,l);for(let k=0;k<2;k++){const p=_ped[k],f=_phi[k],ay=p.y+.12*Math.sin(f)+.095*Math.cos(f),az=p.z-.12*Math.cos(f)+.095*Math.sin(f),e=hip.y-(ay+Math.sqrt(Math.max(.4,.7525-(hip.z-az)**2-.002)));if(e>-.02)hip.y-=e>.02?e:(e+.02)**2/.08}}if(Rd.bl)hip.applyAxisAngle(_zAx,Rd.bl*(1-sf));if(fdH>0)hip.lerp(_fdv.set(FDN.hx,FDN.hy,FDN.hz),fdH);{const bp=spg(Rd,'_bp',Rd.bP||0,15,dt)*(1-sf);hip.z-=bp*.026;hip.y-=bp*.005}/* freinage (ct) : le poids recule, les bras se tendent */// assis : le bassin reste sur la selle qui penche
  // dos : angle et position des épaules
  // respiration : rythme et ampleur selon l'effort (≈ 16 par minute au calme, 40 à fond)
  Rd.bw=(Rd.bw||.4)+(clamp(pw0,.25,1.4)-(Rd.bw||.4))*Math.min(1,dt*.12);Rd.bph=((Rd.bph||0)+dt*6.2832*(.18+.34*Rd.bw))%6.2832;const brS=Math.sin(Rd.bph),brA=.35+.65*Rd.bw;Rd.tl=(Rd.tl||0)+dt;
- const beta=lerp(lerp(lerp(RAP.b0-RAP.bh*hard+RAP.bc*climb,.4,tf),.24,ttf),beU,uT)+.0035*brS*brA+(Rd.vln||0)*.55+(Rd.dln||0)+EO.bt*(1-.55*em)+RAP.tb*tpM*tpM*(1-uT)+Math.sin(th*2+.5)*(.006+.012*hard)*(uT+(1-uT)*qR*.35)*pk*(1-.8*cm),d=V(-qR*RAP.lx*Math.sin(th-.3)*pk*(1-uR)*(1-.8*cm),Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
- const rockA=-(uR*.112+(1-uR)*qR*(.012+.03*hard))*Math.sin(th-.15)*pk*(1-.7*cm);_lat.set(Math.cos(rockA),Math.sin(rockA)*.6+.5*EO.tw,-Math.sin(EO.tw)).normalize();
+ // inertie du buste (em) : il part un peu vers l'avant quand on freine, un peu vers l'arrière quand on accélère, puis revient
+ {const ib=Rd.ib||(Rd.ib=[0,0]),ac=dt>0&&Rd.pv!=null&&!st.home?clamp((vN-Rd.pv)/dt,-6,3):0;Rd.pv=vN;Rd.ac=(Rd.ac||0)+(ac-(Rd.ac||0))*kx(dt,6);const t=.009*Rd.ac*(1-cm),h=Math.min(dt,.05)/2;for(let q=0;q<2;q++){ib[1]+=((t-ib[0])*64-ib[1]*8.5)*h;ib[0]+=ib[1]*h}}
+ const beta=lerp(lerp(lerp(RAP.b0-RAP.bh*hard+RAP.bc*climb,.4,tf),.24,ttf),beU,uT)+.0035*brS*brA+(Rd.vln||0)*.55+(Rd.dln||0)+EO.bt*(1-.55*em)+RAP.tb*tpM*tpM*(1-uT)+Rd.ib[0]+Math.sin(th*2+.5)*(.006+.012*hard)*(uT+(1-uT)*qR*.35)*pk*(1-.8*cm)+(FDN.be-RAP.b0)*fdH,d=V(-qR*RAP.lx*Math.sin(th-.3)*pk*(1-uR)*(1-.8*cm),Math.sin(beta),Math.cos(beta)),nrm=V(0,Math.cos(beta),-Math.sin(beta));
+ const rockA=-(uR*.112*uQ+(1-uR)*qR*(.012+.03*hard))*Math.sin(th-.15)*pk*(1-.7*cm);_lat.set(Math.cos(rockA),Math.sin(rockA)*.6+.5*EO.tw,-Math.sin(EO.tw)).normalize();
  // bassin : il descend du côté de la jambe qui s'allonge (2 à 4°) et avance un peu du côté du genou qui monte ; les épaules compensent dans l'autre sens
  {const a=pk*(1-.45*cm)*(.034+.030*hard+.012*climb)*(1-.35*uR),y=pk*(1-.45*cm)*(.022+.016*hard);_latP.set(1,a*Math.sin(th-1.05)-uR*pk*.05*Math.sin(th-.15),y*Math.sin(th-.6)).normalize();_latS.copy(_latP).lerp(_lat,.55).normalize()}
  const segL=[0,.17,.34,.53,.61];for(let k=0;k<5;k++){const s2=Math.min(segL[k],.55),b=(.045+EO.cv)*Math.sin(Math.PI*Math.min(1,s2/.53));_spn[k].copy(hip).addScaledVector(d,s2).addScaledVector(nrm,b).addScaledVector(_lat,0)}
  _spn[4].copy(_spn[3]).add(V(0,lerp(Rd.body&&Rd.body.geometry.userData.mh?.046:.07,-.03,ttf),lerp(.03,.13,ttf)));// chrono : tête avancée et basse entre les épaules (cou tendu vers l'avant)// vrai corps : tête 2,4 cm plus bas (cou moins long)
  setBone(BI.pelvis,_spn[0],_t1.copy(_spn[1]).sub(_spn[0]),_latP);setBone(BI.spine,_spn[1],_t1.copy(_spn[2]).sub(_spn[1]),_latS);setBone(BI.chest,_spn[2],_t1.copy(_spn[3]).sub(_spn[2]),_lat);
  // tête : regarde la route
- const tfH=Rd.tf*(1-uHd)*(1-ttH),gz=(()=>{if(Rd!==RIDER||cm||Rd.vc||DRK.on||ETI.on)return 0;const z=Rd.gz||(Rd.gz={n:8+Math.random()*20,t:-1});if(z.t<0){z.n-=dt;if(z.n<0&&U<.02&&!cs)z.t=0;return 0}z.t+=dt;if(z.t>1.7){z.t=-1;z.n=22+Math.random()*40;return 0}return sm(0,.35,z.t)*(1-sm(1.2,1.7,z.t))})(),nx=(1-cm)*(.013*Math.sin(Rd.tl*.71)+.008*Math.sin(Rd.tl*1.37+1)),ny=(1-cm)*(.007*Math.sin(Rd.tl*.93+2)+pk*((1-uR)*(.001+.007*hard*qR)+.016*uR)*Math.sin(2*th+.9)),look=V(st.steer*.4+(Rd.vhs||0)+nx,lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH)+(Rd.vhu||0)+(Rd.dhu||0)+EO.hu+ny-.42*gz,lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw?_hx.set(Math.cos(st.hyaw),0,-Math.sin(st.hyaw)):XREF);// regard tourné vers l'intérieur du virage
+ const tfH=Rd.tf*(1-uHd)*(1-ttH),gz=(()=>{if(Rd!==RIDER||cm||Rd.vc||DRK.on||ETI.on)return 0;const z=Rd.gz||(Rd.gz={n:8+Math.random()*20,t:-1,k:0});if(z.t<0){z.n-=dt;if(z.n<0&&U<.02&&!cs){z.t=0;z.k=ef<.9&&Math.abs(st.steer||0)<.12&&!st.brk&&!st.home?[0,0,1,-1][Math.random()*4|0]:0;z.d=z.k?2.6:1.7}return 0}z.t+=dt;if(z.t>z.d){z.t=-1;z.n=18+Math.random()*34;return 0}return sm(0,z.k?.6:.35,z.t)*(1-sm(z.d-(z.k?.75:.5),z.d,z.t))})(),gk=Rd.gz&&Rd.gz.k||0,nx=(1-cm)*(.013*Math.sin(Rd.tl*.71)+.008*Math.sin(Rd.tl*1.37+1)),ny=(1-cm)*(.007*Math.sin(Rd.tl*.93+2)+pk*((1-uR)*(.001+.007*hard*qR)+.016*uR)*Math.sin(2*th+.9)),look=V(st.steer*.4+(Rd.vhs||0)+nx+gk*gz*.75,lerp(lerp(.95,.75,tfH)+(uHd*.1),.8,ttH)+(Rd.vhu||0)+(Rd.dhu||0)+EO.hu+ny-(gk?-.04:.42)*gz,lerp(lerp(.32,.62,tfH),.6,ttH)).normalize();/* la tête se relève en premier, se baisse en dernier */setBone(BI.neck,_spn[3],_t1.copy(_spn[4]).sub(_spn[3]),_lat);setBone(BI.head,_spn[4],look,st.hyaw||st.lean?_hx.set(Math.cos(st.hyaw||0),-Math.sin(.6*(st.lean||0)),-Math.sin(st.hyaw||0)).normalize():XREF);/* dans les virages, la tête reste presque à l'horizontale (em) */// regard tourné vers l'intérieur du virage
  // épaules (attachées au thorax)
  const cb=Rd.bones[BI.chest];if(bk.vb)cb.scale.set(1+.010*brS*brA,1,1+.024*brS*brA);_bm.makeRotationFromQuaternion(cb.quaternion);const cx=V().setFromMatrixColumn(_bm,0),cy=V().setFromMatrixColumn(_bm,1),cz=V().setFromMatrixColumn(_bm,2);
  // mains : cocottes (assis), cocottes bras tendus (danseuse), bas du cintre (aéro)
@@ -6251,8 +6369,10 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  const grip=V().copy(hood).lerp(horn,Rd.ttb);
  // freins et vitesses (07/12/2026 · cs) : bR = doigts sur les leviers (0 → 1 en 0,16 s), bP = levier tiré ; Rd.sha = appui en cours sur un bouton de vitesse
  const hFree=!Rd.vc&&tbk<.5&&!!Rd.fg,bw=hFree?clamp(st.brk||0,0,1):0,cov=hFree&&(!!st.cov||bw>0)&&Math.max(tpk[0],tpk[1])<.35&&!(EO.w[0]+EO.w[1]>.2);
- Rd.bR=clamp((Rd.bR||0)+(cov?dt/.16:(Rd.bP>.06?0:-dt/.32)),0,1);Rd.bP=(Rd.bP||0)+(((Rd.bR>.7?bw:0))-(Rd.bP||0))*Math.min(1,dt*(bw>(Rd.bP||0)?9:12));
- if(Rd.shq&&Rd.shq.length&&!hFree){const e=Rd.shq[Rd.shq.length-1];Rd.shq.length=0;Rd.sha=null;if(bk.drv)drvSet(bk,e.ring!=null?e.ring:bk.drv.ring,e.cog!=null?e.cog:bk.drv.cog)}// mains occupées (chrono, célébration) : le dérailleur change seul
+ Rd.bR=clamp((Rd.bR||0)+(cov?dt/.16:(Rd.bP>.06?0:-dt/.32)),0,1);Rd.bP=(Rd.bP||0)+(((Rd.bR>.7?bw:0))-(Rd.bP||0))*kx(dt,bw>(Rd.bP||0)?9:12);const bRs=sm(0,1,Rd.bR);
+ if(Rd.shq&&Rd.shq.length&&!hFree){const e=Rd.shq[Rd.shq.length-1];Rd.shq.length=0;Rd.sha=null;if(bk.drv)drvSet(bk,e.ring!=null?e.ring:bk.drv.ring,e.cog!=null?e.cog:bk.drv.cog)}
+ if(Rd.shq&&Rd.shq.length&&!Rd.sha){Rd.shw=(Rd.shw||0)+dt;if(Rd.shw>.7){Rd.shw=0;const e=Rd.shq.shift();drvSet(bk,e.ring!=null?e.ring:bk.drv.ring,e.cog!=null?e.cog:bk.drv.cog);if(Rd===RIDER)drvSound(e.k===0)}}else Rd.shw=0;// main prise ailleurs plus de 0,7 s (bidon, étirement) : la chaîne n'attend pas
+ // mains occupées (chrono, célébration) : le dérailleur change seul
  if(!Rd.sha&&Rd.shq&&Rd.shq.length&&tpk[Rd.shq[0].k]<.12&&!(EO.w[Rd.shq[0].k]>.05)){const e=Rd.shq.shift();e.t=0;e.dur=Rd.shq.length?.34:.5;Rd.sha=e}
  // petits gestes naturels (07/12/2026 · ct) : de temps en temps (25 à 70 s) une main se décolle un peu de la cocotte, les doigts s'ouvrent puis la reprennent (0,95 s)
  const FID=Rd.fid||(Rd.fid={t:-1,k:0,n:10+Math.random()*30});{const ok=hFree&&!cov&&!Rd.sha&&!(Rd.shq&&Rd.shq.length)&&!cm&&U<.02&&Rd.tf<.15&&Rd.bR<.05&&tpk[0]+tpk[1]<.01&&!ETI.on;
@@ -6260,13 +6380,13 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
  const fidB=FID.t>=0?Math.sin(Math.PI*clamp(FID.t/.95,0,1))**2:0;
  const SHA=Rd.sha;if(SHA){if(!SHA.fz)SHA.t+=dt;if(!SHA.done&&SHA.t>=SHA.dur*.36){SHA.done=true;if(bk.drv){drvSet(bk,SHA.ring!=null?SHA.ring:bk.drv.ring,SHA.cog!=null?SHA.cog:bk.drv.cog);if(Rd===RIDER)drvSound(SHA.k===0)}}if(SHA.t>=SHA.dur)Rd.sha=null}
  for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',u=uH[k],ue=sm(0,.6,u),uh=sm(.25,1,u);// chaque main : le coude décolle d'abord (ue), la main suit (uh)
-  const ttE=Rd.ttf*(1-ue),tth=Rd.ttf*(1-uh),tfh=Rd.tf*(1-uh)*(1-tth),arc=Math.min(1,Rd.ttf+Rd.tf)*Math.sin(Math.PI*uh);
+  const ttE=Rd.ttf*(1-ue),tth=Rd.ttf*(1-uh),tfh=Math.max(Rd.tf*(1-uh)*(1-tth),spH[k]),arc=Math.max(Math.min(1,Rd.ttf+Rd.tf)*Math.sin(Math.PI*uh),.75*Math.sin(Math.PI*spH[k]));
   const pa=pk*((1-uR)*qR*(.02+.06*hard)+.1*uR)*(1-ttE)*(1-.9*cm)*Math.sin(th+(k?0:Math.PI));// on tire sur le cintre du côté de la jambe qui pousse : l'épaule descend vers la main, le coude fléchit et s'ouvre (plus marqué à l'effort et en danseuse)
   _sh[k].copy(cb.position).addScaledVector(cx,s2*lerp(.19,.165,ttE)).addScaledVector(cy,lerp(.13,RAP.sh,uT)).addScaledVector(cz,-.01+.012*pa);
-  const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;{const bh=Rd.bR*(1-tth);hand.z+=bh*lerp(BHK.hz,BHK.dz,tfh);hand.y+=bh*lerp(BHK.hy,BHK.dy,tfh)}const fu=FID.k===k?fidB:0;hand.y+=.016*fu;hand.z-=.011*fu;hand.x+=.004*fu;{const w=1-tth,u0=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,es=u0>=0?sm(0,.3,u0)*(1-sm(.62,1,u0)):0;hand.x+=lerp(HG.ox,HG.dox,tfh)*w;hand.y+=lerp(HG.oy,HG.doy,tfh)*w-.014*es*(1-.6*cm);hand.z+=lerp(HG.oz,HG.doz,tfh)*w+.006*es}/* vitesse : la main descend un peu pour que l'index atteigne le bouton */const tp=tpS[k];if(tp>0){const a=Math.sin(Math.PI*tp);_tpv.set(HG.px,HG.py-(Rd.fg?0:.008),HG.pz+(Rd.fg?0:.036));hand.lerp(_tpv,tp);hand.y+=.045*a;hand.z-=.015*a}hand.x*=s2;hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
+  const hand=_hd[k].copy(grip).lerp(drop,tfh).lerp(TTHD,tth);hand.y+=.065*arc;hand.z-=.035*arc;hand.x+=.012*arc;{const bh=bRs*(1-tth);hand.z+=bh*lerp(BHK.hz,BHK.dz,tfh);hand.y+=bh*lerp(BHK.hy,BHK.dy,tfh)}const fu=FID.k===k?fidB:0;hand.y+=.016*fu;hand.z-=.011*fu;hand.x+=.004*fu;{const w=1-tth,u0=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,es=u0>=0?sm(0,.3,u0)*(1-sm(.62,1,u0)):0;hand.x+=lerp(HG.ox,HG.dox,tfh)*w;hand.y+=lerp(HG.oy,HG.doy,tfh)*w-.014*es*(1-.6*cm);hand.z+=lerp(HG.oz,HG.doz,tfh)*w+.006*es}/* vitesse : la main descend un peu pour que l'index atteigne le bouton */const tp=tpS[k];if(tp>0){const a=Math.sin(Math.PI*tp);_tpv.set(HG.px,HG.py-(Rd.fg?0:.008),HG.pz+(Rd.fg?0:.036));hand.lerp(_tpv,tp);hand.y+=.045*a;hand.z-=.015*a}hand.x*=s2;if(bk.st)hand.applyMatrix4(_stM);hand.applyMatrix4(_rollM);// arc : la main monte et recule un peu en changeant de prise
   const wrist=_wr[k].copy(hand).add(V(0,lerp(lerp(.033,.035,tfh),.03,tth)+.02*arc,lerp(lerp(-.09,-.055,tfh),-.07,tth)));if(tp>0)wrist.lerp(_tpv.copy(hand).add(_tpw.set(s2*HG.wx,HG.wy,HG.wz)),tp);// cocottes : poignet derrière la cocotte, main posée à plat dessus (avant : elle plongeait à travers)
   const vw0=Rd.vc?vicArm(Rd,k,s2,_sh[k],hand,wrist):0,dw=(DRK.on&&k===1&&Rd===RIDER)?drkArm(Rd,hand,wrist,_sh[k],look,_spn[4]):0,ew=EO.w[k]>0?etiArm(k,s2,hip,d,nrm,_lat,hand,wrist):0,vw=Math.max(vw0,dw,ew);
-  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));_pole.x+=s2*(pa*.9+.22*tp);if(ew>0)_pole.lerp(_tpv.set(s2*.8,.15,-.6),ew);if(vw0>0&&Rd.vs)_pole.lerp(Rd.vs[k].pole,vw0);{/* bras presque tendu : l'épaule avance vers la main (jusqu'à 4,5 cm), le coude ne se bloque pas */const D=_tpv.copy(wrist).sub(_sh[k]),l=D.length(),e=l-.5415;if(e>0)_sh[k].addScaledVector(D,Math.min(.045,e<.024?e*e/.048:e-.012)/l)}const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
+  _pole.set(s2*lerp(lerp(.38,.6,uT),TTP[0],ttE),lerp(-.62,TTP[1],ttE),lerp(-.68,TTP[2],ttE));_pole.x+=s2*(pa*.9+.22*tp+.35*spH[k]);if(ew>0)_pole.lerp(_tpv.set(s2*.8,.15,-.6),ew);if(vw0>0&&Rd.vs)_pole.lerp(Rd.vs[k].pole,vw0);{/* bras presque tendu : l'épaule avance vers la main (jusqu'à 4,5 cm), le coude ne se bloque pas */const D=_tpv.copy(wrist).sub(_sh[k]),l=D.length(),e=l-.5415;if(e>0)_sh[k].addScaledVector(D,Math.min(.045,e<.024?e*e/.048:e-.012)/l)}const el=ik2(_sh[k],wrist,.3,.26,_pole,_el);// coude vers le bas et l'arrière, un peu ouvert (avant : presque à l'horizontale vers l'extérieur, le pli ne se voyait pas)
   // prise « poignée de main » (07/12/2026 · ct2, demande de Cyril) : sur les cocottes (et en bas du cintre) la main est tournée de 90° autour de l'avant-bras,
   // paume vers l'intérieur, pouce à l'intérieur de la cocotte, doigts qui l'entourent par l'avant (avant : main à plat dessus, paume vers le bas) ;
   // la moitié de la rotation est portée par l'avant-bras (pas de poignet tordu) ; rien sur les rallonges de chrono ni pendant une célébration
@@ -6274,14 +6394,14 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
   setBone(BI['ua'+sd],_sh[k],_t1.copy(el).sub(_sh[k]));_t1.copy(wrist).sub(el);_t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha*HG.fa);if(dw>0)_prf.lerp(DRK.hx,.5*dw).normalize();else if(ew>0)_prf.lerp(ETI.hx[k],.5*ew).normalize();setBone(BI['fa'+sd],el,_t1,_prf);_t1.copy(hand).sub(wrist).add(V(0,lerp(.012,-.02,tfh)*(1-dw)*(1-ew),0));
   {const u2=SHA&&SHA.k===k?SHA.t/SHA.dur:-1,pr=u2>=0?.17*(1-.6*cm)*sm(0,.3,u2)*(1-sm(.62,1,u2)):0,pf=.08*fu;// changement de vitesse : le poignet tourne un peu pour que l'index passe derrière le levier
    _t2.copy(_t1).normalize();_prf.copy(XREF).applyAxisAngle(_t2,ha+s2*(pr-pf));if(dw>0)_prf.lerp(DRK.hx,dw).normalize();else if(ew>0)_prf.lerp(ETI.hx[k],ew).normalize();setBone(BI['hd'+sd],wrist,_t1,_prf)}
-  if(Rd.fg)fingPose(Rd,k,s2,Rd.bR*(1-tth)*(1-tp),tfh,SHA,dt,Math.max(fu,1.3*ew,.8*Math.sin(Math.PI*tp)),(1-tth)*(1-vw)*(1-tp),dw,tp*(1-ew))}
+  if(Rd.fg)fingPose(Rd,k,s2,bRs*(1-tth)*(1-tp),tfh,SHA,dt,Math.max(fu,1.3*ew,.8*Math.sin(Math.PI*tp)),(1-tth)*(1-vw)*(1-tp),dw,tp*(1-ew))}
  // jambes : cheville au-dessus de la pédale, angle du pied qui varie (talon qui descend à 3 h)
  for(let k=0;k<2;k++){const s2=k?-1:1,sd=k?'R':'L',a=th+(k?0:Math.PI),phi=_phi[k];
-  const P=_ped[k];const ank=_ank[k].set(P.x,P.y+.12*Math.sin(phi)+.095*Math.cos(phi),P.z-.12*Math.cos(phi)+.095*Math.sin(phi));
+  const P=_ped[k];const ank=_ank[k].set(P.x,P.y+.12*Math.sin(phi)+.095*Math.cos(phi),P.z-.12*Math.cos(phi)+.095*Math.sin(phi));let fy=0;if(!k&&fdF>0){const q=fdF,b=Math.sin(Math.PI*q);ank.lerp(_fdv.set(FDN.x,FDN.y,FDN.z),q);ank.x+=.05*b;ank.y+=.045*b;fy=q}
   const H=_H.copy(hip).addScaledVector(_latP,s2*.09);_pole.set(s2*(.10+pk*(.045+.03*uR)*Math.cos(a+.35)+(Rd.ca&&(Rd.cs>0?k===1:k===0)?.9*Rd.ca:0)),.15,1);/* virage : genou intérieur ouvert */const K=ik2(H,ank,.435,.435,_pole,_kn);
   setBone(BI['th'+sd],H,_t1.copy(K).sub(H));setBone(BI['sh'+sd],K,_t1.copy(ank).sub(K));
-  setBone(BI['ft'+sd],ank,_t1.set(s2*.045,-Math.sin(phi),Math.cos(phi)))}
- if(Rd===RIDER&&RVU.mu){const m=RVU.mu.value,ld=pk*clamp(.35+.55*pw0,0,1.25),q=a=>sm(-.55,.55,Math.sin(a+.45))*(.6+.4*Math.sin(a+.45)),c=a=>sm(-.5,.6,Math.sin(a-.55));m.set(ld*q(th+Math.PI),ld*q(th),ld*c(th+Math.PI),ld*c(th))}// muscles : quadriceps de −25° à 125°, mollet de 30° à 210°
+  {const f2=phi*(1-fy);setBone(BI['ft'+sd],ank,_t1.set(s2*(.045+.12*fy),-Math.sin(f2),Math.cos(f2)))}}
+ if(Rd===RIDER&&RVU.mu){const m=RVU.mu.value,ld=pk*clamp(.35+.55*pw0,0,1.25),q=a=>sm(-.55,.55,Math.sin(a+.45))*(.6+.4*Math.sin(a+.45)),c=a=>sm(-.5,.6,Math.sin(a-.55));const gL=2*lf,gR=2-2*lf;m.set(ld*gL*q(th+Math.PI),ld*gR*q(th),ld*gL*c(th+Math.PI),ld*gR*c(th))}// muscles : quadriceps de −25° à 125°, mollet de 30° à 210°
  // roues, chaîne, flou
  if(bk.drv&&bk.drv.to)drvTick(bk,dt);
  const w=st.v*dt/BK.r;bk.wf.rotation.x+=w;bk.wr.rotation.x+=w;
@@ -6292,7 +6412,7 @@ function riderAnim(dt,st,Rd){// st: {cad, P, v, g, coast, stand, tuck, home, t, 
 // BHK : petit glissement de la main en freinant (cocottes h…, bas du cintre d…) ; FPK : angles des doigts (radians) ajoutés à la pose de repos
 const BHK={hz:.004,hy:-.004,dz:.006,dy:.002},FPK={r:[[.06,.12,.1],[-1.3,.8,0]],p:[[.2,.16,.18],[.15,.2,.25]],lv:.13};// cw : les doigts reposent déjà sur le levier ; au freinage ils glissent un peu plus bas et le tirent (course du levier 0,13 rad)
 const _FD=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
-const _tpv=V(),_tpw=V();
+const _tpv=V(),_tpw=V(),_fdv=V();
 function fingPose(Rd,k,s2,r,dr,SH,dt,op,gw,dk,tp){op=op||0;gw=gw||0;dk=dk||0;tp=tp||0;const FG=Rd.fg[k],D=_FD,L=Rd.bike.lev&&Rd.bike.lev[k];for(const d of D)d[0]=d[1]=d[2]=d[3]=0;
  // levier : suit la traction des doigts avec un ressort (léger rebond au relâchement)
  let pu=0;if(L){const lv=(Rd.lv||(Rd.lv=[{a:0,w:0},{a:0,w:0}]))[k],tg=(Rd.bP||0)*(r>.01?1:0)*FPK.lv,h=Math.min(dt,.05);lv.w+=((tg-lv.a)*420-lv.w*20.5)*h;lv.a+=lv.w*h;L.g.rotation.x=lv.a;pu=clamp(lv.a/FPK.lv,-.2,1.2)}
@@ -6341,7 +6461,7 @@ const sim=(g,dr)=>{const b=new DataView(new ArrayBuffer(7));b.setUint8(0,17);b.s
 let PRNG=null,ergT=0,CPERR=0,HRBELT=false;
 // cadence de l'avatar = cadence du home trainer quand il la transmet (champ « cadence instantanée » FTMS), sinon estimée
 let CADOK=false,CADR=false,cadWarn=0;
-function cadReal(dt,riding,P){CADR=conn&&riding&&CADOK;if(conn&&riding&&!CADOK&&P>30&&cadWarn<1e9&&(cadWarn+=dt)>20){cadWarn=1e9;say("ℹ️ Ton home trainer n'envoie pas la cadence : l'avatar pédale à une cadence estimée.")}return CADR}
+function cadReal(dt,riding,P){const pc=riding?pxCad():null;if(pc!=null){cad=pc;return CADR=true}/* pédales connectées : leur cadence, mesurée à chaque tour (em) */CADR=conn&&riding&&CADOK;if(conn&&riding&&!CADOK&&P>30&&cadWarn<1e9&&(cadWarn+=dt)>20){cadWarn=1e9;say("ℹ️ Ton home trainer n'envoie pas la cadence : l'avatar pédale à une cadence estimée.")}return CADR}
 const erg=w=>{if(PRNG)w=clamp(w,Math.max(0,PRNG[0]),PRNG[1]);w=Math.max(0,Math.round(w));ergT=w;wcp([5,w&255,(w>>8)&255])};
 // réponses du point de contrôle : contrôle perdu → on le redemande et on renvoie la dernière consigne
 function onCP(e){const d=e.target.value;if(d.byteLength<3||d.getUint8(0)!==0x80)return;const op=d.getUint8(1),res=d.getUint8(2);CPR[op]=res;if(res===1){CPERR=0;return}
@@ -6349,14 +6469,14 @@ function onCP(e){const d=e.target.value;if(d.byteLength<3||d.getUint8(0)!==0x80)
  if(op===5||op===17)say('Home trainer : commande '+(op===5?'ERG':'de pente')+' refusée (code '+res+')')}
 // données du home trainer (Indoor Bike Data 0x2AD2) : vitesse, cadence, puissance, et cardio s'il en transmet un
 function onIB(e){IBT=performance.now();IBN++;const d=e.target.value,f=d.getUint16(0,true);let o=2;
- if(!(f&1))o+=2;if(f&2)o+=2;if(f&4){cad=d.getUint16(o,true)/2;CADOK=true;o+=2}if(f&8)o+=2;if(f&16)o+=3;if(f&32)o+=2;if(f&64){pw=Math.max(0,d.getInt16(o,true));o+=2}
+ if(!(f&1))o+=2;if(f&2)o+=2;if(f&4){cad=TCAD=d.getUint16(o,true)/2;TCT=performance.now();CADOK=true;o+=2}if(f&8)o+=2;if(f&16)o+=3;if(f&32)o+=2;if(f&64){pw=Math.max(0,d.getInt16(o,true));o+=2}
  if(f&128)o+=2;if(f&256)o+=5;if(f&512&&o<d.byteLength){const h=d.getUint8(o);if(!HRBELT&&h>0){hr=h;HRN++}}}
 const noBT=()=>{say('Web Bluetooth indisponible : ouvre ce fichier dans Chrome ou Edge (ordinateur) ou Chrome Android.')};
 // liaison au home trainer : FTMS (puissance, cadence et commande de résistance) ; sinon service « Cycling Power » 0x1818 (puissance et cadence seules, sans résistance)
 let IBT=0,CPS=null,TRW=0,IBN=0,HRN=0;const CPR={};// IBN/HRN : messages reçus, CPR : dernière réponse du home trainer par commande (test du matériel)
 function onCPM(e){IBT=performance.now();IBN++;const d=e.target.value,f=d.getUint16(0,true);pw=Math.max(0,d.getInt16(2,true));let o=4;if(f&1)o+=1;if(f&4)o+=2;if(f&16)o+=6;
  if(f&32&&o+4<=d.byteLength){const cr=d.getUint16(o,true),ct=d.getUint16(o+2,true),now=performance.now();
-  if(CPS.cr!=null){const dr=(cr-CPS.cr+65536)%65536,dtt=((ct-CPS.ct+65536)%65536)/1024;if(dr>0&&dtt>0){cad=Math.min(200,dr/dtt*60);CADOK=true;CPS.t=now}else if(now-CPS.t>2500)cad=0}
+  if(CPS.cr!=null){const dr=(cr-CPS.cr+65536)%65536,dtt=((ct-CPS.ct+65536)%65536)/1024;if(dr>0&&dtt>0){cad=TCAD=Math.min(200,dr/dtt*60);TCT=now;CADOK=true;CPS.t=now}else if(now-CPS.t>2500){cad=TCAD=0;TCT=now}}
   if(CPS.cr==null||cr!==CPS.cr){CPS.cr=cr;CPS.ct=ct}}}
 async function setupTrainer(d){const srv=await d.gatt.connect();let sv=null;try{sv=await srv.getPrimaryService(0x1826)}catch(e){}
  if(sv){const ib=await sv.getCharacteristic(0x2ad2);ib.addEventListener('characteristicvaluechanged',onIB);await ib.startNotifications();
@@ -6444,11 +6564,9 @@ function pedParse(d){const f=d.getUint16(0,true),o={f,pw:d.getInt16(2,true)},L=d
 function pedRow(kind,hex,o){PEDS.rows.push({t:Date.now()-PEDS.t0,k:kind,lab:PEDS.lab,st:PT.on?PT.i:-1,tr:PT.on&&PT.trans?1:0,tp:Math.round(pw),tc:Math.round(cad),g:grTxt(),hex,o});if(PEDS.rows.length>8000)PEDS.rows.shift();PEDS.n++}
 function pedData(e){const v2=e.target.value,b=new Uint8Array(v2.buffer.slice(v2.byteOffset,v2.byteOffset+v2.byteLength));let o={};try{o=pedParse(v2)}catch(x){o={err:1}}
  if(o.cr!=null){if(PEDS.pcr!=null){const dr=(o.cr-PEDS.pcr+65536)%65536,dtt=((o.ct-PEDS.pct+65536)%65536)/1024;if(dr>0&&dr<10&&dtt>0)o.cad=dr/dtt*60}PEDS.pcr=o.cr;PEDS.pct=o.ct}
- PEDS.last=o;pedRow('M',hx(b),o)}
+ PEDS.last=o;pedRow('M',hx(b),o);try{pxData(o)}catch(x){}}
 function pedVec(e){const v2=e.target.value,b=new Uint8Array(v2.buffer.slice(v2.byteOffset,v2.byteOffset+v2.byteLength));pedRow('V',hx(b),null)}
-async function pedConnect(){if(!navigator.bluetooth)return noBT();
- try{PEDS.msg='Recherche…';sensRender();const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0x1818,0x180a,0x180f,0x1816]});
-  d.addEventListener('gattserverdisconnected',()=>{PEDS.on=false;PEDS.msg='Déconnectées';sensRender()});
+async function pedLink(d){pxReset();
   const srv=await d.gatt.connect();PEDS.dev=d;PEDS.t0=Date.now();PEDS.pcr=PEDS.pct=null;PEDS.info={nom:d.name||'?'};
   const sv=await srv.getPrimaryService(0x1818),ch=await sv.getCharacteristic(0x2a63);
   const rd=async(s,c,k,f)=>{try{const x=await(await srv.getPrimaryService(s)).getCharacteristic(c),dv=await x.readValue();PEDS.info[k]=f(dv)}catch(e){}},txt=dv=>new TextDecoder().decode(dv);
@@ -6459,9 +6577,16 @@ async function pedConnect(){if(!navigator.bluetooth)return noBT();
   try{const sl2=await srv.getPrimaryServices();PEDS.info.services=sl2.map(s=>s.uuid.slice(4,8)).join(',')}catch(e){}
   ch.addEventListener('characteristicvaluechanged',pedData);await ch.startNotifications();
   try{const vc=await sv.getCharacteristic(0x2a64);vc.addEventListener('characteristicvaluechanged',pedVec);await vc.startNotifications();PEDS.info.vecteur='oui'}catch(e){PEDS.info.vecteur='non'}
-  PEDS.on=true;PEDS.msg='Connectées : '+(d.name||'');say('✅ Pédales connectées : '+(d.name||''))
+  PEDS.on=true;PEDS.msg='Connectées : '+(d.name||'');say('✅ Pédales connectées : '+(d.name||''));try{localStorage.v3ped=d.name||''}catch(e){}sensRender()}
+const pedLost=d=>()=>{const was=PEDS.on;PEDS.on=false;PEDS.msg='Déconnectées';sensRender();if(was&&!PEDS.off)pedRetry(d)};
+async function pedRetry(d){for(let k=0;k<4&&!PEDS.on&&!PEDS.off;k++){await slp(2500);try{await pedLink(d);return}catch(e){}}}// liaison perdue : 4 essais
+async function pedConnect(){if(!navigator.bluetooth)return noBT();
+ try{PEDS.off=false;PEDS.msg='Recherche…';sensRender();const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0x1818,0x180a,0x180f,0x1816]});
+  d.addEventListener('gattserverdisconnected',pedLost(d));await pedLink(d)
  }catch(e){PEDS.on=false;PEDS.msg='Échec : '+e.message}sensRender()}
-function pedOff(){try{PEDS.dev&&PEDS.dev.gatt.connected&&PEDS.dev.gatt.disconnect()}catch(e){}PEDS.on=false;PEDS.msg='Déconnectées';sensRender()}
+// après un rechargement de la page : on tente de retrouver les pédales toutes seules (si Chrome le permet, comme pour le home trainer)
+(async()=>{try{const nm=localStorage.v3ped;if(!nm||!navigator.bluetooth||!navigator.bluetooth.getDevices)return;const d=(await navigator.bluetooth.getDevices()).find(x=>x.name===nm);if(!d)return;d.addEventListener('gattserverdisconnected',pedLost(d));await pedLink(d)}catch(e){}})();
+function pedOff(){PEDS.off=true;try{PEDS.dev&&PEDS.dev.gatt.connected&&PEDS.dev.gatt.disconnect()}catch(e){}PEDS.on=false;PEDS.msg='Déconnectées';sensRender()}
 function sensSummary(){const by={};for(const r of PEDS.rows)if(r.k==='M'&&r.o&&!r.tr){(by[r.lab]=by[r.lab]||[]).push(r)}
  const ms=(a)=>{const v2=a.filter(x=>x!=null&&isFinite(x));if(!v2.length)return'–';const m=v2.reduce((s,x)=>s+x,0)/v2.length,sd=Math.sqrt(v2.reduce((s,x)=>s+(x-m)*(x-m),0)/v2.length);return m.toFixed(1)+' ± '+sd.toFixed(1)};
  return Object.keys(by).map(l=>{const a=by[l];return l+' ('+a.length+' mesures) : puissance '+ms(a.map(r=>r.o.pw))+' · équilibre '+ms(a.map(r=>r.o.bal))+' · cadence pédales '+ms(a.map(r=>r.o.cad))+' · cadence trainer '+ms(a.map(r=>r.tc))+' · force max '+ms(a.map(r=>r.o.fmax))+' · force min '+ms(a.map(r=>r.o.fmin))+' · couple max '+ms(a.map(r=>r.o.tmax))+' · angle max '+ms(a.map(r=>r.o.amax))+' · angle min '+ms(a.map(r=>r.o.amin))+' · point mort haut '+ms(a.map(r=>r.o.top))+' · point mort bas '+ms(a.map(r=>r.o.bot))}).join('\n')||'(aucune mesure)'}
@@ -6481,18 +6606,21 @@ function sensRender(){const o=sensEl();if(o.style.display==='none')return;const 
  '<button id="sgc" '+(GEAR.on?b:on)+'>'+(GEAR.on?'Déconnecter':'Connecter le dérailleur')+'</button>'+
  '<div style="margin:8px 0;line-height:1.7">Cassette (dents) <input id="sgcog" value="'+C.cogs.join(', ')+'" style="width:230px;font:inherit"><br>Plateaux (grand, petit) <input id="sgring" value="'+C.rings.join(', ')+'" style="width:110px;font:inherit"> <button id="sgs" '+b+'>Enregistrer</button></div>'+
  '<label style="display:block;margin:6px 0"><input type="checkbox" id="sgi"'+(SET.ginv?' checked':'')+'> Inverser la numérotation du dérailleur (si le braquet affiché est à l\'envers)</label><div style="opacity:.75;font-size:13px;margin:2px 0 8px">Le braquet est affiché sur le HUD à titre d\'information seulement : il ne change ni la vitesse, ni la puissance, ni les conseils.</div>'+
- '<h3 style="margin:16px 0 4px">🦶 Pédales (Cycling Power, Bluetooth)</h3><div id="sp" style="line-height:1.5"></div>'+
+ '<h3 style="margin:16px 0 4px">🦶 Pédales (Cycling Power, Bluetooth)</h3><div id="spe" style="line-height:1.5"></div>'+
  '<button id="spc" '+(PEDS.on?b:on)+'>'+(PEDS.on?'Déconnecter':'Connecter les pédales')+'</button><div style="margin:6px 0">Position enregistrée : <span id="spl"></span></div>'+
- '<div id="splb"></div><button id="spy" '+b+'>📋 Copier le relevé</button><button id="spf" '+b+'>⬇ Enregistrer .txt</button><button id="spz" '+b+'>🗑 Effacer</button>'+
+ '<div style="margin:10px 0;padding:10px 12px;background:#141c26;border-radius:12px;line-height:1.6"><b>L\'avatar suit les pédales</b><label style="display:block"><input type="checkbox" id="spa"'+(SET.pedA!==0?' checked':'')+'> cadence, jambes calées sur les tiennes, équilibre gauche / droite, assis ou debout</label><div id="spx"></div><button id="spq" '+b+'>🧍 Calibrer assis / debout (2 min)</button><div style="margin-top:4px">Jambes de l\'avatar décalées par rapport aux tiennes ? <button id="spm" '+b+'>−45°</button><button id="spp" '+b+'>+45°</button> <span id="spd"></span></div></div>'+
+ '<div id="splb"></div><button id="spy" '+b+'>📋 Copier le relevé</button><button id="spf" '+b+'>⬇ Enregistrer .txt</button><button id="spef" '+b+'>🗑 Effacer</button>'+
  '<div style="opacity:.75;font-size:13px;margin:8px 0">Protocole : roule 1 minute <b>assis</b>, 1 minute <b>debout</b> (danseuse), puis un <b>sprint</b>, en changeant la position ci-dessus à chaque fois, puis envoie le relevé. Ferme l\'appli Magene avant : les pédales n\'acceptent souvent qu\'une connexion.</div></div>';
  $('sx').onclick=sensClose;$('sgc').onclick=()=>GEAR.on?grOff():grConnect();$('spc').onclick=()=>PEDS.on?pedOff():pedConnect();$('sgi').onchange=()=>{SET.ginv=$('sgi').checked?1:0;ssave();sensRender()};
  $('sgs').onclick=()=>{SET.gcog=$('sgcog').value;SET.gring=$('sgring').value;ssave();say('Braquets enregistrés : '+grCfg().rings.join('/')+' · '+grCfg().cogs.join('-'));sensRender()};
- $('spy').onclick=sensCopy;$('spf').onclick=sensSave;$('spz').onclick=()=>{PEDS.rows=[];PEDS.n=0;say('Relevé effacé')};
+ $('spa').onchange=()=>{SET.pedA=$('spa').checked?1:0;ssave()};$('spq').onclick=()=>{sensClose();ptOpen()};const ph=d=>()=>{SET.pph=((SET.pph||0)+d+8)%8;ssave();sensLive()};$('spm').onclick=ph(-1);$('spp').onclick=ph(1);
+ $('spy').onclick=sensCopy;$('spf').onclick=sensSave;$('spef').onclick=()=>{PEDS.rows=[];PEDS.n=0;say('Relevé effacé')};
  const lb=$('splb');['Assis','Debout','Sprint','Repos'].forEach(l=>{const e=document.createElement('button');e.textContent=(PEDS.lab===l?'● ':'')+l;e.setAttribute('style',PEDS.lab===l?on.slice(7,-1):b.slice(7,-1));e.onclick=()=>{PEDS.lab=l;sensRender()};lb.appendChild(e)});sensLive()}
 function sensLive(){const g=$('sg');if(!g)return;const C=grCfg(),r=grRatio();
  g.innerHTML='État : <b>'+GEAR.msg+'</b>'+(GEAR.on?'<br>Braquet : <b>'+grTxt()+'</b>'+(r?' (rapport '+r.toFixed(2)+')':'')+' · vitesse n°'+(GEAR.idx==null?'?':GEAR.total?GEAR.total-grIdx()+1:grIdx())+(GEAR.total?'/'+GEAR.total:'')+' · '+(GEAR.ch===1?'grand':GEAR.ch===2?'petit':'?')+' plateau':'');
- const p=$('sp');if(p){const l=PEDS.last;p.innerHTML='État : <b>'+PEDS.msg+'</b>'+(PEDS.on?'<br>Infos : <small>'+esc(JSON.stringify(PEDS.info))+'</small><br>Mesures reçues : <b>'+PEDS.n+'</b>'+(l?' · '+l.pw+' W'+(l.bal!=null?' · équilibre '+l.bal+' %':'')+(l.cad!=null?' · '+Math.round(l.cad)+' tr/min':'')+(l.amax!=null?' · angles '+l.amin+'°–'+l.amax+'°':''):'<br><small>aucune mesure : pédale quelques tours</small>'):'')}
- const s=$('spl');if(s)s.textContent=PEDS.lab}
+ const p=$('spe');if(p){const l=PEDS.last;p.innerHTML='État : <b>'+PEDS.msg+'</b>'+(PEDS.on?'<br>Infos : <small>'+esc(JSON.stringify(PEDS.info))+'</small><br>Mesures reçues : <b>'+PEDS.n+'</b>'+(l?' · '+l.pw+' W'+(l.bal!=null?' · équilibre '+l.bal+' %':'')+(l.cad!=null?' · '+Math.round(l.cad)+' tr/min':'')+(l.amax!=null?' · angles '+l.amin+'°–'+l.amax+'°':''):'<br><small>aucune mesure : pédale quelques tours</small>'):'')}
+ const s=$('spl');if(s)s.textContent=PEDS.lab;const sd=$('spd');if(sd)sd.textContent='('+((SET.pph||0)*45)+'°)';
+ const q=$('spx');if(q){const L=pxLive(),l=pxLeft();q.innerHTML='Position : <b>'+(L&&PX.cal&&PX.cal.ok&&PX.s>=0&&PX.cad>25?(PX.s?'🧍 DEBOUT':'🪑 ASSIS'):'–')+'</b> <small>('+esc(pxCalTxt(PX.cal))+')</small><br>Cadence des pédales : <b>'+(L&&PX.off!=null?Math.round(PX.cad)+' tr/min':'–')+'</b>'+(L&&PX.off==null&&PEDS.n>4?' <small>(elles n\'envoient pas les tours de manivelle)</small>':'')+' · jambe gauche : <b>'+(l==null?'–':Math.round(l*100)+' %')+'</b>'}}
 // schéma de la chaîne : plateaux et cassette (barres proportionnelles au nombre de dents), chaîne sur le plateau et le pignon engagés, dérailleur sous le pignon ; information visuelle seulement
 function gearSvg(){const C=grCfg(),n=GEAR.total||C.cogs.length,ix=grIdx(),R=C.rings,k=GEAR.ch;if(!GEAR.on||!ix||!k)return'';
  const B=34,X0=6,hr=t=>6+t/R[0]*22,hc=t=>4+t/C.cogs[C.cogs.length-1]*18,cx=i=>46+i*6.4;let o='';
@@ -6506,7 +6634,7 @@ setInterval(()=>{const e=$('vgr');if(!e)return;const key=GEAR.on?grTxt()+'|'+GEA
 // Réglages → Matériel → « Test des pédales » : environ 6 minutes, consigne en direct (quoi faire, pendant combien de temps, cadence et puissance visées), position enregistrée automatiquement
 // avec chaque mesure des pédales ; à la fin le rapport (étapes, mesures, octets bruts) est enregistré (.txt téléchargé + copie gardée) pour être envoyé.
 // [clé, position enregistrée, durée s, titre, consigne, mode (erg = puissance imposée si le trainer le permet, sim = pente simulée), fraction de la FTP ou pente, cadence visée]
-const PTS=[
+const PTS0=[
  ['repos','Repos',12,'Pieds posés, ne pédale pas','Pose les pieds sur les pédales, manivelles à l\'horizontale, et ne pédale pas.','sim',0,0],
  ['a90','Assis',60,'ASSIS · 90 tr/min','Reste assis, mains sur les cocottes, pédale régulièrement à 90 tr/min.','erg',.6,90],
  ['a60','Assis',30,'ASSIS · 60 tr/min (en force)','Reste assis et pédale lentement, à 60 tr/min, en poussant fort sur les pédales.','erg',.6,60],
@@ -6519,23 +6647,26 @@ const PTS=[
  ['jd','Jambe droite',20,'JAMBE DROITE seule','Pédale surtout avec la jambe DROITE : la gauche se laisse porter, sans pousser. 70 tr/min, assis.','erg',.3,70],
  ['sp','Sprint',10,'SPRINT !','Sprint à fond, assis ou debout comme tu veux. Vas-y !','sim',.02,0],
  ['rc','Repos',30,'Récupération','Pédale tranquillement, jambes souples, assis.','erg',.4,85]];
+// calibrage rapide assis / debout (08/01/2027 · em) : 2 min, mêmes enregistrements, cadences croisées pour que l'appli n'apprenne pas « debout = lent »
+const PTQ=[['q1','Assis',22,'ASSIS · 80 tr/min','Assis, mains sur les cocottes, 80 tr/min.','erg',.6,80],['q2','Debout',22,'DEBOUT · 70 tr/min','Debout sur les pédales, 70 tr/min.','erg',.6,70],['q3','Assis',20,'ASSIS · 65 tr/min','Assis, 65 tr/min, en poussant fort.','erg',.65,65],['q4','Debout',20,'DEBOUT · 80 tr/min','Debout, 80 tr/min.','erg',.65,80],['q5','Assis',18,'ASSIS · 90 tr/min','Assis, 90 tr/min.','erg',.55,90],['q6','Debout',18,'DEBOUT · 65 tr/min','Debout, 65 tr/min.','erg',.55,65]];
+let PTS=PTS0;
 const PT={on:false,i:-1,trans:false,stop:false,res:[],warn:'',rep:'',tS:0,tT:0,ready:false};
 const PT_TR=4;// secondes de transition au début de chaque étape (mesures marquées, laissées de côté dans les moyennes)
 function ptEl(){let o=$('ptest');if(o)return o;o=document.createElement('div');o.id='ptest';o.style.cssText='position:fixed;inset:0;z-index:215;background:#0b1118;color:#eef3f8;display:none;overflow:auto;font:16px system-ui;padding:max(14px,env(safe-area-inset-top)) 16px 16px';document.body.appendChild(o);return o}
 function ptClose(){PT.stop=true;ptEl().style.display='none';clearInterval(ptClose.t)}
 function ptOpen(){ptEl().style.display='block';ptStartScreen();clearInterval(ptClose.t);ptClose.t=setInterval(()=>{if(PT.on||!$('ptst'))return;const k=[PEDS.on,conn,!!cp,GEAR.on].join();if(k!==ptOpen.k)ptStartScreen(true)},700)}
 const ptBtn=(id,t,on)=>'<button id="'+id+'" style="padding:11px 16px;margin:5px 6px 5px 0;border-radius:11px;border:'+(on?'0':'1px solid #3a4a5a')+';background:'+(on?'#f0cf73':'#18222e')+';color:'+(on?'#111':'#eef3f8')+';font:inherit;font-weight:'+(on?'800':'500')+'">'+t+'</button>';
-function ptStartScreen(soft){const o=ptEl();if(soft&&!$('ptst'))return;ptOpen.k=[PEDS.on,conn,!!cp,GEAR.on].join();const tot=PTS.reduce((s,x)=>s+x[2],0),last=(()=>{try{return JSON.parse(localStorage.v3ptest||'null')}catch(e){return null}})();
+function ptStartScreen(soft){const o=ptEl();if(!PT.on)PTS=PTS0;if(soft&&!$('ptst'))return;ptOpen.k=[PEDS.on,conn,!!cp,GEAR.on].join();const tot=PTS.reduce((s,x)=>s+x[2],0),last=(()=>{try{return JSON.parse(localStorage.v3ptest||'null')}catch(e){return null}})();
  o.innerHTML='<div id="ptst" style="max-width:780px;margin:0 auto"><div style="display:flex;align-items:center"><b style="font-size:20px;flex:1">🦶 Test des pédales</b>'+ptBtn('ptx','✕ Fermer')+'</div>'+
  '<p style="line-height:1.5;color:#c9d6e2">Environ <b>'+Math.round(tot/60*10)/10+' minutes</b> : l\'écran te dit en direct quoi faire (assis, debout, vitesse de pédalage, une seule jambe, sprint). La position est enregistrée toute seule avec les mesures de tes pédales. À la fin, un <b>rapport</b> est enregistré (fichier .txt dans Téléchargements) pour me l\'envoyer.</p>'+
  '<div style="background:#141c26;border-radius:12px;padding:10px 14px;line-height:1.7"><div>Pédales : <b style="color:'+(PEDS.on?'#2ecc71':'#e74c3c')+'">'+(PEDS.on?'connectées ('+PEDS.n+' mesures)':'non connectées')+'</b></div>'+
  '<div>Home trainer : <b style="color:'+(conn?'#2ecc71':'#f39c12')+'">'+(conn?'connecté'+(cp?' (résistance pilotée)':' (puissance seule : règle toi-même la résistance)'):'non connecté')+'</b></div>'+
  '<div>Dérailleur : <b style="color:'+(GEAR.on?'#2ecc71':'#7f8c9a')+'">'+(GEAR.on?'connecté · '+grTxt():'non connecté (facultatif)')+'</b></div></div>'+
  '<div style="margin:10px 0">'+(PEDS.on?'':ptBtn('ptcp','Connecter les pédales',1))+ptBtn('ptcg',GEAR.on?'Dérailleur connecté':'Connecter le dérailleur')+(conn?'':ptBtn('ptct','Connecter le home trainer'))+'</div>'+
- '<div style="margin:10px 0">'+ptBtn('ptgo','▶ Démarrer le test',PEDS.on)+(last?ptBtn('ptlast','📄 Dernier rapport ('+new Date(last.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'):'')+'</div>'+
+ '<div style="margin:10px 0">'+ptBtn('ptgo','▶ Démarrer le test',PEDS.on)+ptBtn('ptq','🧍 Calibrage rapide assis / debout (2 min)')+(last?ptBtn('ptlast','📄 Dernier rapport ('+new Date(last.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')'):'')+'</div>'+
  '<div style="opacity:.75;font-size:13px;line-height:1.5">Avant de commencer : ferme l\'appli Magene, installe-toi sur le vélo, chaussé, et mets-toi dans la position de départ. Pendant le test, la résistance est pilotée (ERG) si ton home trainer le permet : tu n\'as rien à régler. Étapes : repos → assis (90, 60 puis 110 tr/min) → debout → alternance assis / debout → jambe gauche → jambe droite → sprint → récupération.</div></div>';
  $('ptx').onclick=ptClose;if($('ptcp'))$('ptcp').onclick=()=>pedConnect();$('ptcg').onclick=()=>{if(!GEAR.on)grConnect()};if($('ptct'))$('ptct').onclick=()=>connect();
- $('ptgo').onclick=()=>{if(!PEDS.on)return say('Connecte d\'abord les pédales');ptRun()};if($('ptlast'))$('ptlast').onclick=()=>ptResult(last.txt,last.sum)}
+ $('ptgo').onclick=()=>{if(!PEDS.on)return say('Connecte d\'abord les pédales');PTS=PTS0;ptRun()};if($('ptq'))$('ptq').onclick=()=>{if(!PEDS.on)return say('Connecte d\'abord les pédales');PTS=PTQ;ptRun()};if($('ptlast'))$('ptlast').onclick=()=>ptResult(last.txt,last.sum)}
 function ptApply(S){if(!conn)return;if(S[5]==='erg'&&cp)erg(Math.round(FTP*S[6]));else sim(S[5]==='sim'?S[6]:0)}
 function ptSkel(S,next){const o=ptEl(),tr=1;o.innerHTML='<div style="max-width:820px;margin:0 auto"><div style="display:flex;align-items:center;gap:10px"><b id="ptn" style="flex:1;color:#8fa1b3"></b>'+ptBtn('ptx','■ Arrêter')+'</div>'+
  '<div id="ptt" style="margin:16px 0 4px;font:900 clamp(28px,7vmin,54px)/1.1 system-ui;color:#f0cf73"></div>'+
@@ -6575,14 +6706,14 @@ function ptReport(ms,stopped){const f=x=>x==null?'–':(+x).toFixed(1),L=['# Tes
  PTS.forEach((S,i)=>{if(!PT.res[i]||!PT.res[i].s.length&&!PEDS.rows.some(x=>x.st===i)){L.push('E'+(i+1)+' ; '+S[1]+' ; '+S[2]+' ; non réalisée');return}const t=ptStats(i);let v='ok';if(S[7]&&t.cad!=null&&Math.abs(t.cad-S[7])>12)v='cadence loin de la cible';if(!t.n)v='AUCUNE mesure des pédales';
   L.push(['E'+(i+1),S[1]+' ('+S[3]+')',S[2],f(t.cad)+' ('+(S[7]||'–')+')',f(t.pw),f(t.hr),t.n,f(t.pp),f(t.bal),f(t.amin)+'/'+f(t.amax),f(t.fmax),f(t.tmax),f(t.top)+'/'+f(t.bot),v].join(' ; '))});
  L.push('','## Résumé par position (toutes mesures)',sensSummary(),'');return L.join('\n')+'\n'+sensReport()}
-function ptFinish(ms,stopped){PT.on=false;if(conn)sim(0);PEDS.lab='Assis';const txt=ptReport(ms,stopped);
+function ptFinish(ms,stopped){PT.on=false;if(conn)sim(0);PEDS.lab='Assis';const cal=pxLearn();PT.cal=pxCalTxt(cal);const txt=ptReport(ms,stopped)+'\n## Assis / debout : '+PT.cal+(cal?'\n'+JSON.stringify(cal):'');
  let sum='';try{sum=txt.split('\n').filter(x=>/^(# Test|## Champs|E\d+ ;)/.test(x)).join('\n')}catch(e){}
  try{localStorage.v3ptest=JSON.stringify({t:Date.now(),txt:txt.length<450000?txt:txt.slice(0,450000),sum})}catch(e){try{localStorage.v3ptest=JSON.stringify({t:Date.now(),txt:sum,sum})}catch(e2){}}
  const d=new Date(),p=n=>String(n).padStart(2,'0');PT.fname='VCT-test-pedales-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'h'+p(d.getMinutes())+'.txt';
  try{dlBlob(new Blob([txt],{type:'text/plain'}),PT.fname)}catch(e){}sfx('go');ptResult(txt,sum,true)}
 function ptResult(txt,sum,fresh){const o=ptEl();o.style.display='block';const nm=(txt.match(/ ; /g)||[]).length;
  o.innerHTML='<div style="max-width:900px;margin:0 auto"><div style="display:flex;align-items:center"><b style="font-size:20px;flex:1">🦶 Rapport du test des pédales</b>'+ptBtn('ptx','✕ Fermer')+'</div>'+
- (fresh?'<p style="color:#2ecc71;font-weight:700">✅ Test terminé. Le rapport a été enregistré dans Téléchargements ('+esc(PT.fname||'')+') et gardé dans l\'appli (bouton « Dernier rapport »). Envoie-moi ce fichier, ou copie le texte.</p>':'')+
+ (fresh?'<p style="color:#2ecc71;font-weight:700">✅ Test terminé. Le rapport a été enregistré dans Téléchargements ('+esc(PT.fname||'')+') et gardé dans l\'appli (bouton « Dernier rapport »). Envoie-moi ce fichier, ou copie le texte.</p><p style="line-height:1.45">🧍 Position assis / debout par les pédales : <b>'+esc(PT.cal||'')+'</b></p>':'')+
  '<div>'+ptBtn('ptcopy','📋 Copier le rapport',1)+ptBtn('ptsave','⬇ Enregistrer .txt')+(navigator.share?ptBtn('ptshare','📤 Partager'):'')+ptBtn('ptagain','↺ Refaire le test')+'</div>'+
  '<pre style="white-space:pre-wrap;word-break:break-word;background:#141c26;border-radius:12px;padding:12px;font:12.5px/1.45 ui-monospace,monospace;max-height:55vh;overflow:auto;margin-top:10px">'+esc(sum||txt.slice(0,3000))+'</pre></div>';
  $('ptx').onclick=ptClose;$('ptagain').onclick=ptStartScreen;
@@ -7226,7 +7357,7 @@ function roulRender(){const box=document.querySelector('#s-roul .cards');box.inn
 // Trois façons : exporter / partager un fichier, importer un fichier, ou envoyer directement à l'autre appareil quand le cast est connecté (canal de données WebRTC).
 // Restauration : « Remplacer » (l'appareil devient la copie de la sauvegarde ; une sauvegarde de sécurité de l'état d'avant est téléchargée) ou « Ajouter » (parcours et sorties qui manquent, clés absentes ; rien n'est écrasé).
 // L'application des clés se fait au prochain démarrage (clé v3bkpend, lue tout en haut du script) : la page qui s'arrête ne peut pas écraser la restauration.
-const BKX=new Set(['velo3d-strava','v3cast','v3castrelay','v3diag','v3hwt','v3intro','v3mrb','v3mrv','v3q2','v3tr','v3rec','v3bkpend','v3abk']);// propres à l'appareil
+const BKX=new Set(['velo3d-strava','v3cast','v3castrelay','v3diag','v3hwt','v3intro','v3mrb','v3mrv','v3q2','v3tr','v3ped','v3rec','v3bkpend','v3abk']);// propres à l'appareil
 const BKG=[['prog','📈 Progression : niveau, points, FTP, poids, vestiaire, plans, comptes',true],['crs','🗺️ Parcours : GPX importés, tracés, parcours imaginaires',true],['hist','📜 Historique complet des sorties (trace détaillée de chaque sortie)',true],['cmp','🏆 Courses : classements, fatigue, historique de compétition',true],['set','🎛️ Préférences et réglages (voix, HUD, effets…)',false]];
 function bkInner(k){const m=k.match(/^p:[^:]+:(.*)$/);return m?m[1]:k}
 function bkGroup(k){const i=bkInner(k);if(i==='v3crs'||i==='v3cur'||i==='v3ult'||/^v3ut_/.test(i))return'crs';if(/^v3(comp|cmph|cmpf|cmpa|cmpr)$/.test(i))return'cmp';if(/^v3(set|dst|dsv|dsfx)$/.test(i))return'set';return'prog'}
@@ -7911,7 +8042,7 @@ function homeRender(){homeHeader();const sm=$('s-main'),c=CRS.cur,w=weekStats(),
  // les écrans Matériel, Garage et Vestiaire reviennent maintenant aux Réglages
  document.querySelector('#s-hw .back').dataset.b='s-reg';for(const id of['s-gar','s-kit'])document.querySelector('#'+id+' .back').onclick=()=>{regRender();showScr('s-reg')}}
 // ====================== préférences, commentateur vocal, écrans de résultat, célébrations, musique, météo, moment de la journée ======================
-const SET=Object.assign({eti:1,corner:1,cornerFlat:2,brk:1,world:'mont',arch:'neon',wkRel:1,sprLen:150,sprGap:5,snap:1,profAll:0,voice:1,coach:1,mus:0,musV:.5,natV:1,tod:'real',fcmax:185,rkg:0,
+const SET=Object.assign({pedA:1,pph:0,eti:1,corner:1,cornerFlat:2,brk:1,world:'mont',arch:'neon',wkRel:1,sprLen:150,sprGap:5,snap:1,profAll:0,voice:1,coach:1,mus:0,musV:.5,natV:1,tod:'real',fcmax:185,rkg:0,
  hud:['spd','pw','cad','grd','hr','dist','avg','rest','alt','dp','time','kcal','zone'],hudBig:0},(()=>{try{return JSON.parse(localStorage.v3set||'{}')}catch(e){return{}}})());
 const ssave=()=>{try{localStorage.v3set=JSON.stringify(SET)}catch(e){}};
 // HUD enregistré avant l'ajout de la vitesse moyenne, du D+ et de la jauge des zones : on les ajoute une fois
@@ -8913,7 +9044,7 @@ function velFrame(now,dt,P){const riding=mode==='ride'||mode==='wk';
  if(VEL.vsky){VEL.vsky.position.copy(cam.position);sc.background=null}// ciel du monde choisi (un fond de couleur effacerait la passe lointaine du rendu) (en plein jour pour la Montagne)
  LD.set(.18,1,.25).normalize();SUNL.intensity=1.25;SUNL.color.setHex(0xfff4e8);HL.intensity=.55;HL.color.setHex(0x9fb8ff);
  // physique : piste plate, aspiration derrière les autres coureurs
- const m=Math.max(40,(+$('kg').value||80)-EQ.mass),sprinting=P>FTP*1.45,surge=riding?standLogic(dt,P,0,v):false,stand=(sprinting||surge)&&v>1.2;
+ const m=Math.max(40,(+$('kg').value||80)-EQ.mass),sprinting=P>FTP*1.45,surge=riding?standLogic(dt,P,0,v):false,stand=riding?pxStand((sprinting||surge)&&v>1.2,dt)&&v>.8:false;
  CRRN=.004;RDRAFT=0;for(const o of VEL.npc){const d=velGap(o.u,VEL.u);if(d>0&&d<15&&Math.abs(o.w-VEL.wc)<.95)RDRAFT=Math.max(RDRAFT,Math.min(.5,.42*Math.exp(-(d-.4)/2.9)))}
  if(riding){const cda=EQ.cda*(stand?1.12:1)*(1-RDRAFT),F=EQ.eff*P/Math.max(v,1.2)-.004*EQ.crr*m*9.81-.5*1.2*.32*cda*v*v;v=Math.max(0,Math.min(25,v+F/(m+1.5)*dt));if(P<5&&v<.25)v=0;
   if(mode==='ride'){if(v>.1)tt+=dt;if(conn&&now-lastSim>1500&&(Math.abs(lastG)>.002||Math.abs(RDRAFT-lastDr)>.06)){sim(0,RDRAFT);lastG=0;lastDr=RDRAFT;lastSim=now}}}
@@ -8929,7 +9060,7 @@ function velFrame(now,dt,P){const riding=mode==='ride'||mode==='wk';
  const p=velPlace(R,VEL.u,VEL.wc);(VEL.rf||(VEL.rf=V())).copy(_vf);(VEL.rn||(VEL.rn=V())).copy(_vn);Object.assign(RW,{x:p.x,z:p.z,tx:_vf.x,tz:_vf.z,v,lat:0});
  if(riding){sesTick(dt,P,ds,0);recTick(now,P,p.x,p.z,0)}
  const rc=cadReal(dt,riding,P),pedal=riding?(rc?cad>5:P>5&&v>.3):v>.3,cadT=rc?cad:clamp(86+(P/FTP-.7)*14+(stand?-14:0),58,118);cadS+=(cadT-cadS)*Math.min(1,dt*(rc?7:2));
- Object.assign(RS2,{cad:pedal?cadS:0,P,v,g:0,coast:!pedal,stand,tuck:false,steer:0,brk:0,cov:false,cside:0,blean:0,hyaw:0});riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand);
+ Object.assign(RS2,{cad:pedal?cadS:0,P,v,g:0,coast:!pedal,stand,tuck:false,steer:0,brk:0,cov:false,cside:0,blean:0,hyaw:0,home:false,cur:null,lean:0,hold:false,grv:false,ph:riding?pxPhase():null,lf:riding?pxLeft():null});if(RS2.ph!=null)RS2.ph+=(SET.pph||0)/8;riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand);
  velNpcTick(dt,now);velCam(dt);velShow(now,dt,P,sprinting||surge);
  audioTick(P);velAudio(now,P);rewardTick(now);runJobs(2);COMP.g=0;COMP.c=CADR?cad:(typeof cadS==='number'?cadS:0);compTick(now,v,P,hr);musTick();P3+=(P-P3)*Math.min(1,dt/1.5);
  shadowFollow(R.position);dprTick(now);
@@ -9434,7 +9565,7 @@ function npcTick(dt,now,riderSprinting){if(!NET.ready||!NPCS.length)return;
   const sh=d<70;if(n.shadow!==sh){n.shadow=sh;n.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
   n.lab.visible=d<55&&d>5;
   if(d<220){const rlc=relanceTick(n,dt,n.P,n.v,n.g,FTP,1.4),stand=(n.spr&&n.spr.go&&!n.sit)||(n.g>.08&&n.P>npcBase(n)*1.1)||rlc;const pedal=n.P>20&&n.v>.5;n.cadS+=((stand?72:86+(n.P/FTP-.7)*10-Math.max(0,n.g-.04)*200)-n.cadS)*Math.min(1,dt*2);
-   riderAnim(dt,{cad:pedal?n.cadS:0,P:n.P,v:n.v,g:n.g,coast:!pedal,stand,tuck:n.v>13&&n.P<120&&n.g<-.02,steer:0},n.inst)}}}
+   riderAnim(dt,{cad:pedal?n.cadS:0,P:n.P,v:n.v,g:n.g,coast:!pedal,stand,tuck:n.v>13&&n.P<120&&n.g<-.02,steer:0,lean:n.R.rotation.z},n.inst)}}}
 // aspiration du cycliste (appelée par la boucle)
 function riderDraft(){if(CMP.on){if(CMP.fin)return 0;if((CMP.kind==='clm'&&!CMP.ttt)||!CMP.R.length)return 0;const L=CMP.R.filter(n=>Math.abs(n.x-RW.x)<40&&Math.abs(n.z-RW.z)<40);return L.length?draftOf(RW,L):0}if(!NPCS.length)return 0;const list=NPCS.filter(n=>n.alive&&Math.abs(n.x-RW.x)<40&&Math.abs(n.z-RW.z)<40);return list.length?draftOf(RW,list):0}
 // devant le cycliste, dans sa file
@@ -9601,7 +9732,7 @@ function cmpDraw(dt){const M=CMP.M;if(!M)return;const dm=M.dm,q=M.q;let k=0,kr=0
   h.R.visible=true;h.R.position.set(r.x,r.y+.03,r.z);h.R.rotation.set(-Math.atan(r.g),Math.atan2(r.tx,r.tz),-clamp(Math.atan(r.v*r.v*(r.da||0)/9.81),-.45,.45));
   const sh=j<=2;if(h.sh!==sh){h.sh=sh;h.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
   const pedal=r.P>15&&r.v>.5,rlc=relanceTick(r,dt,r.P,r.v,r.g,r.ftp||200,1.4)&&!(CMP.neu&&CMP.neu.on),stand=r.st==='spr'||r.g>.07&&r.P>(r.ftp||200)*1.05||rlc;h.cad+=((stand?72:84+(r.P/Math.max(100,r.ftp||200)-.7)*12)-h.cad)*Math.min(1,dt*2);
-  const ttb=CMP.kind==='clm',tt=ttb&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttb,ttw:ttwRider(r.id),steer:0,brk:r.cb?.75:0,cov:!!r.cb||(r.vmx<90&&r.v>6&&r.v>r.vmx-1.5)},h.inst)}
+  const ttb=CMP.kind==='clm',tt=ttb&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttb,ttw:ttwRider(r.id),steer:0,lean:h.R.rotation.z,hold:r.v<.1&&r.P<15,brk:r.cb?.75:0,cov:!!r.cb||(r.vmx<90&&r.v>6&&r.v>r.vmx-1.5)},h.inst)}
   for(;j<HI.length;j++)HI[j].R.visible=false;if(hs)for(const[,r]of hs)r._hi=0}
  for(const m of[M.frame,M.body,M.head,M.band,M.legL,M.legR]){m.count=k;m.instanceMatrix.needsUpdate=true}for(const m of[M.frame,M.body,M.head,M.band])if(m.instanceColor)m.instanceColor.needsUpdate=true;
  for(const[m,c]of[[M.ref,kr],[M.rim,kc]]){m.count=c;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
@@ -12136,7 +12267,7 @@ const R=makeRider();sc.add(R);R.traverse(o=>{if(o.isMesh)o.castShadow=!o.userDat
 const HEAD=new T.SpotLight(0xfff4e0,0,70,.42,.55,1.2);HEAD.position.set(0,1.0,.62);HEAD.target.position.set(0,0,9);R.add(HEAD,HEAD.target);
 const rearLight=new T.Mesh(new T.CapsuleGeometry(.0085,.03,4,10),new T.MeshBasicMaterial({color:0xff2a2a}));
 {const g=RIDER.bike.G,dk=stdM(0x111214,.5,.2),q=V(0,.872,-.1965),LA=-.313;rearLight.scale.z=.7;rearLight.position.copy(q).add(V(0,0,-.013));rearLight.rotation.x=LA;const hs=new T.Mesh(new T.CapsuleGeometry(.0115,.03,4,10),dk);hs.scale.z=.75;hs.position.copy(q).add(V(0,0,-.0065));hs.rotation.x=LA;const bd=new T.Mesh(new T.TorusGeometry(.0165,.0022,6,20),dk);bd.position.copy(q).add(V(0,0,.008));bd.rotation.x=Math.PI/2+LA;g.add(hs,rearLight,bd);
- const F=V(0,.8335,.5240),B=vbBuf();vbLathe(B,[[-.030,.0001],[-.030,.0060],[-.0285,.0078],[-.012,.0088],[.014,.0098],[.0215,.0108],[.0235,.0104],[.0235,.0086]],24,3,.9);const bg=B.geo();bg.rotateY(-Math.PI/2);const b1=new T.Mesh(bg,vbMats().part),fl=new T.Mesh(new T.CircleGeometry(.0088,20),new T.MeshBasicMaterial({color:0xfff6d8}));b1.position.copy(F);fl.position.copy(F).add(V(0,0,.0228));b1.userData.bt=b1.userData.rl=fl.userData.nc=1;g.add(b1,fl)}
+ const F=V(0,.8335,.5240),B=vbBuf();vbLathe(B,[[-.030,.0001],[-.030,.0060],[-.0285,.0078],[-.012,.0088],[.014,.0098],[.0215,.0108],[.0235,.0104],[.0235,.0086]],24,3,.9);const bg=B.geo();bg.rotateY(-Math.PI/2);const b1=new T.Mesh(bg,vbMats().part),fl=new T.Mesh(new T.CircleGeometry(.0088,20),new T.MeshBasicMaterial({color:0xfff6d8}));b1.position.copy(F);fl.position.copy(F).add(V(0,0,.0228));b1.userData.bt=b1.userData.rl=fl.userData.nc=fl.userData.bt=1;(RIDER.bike.st||g).add(b1,fl)}
 // ---- caméras ----
 const CAM={view:0,snap:true,head:0,tvp:null,names:['Poursuite','Côté','Face','Vue des yeux (cycliste)','Drone','Bord de route','Gros plan visage','Libre (à ta guise)','Caméra embarquée (torse)'],nr:0};
 const VCAMN=['Poursuite','Télé','Vue des tribunes','Vue cycliste','Gros plan visage'];
@@ -12378,7 +12509,7 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  CRN.on=SET.corner!==0&&!hm&&!LDG.on&&DSC.w>.02;CRN.sp=!CRN.on&&SET.corner!==0&&SET.cornerFlat!==0&&!hm&&!LDG.on&&(mode!=='explore'||exf);if(CRN.on)cornerCalc(pos,v);else if(CRN.sp)cornerCalc(pos,v,true);else{CRN.vmax=99;CRN.o=1.3;CRN.lp=0}
  const tuck=v>13.2&&P<FT*.45&&gP<-.015,sprinting=P>FT*1.45&&v<16,surge=riding?standLogic(dt,P,gP,v):false,relance=relanceTick(PH,dt,riding?P:0,v,gP,FT)&&riding&&!(CMP.on&&(CMP.hold||CMP.fin||CMP.neu&&CMP.neu.on));
  if(gP>.06&&(riding||mode==='explore')){standT+=dt;if(standT>75)standT=0}else standT=0;
- const stand=(sprinting||surge||relance||(gP>.075&&P>FT*.95)||(standT>60))&&v>1.2;
+ const stand=(riding?pxStand((sprinting||surge||relance||(gP>.075&&P>FT*.95)||(standT>60))&&v>1.2,dt)&&v>.8:(sprinting||surge||relance||(gP>.075&&P>FT*.95)||(standT>60))&&v>1.2);// assis / debout : les pédales P715 décident quand elles sont calibrées (em)
  const ttb=!hm&&((CMP.on&&CMP.kind==='clm')||TTH.dbg),ttp=ttb&&!stand&&gP<.06;// position de contre-la-montre (26 nov. 2026) : debout ou raide côte, on se redresse
  if(ttb!==TTH.on)ttHelm(ttb);// casque de chrono pendant tout le contre-la-montre (debout aussi)
  RDRAFT=!hm?riderDraft():0;
@@ -12427,8 +12558,8 @@ var FDT=.016;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1
  const cadT=hm?78:rc?cad:clamp(86+(P/FT-.7)*14-Math.max(0,gP-.04)*220+(stand?-14:0),58,118);cadS+=(cadT-cadS)*Math.min(1,dt*(rc?7:2));
  // freinage visible (07/12/2026 · cs) : doigts posés sur les leviers à l'approche d'un virage de descente, levier tiré pendant le freinage, relâché 1,2 s après
  {const bt=riding&&!hm&&CRN.br?clamp(.45+BRK.a/5.5*.55,.35,1):0;if(bt)BRKH.t=now;BRKH.b=bt;BRKH.c=riding&&!hm&&(bt>0||now-BRKH.t<1200||(CRN.on&&v>6&&v>CRN.vmax-1.6))}
- try{gearWatch()}catch(e){}
- Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:HDBG&&HDBG.tuck!=null?HDBG.tuck:tuck&&!hm&&!ttb,tt:ttb&&gP<.06,ttb,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3),calm:!hm&&!VEL.on&&(CAM.view===8||CAM.view===3),emb:!hm&&!VEL.on&&CAM.view===8,brk:HDBG?HDBG.brk:BRKH.b,cov:HDBG?HDBG.cov:BRKH.c});if(!(IN.on&&IN.wp))riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);// film d'ouverture : c'est lui qui anime le cycliste dans le paysage
+ try{gearWatch();if(!hm&&(riding||mode==='explore'))autoGear(dt,RS2)}catch(e){}
+ Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:HDBG&&HDBG.tuck!=null?HDBG.tuck:tuck&&!hm&&!ttb,tt:ttb&&gP<.06,ttb,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3),calm:!hm&&!VEL.on&&(CAM.view===8||CAM.view===3),emb:!hm&&!VEL.on&&CAM.view===8,brk:HDBG?HDBG.brk:BRKH.b,cov:HDBG?HDBG.cov:BRKH.c,home:hm,cur:hm?null:CRN.on?cur+(CRN.ka-cur)*DSC.w:cur,lean:hm?0:lean*.92,hold:!hm&&v<.12&&!pedal,grv:!hm&&v>1&&!!srfNow(),ph:riding&&!hm?pxPhase():null,lf:riding&&!hm?pxLeft():null});if(RS2.ph!=null)RS2.ph+=(SET.pph||0)/8;if(!(IN.on&&IN.wp))riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);// film d'ouverture : c'est lui qui anime le cycliste dans le paysage
  if(hm){FAN.rotation.z+=dt*22;if(now-(loop.mt||0)>100){loop.mt=now;mon(now)}}
  // caméra
  if(!dr&&riding&&!(CAM.view===7&&!VEL.on))yaw*=Math.pow(.2,dt);// caméra libre : l'orientation choisie reste (avant : elle revenait derrière le cycliste en quelques secondes)
