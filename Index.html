@@ -3154,7 +3154,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='22/01/2027 · fa';const ERRL=[];
+const VCT_VER='23/01/2027 · fb';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -4216,6 +4216,7 @@ CLU.tN.value=SKYU.tN.value=TXR.det;
 // Branché une fois dans les chunks de three.js (lights_fragment_begin) et dans les uniformes des matières éclairées ; les valeurs sont partagées
 // (clone() renvoie le même objet) et mises à jour à chaque image par cshTick. Force 0 = rien n'est calculé (nuit, Néon, nuages masqués, accueil).
 const TSA=new T.Vector4(),TSM=new T.DataTexture(new Uint8Array(320*320).fill(255),320,320,GL2?T.RedFormat:T.LuminanceFormat);TSM.minFilter=TSM.magFilter=T.LinearFilter;TSM.needsUpdate=true;TSA.clone=function(){return this};TSM.clone=()=>TSM;
+const RSMR=new T.WebGLRenderTarget(768,768,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false}),RSM=new T.Matrix4(),RSP=new T.Vector4(0,8,1/768,2.7),_rsh=new T.Vector3(),RST=RSMR.texture;RSM.clone=RSP.clone=function(){return this};RST.clone=()=>RST;// ombre du cycliste (voir « jonction vélo / sol »)
 const CSA=new T.Vector4(0,0,0,.52),CSB=new T.Vector4(),CSR=new T.WebGLRenderTarget(768,768,{depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false}),CST=CSR.texture,CSC=new T.Vector4(9,9,1,0);CSA.clone=CSB.clone=CSC.clone=function(){return this};CST.clone=()=>CST;
 // (20/01/2027 · ey) la couverture ne dépend que de la position : elle est dessinée une fois autour de la caméra (1,3 unité ≈ 29 km), puis seulement décalée avec les nuages
 let CSQ=null;function cshMap(cx,cy){if(!CSQ){const m=new T.ShaderMaterial({uniforms:{tD:{value:TXR.det},uW:{value:CSC}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -4223,16 +4224,25 @@ let CSQ=null;function cshMap(cx,cy){if(!CSQ){const m=new T.ShaderMaterial({unifo
   CSQ=new T.Mesh(new T.PlaneGeometry(2,2),m);CSQ.frustumCulled=false}
  CSC.set(cx,cy,1/1.3,0);const o=ren.getRenderTarget(),a=ren.autoClear;ren.autoClear=false;ren.setRenderTarget(CSR);ren.render(CSQ,cam);ren.setRenderTarget(o);ren.autoClear=a}
 (()=>{const C=T.ShaderChunk;
- C.lights_pars_begin='uniform vec4 uCSA,uCSB,uCSC,uTSA;uniform sampler2D tCS,tTS;\n'+C.lights_pars_begin;
+ C.lights_pars_begin=`uniform vec4 uCSA,uCSB,uCSC,uTSA,uRSP;uniform mat4 uRSM;uniform sampler2D tCS,tTS,tRS;
+float rsD(vec2 u){return dot(texture2D(tRS,u),vec4(.99609375/16777216.,.99609375/65536.,.99609375/256.,.99609375));}
+`+C.lights_pars_begin;
  C.lights_fragment_begin+=`
-if(uCSA.z+uTSA.w>0.){vec3 mw=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+if(uCSA.z+uTSA.w+uRSP.x>0.){vec3 mr=-(vec4(vViewPosition,0.)*viewMatrix).xyz,mw=mr-(vec4(viewMatrix[3].xyz,0.)*viewMatrix).xyz;
 if(uCSA.z>0.){vec2 cp=((mw.xz+uCSB.xy*max(uCSB.z-mw.y,0.))*.000045+uCSA.xy-uCSC.xy)*uCSC.z+.5,ce=min(cp,1.-cp);
  float csh=1.-uCSA.z*smoothstep(uCSA.w-.04,uCSA.w+.17,mix(.5,texture2D(tCS,cp).r*.588+.2,smoothstep(0.,.05,min(ce.x,ce.y))));
  reflectedLight.directDiffuse*=csh;reflectedLight.directSpecular*=csh;}
 if(uTSA.w>0.){vec2 mu=(mw.xz-uTSA.xy)*uTSA.z,me=min(mu,1.-mu);
- float msh=1.-uTSA.w*(1.-texture2D(tTS,mu).r)*smoothstep(0.,.04,min(me.x,me.y));reflectedLight.directDiffuse*=msh;reflectedLight.directSpecular*=msh;}}
+ float msh=1.-uTSA.w*(1.-texture2D(tTS,mu).r)*smoothstep(0.,.04,min(me.x,me.y));reflectedLight.directDiffuse*=msh;reflectedLight.directSpecular*=msh;}
+if(uRSP.x>0.){vec3 rp=(uRSM*vec4(mr,1.)).xyz;
+ if(abs(rp.x-.5)<.495&&abs(rp.y-.5)<.495&&rp.z>0.&&rp.z<5.){rp+=mat3(uRSM)*(geometry.normal*.005*mat3(viewMatrix));
+  float ra=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),tx=uRSP.z,z0=rp.z-.0006,bs=0.,bn=0.;mat2 rm=mat2(cos(ra),sin(ra),-sin(ra),cos(ra));
+  for(int i=0;i<6;i++){float a=float(i)*2.4,d=rsD(rp.xy+rm*vec2(cos(a),sin(a))*(sqrt((float(i)+.5)/6.)*min(2.5+(rp.z-.5)*14.,18.)*tx));if(d<min(z0,.999)){bs+=d;bn+=1.;}}
+  if(bn>0.){float gp=(rp.z-bs/bn)*uRSP.y,pr=clamp(gp*.0052/(uRSP.w*tx),.9,26.)*tx,sh=0.;
+   for(int i=0;i<12;i++){float a=float(i)*2.4;sh+=step(rsD(rp.xy+rm*vec2(cos(a),sin(a))*(sqrt((float(i)+.5)/12.)*pr)),min(z0,.999));}
+   sh=1.-sh/12.*uRSP.x*(1.-smoothstep(12.,28.,gp));reflectedLight.directDiffuse*=sh;reflectedLight.directSpecular*=sh;}}}}
 `;
- for(const k of ['lambert','phong','standard','physical','toon'])if(T.ShaderLib[k])Object.assign(T.ShaderLib[k].uniforms,{uCSA:{value:CSA},uCSB:{value:CSB},uCSC:{value:CSC},tCS:{value:CST},uTSA:{value:TSA},tTS:{value:TSM}});})();
+ for(const k of ['lambert','phong','standard','physical','toon'])if(T.ShaderLib[k])Object.assign(T.ShaderLib[k].uniforms,{uCSA:{value:CSA},uCSB:{value:CSB},uCSC:{value:CSC},tCS:{value:CST},uTSA:{value:TSA},tTS:{value:TSM},uRSM:{value:RSM},uRSP:{value:RSP},tRS:{value:RST}});})();
 // ---- couleurs plus riches et vignette SANS passe supplémentaire (7 déc. 2026) : pour Tablette / Basse, où les effets après le rendu (VFX) sont coupés.
 // Appliqué à la sortie de chaque matière (fin de encodings_fragment, en sRGB comme le VFX) : saturation, contraste en courbe c·(0,88 + 0,12·c) qui garde le noir à 0
 // (les objets additifs restent justes), teinte chaude le jour / froide la nuit, vignette selon la position du pixel. Quelques opérations par pixel, pas de lecture de texture.
@@ -4250,25 +4260,30 @@ const _grv=new T.Vector2();
 function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
  const ntg=natOn();GRA.set((ntg?0:.09+.07*GLD+GRD.s)+.3*hdrK(),.12+.03*GLD,ntg?.12:.26+.04*GLD,1);GRB.set(GRD.t[0]-1,GRD.t[1]-1,GRD.t[2]-1,CTR.on?CTR.gt:1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),CTR.on?CTR.kt:0,Math.max(.1,.56-.17*GLD-.45*n))}
 function fxName(){const l=fxLevel();return l?['aucun','doux','max'][l]:grOn()||(SET.fx!==0&&fxLevel()===0)?'couleurs (sans coût)':'aucun'}
-// ---- ombre douce sous les vélos (7 déc. 2026) : quand les vraies ombres sont coupées (Tablette / Basse par défaut), les vélos semblaient flotter.
-// Une tache sombre (ellipse douce + deux points plus sombres sous les roues), un seul dessin pour toi, les cyclistes PNJ et les coureurs de course
-// (InstancedMesh, 2 triangles chacun, à moins de 90 m), à plat sur la route, un peu décalée à l'opposé du soleil.
-const BLB={m:null,N:112};const _bo=new T.Object3D();_bo.rotation.order='YXZ';
-function blobInit(){const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d'),im=g.createImageData(64,128),d=im.data;
- for(let j=0;j<128;j++)for(let i=0;i<64;i++){const x=(i+.5)/32-1,y=(j+.5)/64-1,r=Math.hypot(x,y*1.02);
-  const ab=.6*Math.pow(clamp(1-r,0,1),1.3),aw=.75*(Math.exp(-(x*x/.05+(y-.495)*(y-.495)/.006))+Math.exp(-(x*x/.05+(y+.495)*(y+.495)/.006)))*clamp((1-r)*4,0,1);
-  const k=(j*64+i)*4;d[k]=d[k+1]=d[k+2]=0;d[k+3]=Math.round(255*(1-(1-ab)*(1-Math.min(aw,1))))}
- g.putImageData(im,0,0);const tx=new T.CanvasTexture(c);
- const mt=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:false});
- const m=new T.InstancedMesh(new T.PlaneGeometry(.82,2.05).rotateX(-Math.PI/2),mt,BLB.N);m.frustumCulled=false;m.count=0;m.renderOrder=2;m.castShadow=m.receiveShadow=false;sc.add(m);BLB.m=m}
-function blobTick(){const on=!shadowOn()&&!VEL.on&&mode!=='home'&&SHW('blob');
+// ---- contact des pneus avec le sol (23/01/2027 · fb) : trait sombre et serré sous chaque pneu + halo, plus l'ombre d'ambiance du vélo et du cycliste (le ciel qu'ils cachent).
+// Visible aussi à l'ombre et sans soleil. Un seul dessin pour toi, les PNJ et les coureurs (InstancedMesh, 2 triangles chacun, à moins de 90 m), à plat sur la route.
+// Sans vraies ombres (Tablette / Basse), la tache large est plus forte et décalée à l'opposé du soleil ; les traits restent toujours sous les pneus.
+const BLB={m:null,N:112,u:{uBS:{value:new T.Vector4()}}};const _bo=new T.Object3D();_bo.rotation.order='YXZ';
+function blobInit(){const mt=new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:false});
+ mt.onBeforeCompile=sh=>{sh.uniforms.uBS=BLB.u.uBS;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uBS;varying vec4 vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=vec4(position.xz,position.xz-(vec3(uBS.x,0.,uBS.y)*mat3(instanceMatrix)).xz);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform vec4 uBS;varying vec4 vB;
+float bW(float z,float x,float fx){float h=z*z*1.49,w=.013+h*.55,s=sqrt(w*w+fx*fx),a=.93*exp(-z*z/.0115)*exp(-x*x/(2.*s*s))*w/s;float q=sqrt(.0026+fx*fx);return 1.-(1.-a)*(1.-.42*exp(-z*z/.045)*exp(-x*x/(2.*q*q))*.051/q);}`)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+ float fx=min(fwidth(vB.x),.2)*.6,c1=bW(vB.y-.495,vB.x,fx),c2=bW(vB.y+.495,vB.x,fx),r=length(vB.zw*vec2(2.4,.96));
+ diffuseColor.a=1.-(1.-c1*uBS.w)*(1.-c2*uBS.w)*(1.-uBS.z*pow(max(1.-r,0.),1.3));`)};
+ mt.customProgramCacheKey=()=>'contact1';
+ const m=new T.InstancedMesh(new T.PlaneGeometry(1.4,2.5).rotateX(-Math.PI/2),mt,BLB.N);m.frustumCulled=false;m.count=0;m.renderOrder=2;m.castShadow=m.receiveShadow=false;sc.add(m);BLB.m=m}
+function blobTick(){const on=!VEL.on&&mode!=='home'&&SHW('blob');
  if(!on){if(BLB.m)BLB.m.visible=false;return}if(!BLB.m)blobInit();const m=BLB.m;m.visible=true;
- const df=clamp(DAYF,0,1),ok=Math.min(.42,.38*(1-Math.max(0,SUN.y)))*df,sl=Math.hypot(SUN.x,SUN.z)||1,ox=-SUN.x/sl*ok,oz=-SUN.z/sl*ok;
- m.material.opacity=.62+.38*df;let k=0;const cx=cam.position.x,cz=cam.position.z;
- const add=(x,y,z,yaw,pit)=>{if(k>=BLB.N||Math.abs(x-cx)>90||Math.abs(z-cz)>90)return;_bo.position.set(x+Math.sin(yaw)*.09+ox,y+.022,z+Math.cos(yaw)*.09+oz);_bo.rotation.set(pit,yaw,0);_bo.updateMatrix();m.setMatrixAt(k++,_bo.matrix)};
- const P=RIDER.R;if(P&&P.visible&&P.parent)add(P.position.x,P.position.y,P.position.z,P.rotation.y,P.rotation.x);
- for(const n of NPCS)if(n.alive&&n.R&&n.R.visible&&n.R.parent)add(n.R.position.x,n.R.position.y,n.R.position.z,n.R.rotation.y,n.R.rotation.x);
- if(CMP.on&&CMP.M)for(const r of CMP.R){if(r.fin!=null&&CMP.kind==='clm'&&CMP.T-r.fin>20||CMP.kind==='clm'&&r.t0>CMP.T)continue;add(r.x,r.y+.03,r.z,Math.atan2(r.tx,r.tz),-Math.atan(r.g))}
+ const so=shadowOn(),df=clamp(DAYF,0,1),ok=so?0:Math.min(.42,.38*(1-Math.max(0,SUN.y)))*df,sl=Math.hypot(SUN.x,SUN.z)||1;
+ BLB.u.uBS.value.set(-SUN.x/sl*ok,-SUN.z/sl*ok,(so?.34:.6)*(.62+.38*df),SPACE.on?0:1);let k=0;const cx=cam.position.x,cz=cam.position.z;
+ const add=(x,y,z,yaw,pit,o)=>{if(k>=BLB.N||Math.abs(x-cx)>90||Math.abs(z-cz)>90)return;const c=Math.cos(pit)*o;_bo.position.set(x+Math.sin(yaw)*c,y+.004-Math.sin(pit)*o,z+Math.cos(yaw)*c);_bo.rotation.set(pit,yaw,0);_bo.updateMatrix();m.setMatrixAt(k++,_bo.matrix)};
+ const P=RIDER.R;if(P&&P.visible&&P.parent)add(P.position.x,P.position.y,P.position.z,P.rotation.y,P.rotation.x,.09);
+ for(const n of NPCS)if(n.alive&&n.R&&n.R.visible&&n.R.parent)add(n.R.position.x,n.R.position.y,n.R.position.z,n.R.rotation.y,n.R.rotation.x,.09);
+ if(CMP.on&&CMP.M)for(const r of CMP.R){if(r.fin!=null&&CMP.kind==='clm'&&CMP.T-r.fin>20||CMP.kind==='clm'&&r.t0>CMP.T)continue;add(r.x,r.y,r.z,Math.atan2(r.tx,r.tz),-Math.atan(r.g),r._hi?.09:0)}
+ if(CLP&&CLP.on&&CLP.rigs)for(const q of CLP.rigs.values())if(q.R&&q.R.visible&&q.R.parent)add(q.R.position.x,q.R.position.y,q.R.position.z,q.R.rotation.y,q.R.rotation.x,.09);
  m.count=k;m.instanceMatrix.needsUpdate=true}
 function cshTick(){const on=clouds.visible&&!SPACE.on&&SHW('cshad')&&SUN.y>.02;
  CSA.z=on?.8*sm(2,14,ELEV):0;if(!on)return;CSA.x=CLU.uT.value*.0012;CSA.y=CLU.uT.value*.0005;CSA.w=CLU.uCov.value;
@@ -10302,7 +10317,7 @@ function regRender(){const box=document.querySelector('#s-reg .cards');box.inner
 // qualité graphique : la fenêtre reste ouverte après chaque réglage
 function gfxMenu(){mod('Graphismes<br><small>Changement immédiat, sans recharger.</small>',(['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()},{seg:1,on:k===QK}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()},{h:'Fluidité'}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, nuages, passants…)',showMenu],['🪨 Matières réalistes du sol (Montagne) : '+((SET.mat==null?(QK!=='tab'&&QK!=='low'):SET.mat===1)?'oui':'non'),()=>{matSet(!(SET.mat==null?(QK!=='tab'&&QK!=='low'):SET.mat===1));regRender()},{h:'Paysage'}],['🏠 Maisons réalistes : '+(GL2&&(SET.hab==null?(QK!=='tab'&&QK!=='low'):SET.hab===1)?'oui':'non'),()=>{SET.hab=(SET.hab==null?(QK!=='tab'&&QK!=='low'):SET.hab===1)?0:1;ssave();if(SET.hab&&HB.st===3)HB.st=0;bldInvalidate();regRender()}],['⛰️ Relief fin IGN et reliefs éclairés au pixel (Montagne) : '+((SET.fin==null?(QK!=='tab'&&QK!=='low'):SET.fin===1)?'oui':'non'),()=>{SET.fin=(SET.fin==null?(QK!=='tab'&&QK!=='low'):SET.fin===1)?0:1;ssave();if(COURSE)startWorld();regRender()}],['🛰️ Vraies photos aériennes (Montagne) : '+((SET.mph==null?(QK!=='tab'&&QK!=='low'):SET.mph===1)?'oui':'non (sol peint)'),()=>{SET.mph=(SET.mph==null?(QK!=='tab'&&QK!=='low'):SET.mph===1)?0:1;ssave();if(COURSE)startWorld();regRender()}],['🌲 Arbres, fleurs et rochers réalistes (Montagne) : '+(arbSet()?'oui':'non'),()=>{arbSwitch(!arbSet());regRender()}],['☁️ Nuages en volume : '+(SET.vol===0?'non':'oui'),()=>{SET.vol=SET.vol===0?1:0;ssave();regRender()}],['🌈 Couleurs HDR : '+HDRN[hdrLv()],()=>mod('Couleurs HDR<br><small>Paysage et ciel plus vifs, ombres plus lisibles. Réaliste et Montagne.</small>',HDRN.map((n,i)=>[(i===hdrLv()?'● ':'')+n[0].toUpperCase()+n.slice(1),()=>{hdrSet(i);regRender()}]).concat([['Annuler',()=>{}]]))],['🌿 Lumière et couleurs naturelles (Montagne) : '+(SET.nat===0?'non':'oui'),()=>{natSet(SET.nat===0);regRender()}],['🛣️ Enrobé détaillé de près : '+(rdOn()?'oui':'non'),()=>{rdSet(!rdOn());regRender()}],['🎬 Effet vitesse (flou sur les bords) : '+(SET.spd===0?'non':'oui'),()=>{spdSet(SET.spd===0);regRender()}],['✨ Effets visuels : '+fxName(),()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette. En Automatique, Tablette et Basse ont des couleurs plus riches et une vignette calculées sans coût.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Fermer',()=>{}]])).map(x=>{const f=x[1];if(x[0]==='Fermer'||/^(🌳|🌈|✨)/u.test(x[0]))return x;return[x[0],()=>{f();gfxMenu()},x[2]]}))}
 // ---- éléments affichés (19 nov. 2026, demande de Cyril) : arbres, herbe, animaux, passants, autres cyclistes, nuages ; gardé dans SET.show ----
-const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['csea','🌫️ Mer de nuages dans les vallées (Montagne)'],['falls','💦 Cascades, brume et arcs-en-ciel (Montagne)'],['cshad','🌥️ Ombres des nuages sur le sol'],['mshad','⛰️ Ombres des montagnes dans les vallées (Montagne)'],['walls','🧱 Murets de pierre (Montagne)'],['rocks','🪨 Rochers (Montagne)'],['blob','⚫ Ombre douce sous les vélos (si les ombres sont coupées)'],['bld','🏠 Bâtiments (maisons, immeubles, églises)'],['dust','💨 Poussière sur le gravel']];
+const SHOWK=[['trees','🌳 Arbres'],['grass','🌱 Herbe'],['peds','🚶 Passants et spectateurs'],['npc','🚴 Autres cyclistes'],['clouds','☁️ Nuages'],['csea','🌫️ Mer de nuages dans les vallées (Montagne)'],['falls','💦 Cascades, brume et arcs-en-ciel (Montagne)'],['cshad','🌥️ Ombres des nuages sur le sol'],['mshad','⛰️ Ombres des montagnes dans les vallées (Montagne)'],['walls','🧱 Murets de pierre (Montagne)'],['rocks','🪨 Rochers (Montagne)'],['blob','⚫ Contact des pneus avec la route'],['bld','🏠 Bâtiments (maisons, immeubles, églises)'],['dust','💨 Poussière sur le gravel']];
 var CMPLT=null;// éléments coupés pendant une course en Montagne (ferme, sauvages, passants, herbe)
 function SHW(k){if(CMPLT&&CMPLT.indexOf(k)>=0)return false;return !(typeof SET!=='undefined'&&SET.show&&SET.show[k]===0)}
 function showSet(k,v){SET.show=Object.assign({},SET.show||{});SET.show[k]=v?1:0;ssave();if(k==='trees')VEG.lp.set(1e9,0,1e9);if(k==='bld')BLD.lp.set(1e9,0,1e9)}
@@ -11890,8 +11905,8 @@ function npcStale(n){const dx=n.x-RW.x,dz=n.z-RW.z,d=Math.hypot(dx,dz),al=dx*RW.
  if(d>1500)return true;if(n.age<20)return false;if(n.onc)return al<-150;
  if(n.kind==='fort')return al>650;return al<-450}
 // hauteur de l'enrobé (reprise de zéro, 15/12/2026 : chaussée plate à +3,5 cm, surélévation selon la catégorie de route) : le pneu pose sur la chaussée
-function roadLift(e,i,lat){if(SPACE.on||!NET.ready)return .055;const Ed=NET.E[e];if(!Ed)return .055;const ii=clamp(i|0,Ed.i0,Ed.i1);
- return .035+Ed.cls*.012+(typeof BRG!=='undefined'&&BRG&&BRG[ii]?.02:0)+.002}
+function roadLift(e,i,lat){if(SPACE.on)return .022;if(!NET.ready)return .055;const Ed=NET.E[e];if(!Ed)return .055;const ii=clamp(i|0,Ed.i0,Ed.i1);
+ return .035+Ed.cls*.012+(typeof BRG!=='undefined'&&BRG&&BRG[ii]?.02:0)-.002}// pneu légèrement écrasé : 1 à 3 mm dans la chaussée
 function npcPos(n){const P=posSmooth(n.st,()=>npcNext(n),{});const o=n.lat;n.ri=P.i;n.x=P.x-P.tz*o;n.z=P.z+P.tx*o;n.y=P.y;n.tx=P.tx;n.tz=P.tz;n.g=P.g;n.da=P.da;return P}
 // choix d'un PNJ au prochain carrefour, décidé à l'avance (une seule fois) pour arrondir sa trajectoire
 function npcChoose(n,s2,o){if(n.nx&&n.nx.node===nodeAhead(s2)&&n.nx.e0===s2.e){const k=o.findIndex(q=>q.e===n.nx.e&&q.d===n.nx.d);n.nx=null;if(k>=0)return k}n.nx=null;
@@ -12121,7 +12136,7 @@ function cmpDraw(dt){const M=CMP.M;if(!M)return;const dm=M.dm,q=M.q;let k=0,kr=0
   for(const[mesh,sd,off]of[[M.legL,1,0],[M.legR,-1,Math.PI]]){q.position.set(.1*sd,.92,-.13);q.rotation.set(.42*Math.sin(r.ph+off),0,0);q.updateMatrix();q.matrix.premultiply(dm.matrix);mesh.setMatrixAt(k,q.matrix)}
   k++;if(k>=CMPN)break}
  if(HI){let j=0;if(hs)for(const[dc,r]of hs){const h=HI[j++];{const hk=r.jer?'j'+r.jer:r.team;if(h.team!==hk){h.team=hk;h.inst.body.material.map=r.jer?cmpJerTex(r.jer):cmpTeamTex(r.team);h.inst.body.material.needsUpdate=true}}
-  h.R.visible=true;h.R.position.set(r.x,r.y+.03,r.z);h.R.rotation.set(-Math.atan(r.g),Math.atan2(r.tx,r.tz),-clamp(Math.atan(r.v*r.v*(r.da||0)/9.81),-.45,.45));
+  h.R.visible=true;h.R.position.set(r.x,r.y,r.z);h.R.rotation.set(-Math.atan(r.g),Math.atan2(r.tx,r.tz),-clamp(Math.atan(r.v*r.v*(r.da||0)/9.81),-.45,.45));
   const sh=j<=2;if(h.sh!==sh){h.sh=sh;h.R.traverse(o=>{if(o.isMesh)o.castShadow=sh})}
   const pedal=r.P>15&&r.v>.5,rlc=relanceTick(r,dt,r.P,r.v,r.g,r.ftp||200,1.4)&&!(CMP.neu&&CMP.neu.on),stand=r.st==='spr'||r.g>.07&&r.P>(r.ftp||200)*1.05||rlc;h.cad+=((stand?72:84+(r.P/Math.max(100,r.ftp||200)-.7)*12)-h.cad)*Math.min(1,dt*2);
   const ttb=CMP.kind==='clm',tt=ttb&&r.g<.06;riderAnim(dt,{cad:pedal?h.cad:0,P:r.P,v:r.v,g:r.g,coast:!pedal,stand,tuck:r.v>13&&r.P<120&&r.g<-.02&&!tt,tt,ttb,ttw:ttwRider(r.id),steer:0,lean:h.R.rotation.z,hold:r.v<.1&&r.P<15,brk:r.cb?.75:0,cov:!!r.cb||(r.vmx<90&&r.v>6&&r.v>r.vmx-1.5)},h.inst)}
@@ -12517,7 +12532,7 @@ function cmpRider(r,dt,solo,list,idx,ctx){if(r.fin!=null&&CMP.kind!=='clm'){r.v=
   for(const c of CMP.climbs)if(d0<c.d1&&r.d>=c.d1&&r.kom[c.i]==null){r.kom[c.i]=CMP.T;cmpCross('k',c.i,r)}
   for(const sp of CMP.sprints)if(d0<sp.d&&r.d>=sp.d&&r.sp[sp.i]==null){r.sp[sp.i]=CMP.T;cmpCross('s',sp.i,r)}}
  r.lat+=clamp(r.tlat-r.lat,-1.1*dt,1.1*dt);
- const p=cpPos(r.d,_CPR);r.x=p.x-p.tz*r.lat;r.z=p.z+p.tx*r.lat;r.y=p.y+roadLift(0,0,r.lat);r.tx=p.tx;r.tz=p.tz;r.g=p.g;r.da=p.da}
+ const p=cpPos(r.d,_CPR);r.x=p.x-p.tz*r.lat;r.z=p.z+p.tx*r.lat;r.y=p.y+roadLift(EOF[p.i],p.i,r.lat);r.tx=p.tx;r.tz=p.tz;r.g=p.g;r.da=p.da}
 const _CPR={};
 
 // ---- contre-la-montre par équipes (26 nov. 2026, demande de Cyril) ----
@@ -15233,6 +15248,21 @@ const SHTRIM=900,SHT={t:0};
 const RGP={on:true,HID:0,st:new Map(),SHP:[],frame:0,tree:{m:[null,null],sig:''},err:null};
 {const l=new T.Layers();l.set(31);RGP.HID=l.mask;// calque jamais affiché : les pièces d'origine y passent tant qu'elles sont regroupées
  const f=ren.shadowMap.render;ren.shadowMap.render=function(a,b,c){const P=RGP.SHP;for(let i=0;i<P.length;i++)P[i].visible=true;try{f.call(this,a,b,c)}finally{for(let i=0;i<P.length;i++)P[i].visible=false}}}
+// ====================== jonction vélo / sol (23/01/2027 · fb, demande de Cyril : « améliore la jonction vélo sol ») ======================
+// Le vélo semblait flotter : la carte d'ombre générale (6 à 7 cm par pixel, décalée de 7 cm contre l'acné) ne voyait pas les roues et détachait l'ombre.
+// 1. Ombre portée du cycliste dans SA carte (RSH) : 2,7 m de côté, 3,5 mm par pixel ; il n'est plus dessiné dans la carte générale (même nombre de dessins).
+//    Nette sous les pneus, de plus en plus douce avec la distance entre l'objet et le sol (soleil ≈ 0,5°), lue seulement dans le petit couloir d'ombre du cycliste.
+// 2. Ombre de contact sous chaque pneu (blobTick), visible aussi à l'ombre et par temps couvert, toutes qualités, pour tous les cyclistes.
+const _rsm=new T.Matrix4();// matrice relative à la caméra : précise loin de l'origine du repère
+const RSH={on:true,N:768,H:1.35,l:null,err:null};
+{const l=RSH.l=new T.DirectionalLight(0xffffff,1),k=l.shadow.camera;l.castShadow=true;l.shadow.mapSize.set(RSH.N,RSH.N);k.left=k.bottom=-RSH.H;k.right=k.top=RSH.H;k.near=1;k.far=9;k.updateProjectionMatrix();l.shadow.map=RSMR;
+ const f=ren.shadowMap.render;ren.shadowMap.render=function(a,b,c){const s=this;
+  const go=RSH.on&&b===sc&&a&&a.includes(SUNL)&&this.enabled!==false&&(this.autoUpdate!==false||this.needsUpdate)&&R.visible&&R.parent&&mode!=='home'&&!SPACE.on;
+  if(!go){if(b===sc&&this.autoUpdate!==false)RSP.x=0;return f.call(this,a,b,c)}
+  R.visible=false;try{f.call(s,a,b,c)}finally{R.visible=true}
+  try{const q=_rsh.set(0,.86,0).applyQuaternion(R.quaternion).add(R.position);l.target.position.copy(q);l.position.copy(SUNL.position).sub(SUNL.target.position).normalize().multiplyScalar(5).add(q);l.updateMatrixWorld();l.target.updateMatrixWorld();
+   f.call(s,[l],R,c);RSM.copy(l.shadow.matrix).multiply(_rsm.makeTranslation(c.matrixWorld.elements[12],c.matrixWorld.elements[13],c.matrixWorld.elements[14]));RSP.set(1,8,1/RSH.N,2*RSH.H)}
+  catch(e){RSH.on=false;RSP.x=0;RSH.err=String(e&&e.stack||e);errNote('ombre du cycliste : '+e.message)}}}
 function btSnap(o){if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale;return[p.x,p.y,p.z,q.x,q.y,q.z,q.w,s.x,s.y,s.z]}return o.matrix.elements.slice()}
 function btSame(o,a){if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale;return Math.abs(p.x-a[0])+Math.abs(p.y-a[1])+Math.abs(p.z-a[2])+Math.abs(q.x-a[3])+Math.abs(q.y-a[4])+Math.abs(q.z-a[5])+Math.abs(q.w-a[6])+Math.abs(s.x-a[7])+Math.abs(s.y-a[8])+Math.abs(s.z-a[9])<2e-5}
  const e=o.matrix.elements;for(let i=0;i<16;i++)if(Math.abs(e[i]-a[i])>1e-6)return false;return true}
