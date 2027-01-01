@@ -929,7 +929,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #home .hw{background:linear-gradient(160deg,var(--g-s2),var(--g-s1));border-color:var(--g-ligne)}
 #home input,#home select{background:var(--g-fond);border:1px solid var(--g-ligne);color:var(--g-txt)}
 /* plan d'entraînement : pas de fondu à chaque appui */#tpb .card,#tpb .wc,#tpb .hw,#tpb .hist{animation:none!important;opacity:1!important}
-/* ---- comptes (« Qui roule ? ») et film d'ouverture (18 nov. 2026) ---- */
+/* ---- comptes (« Qui roule ? », 18 nov. 2026) ---- */
 #acc{position:fixed;inset:0;z-index:160;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,rgba(40,33,22,.94),rgba(10,9,8,.98));color:#f4efe6;font-family:'Space Grotesk',system-ui,sans-serif;opacity:0;transition:opacity .35s;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 16px}
 #acc.on{opacity:1}#acc .ab{width:min(1000px,100%);text-align:center;margin:auto}
 #acc .logo{width:58px;height:58px;margin:0 auto 10px;border-radius:17px;background:linear-gradient(135deg,#f0cf73,#c99a34);color:#1a1405;display:flex;align-items:center;justify-content:center;font:900 19px 'Barlow Condensed',system-ui}#acc .logo b{color:#fff}
@@ -955,27 +955,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @keyframes accIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
 #accb{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:99px;border:1px solid #3a342c;background:#1c1a17;color:#f4efe6;font:700 13px 'Space Grotesk',system-ui;cursor:pointer;max-width:170px}
 #accb i{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#1a1405;font-style:normal;font-weight:800}#accb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#intro{position:fixed;inset:0;z-index:150;display:none;pointer-events:auto;cursor:pointer;overflow:hidden}
-#intro .lb{position:absolute;left:0;right:0;height:9vh;background:#000;transition:height .7s cubic-bezier(.6,0,.2,1);z-index:2}#intro .lb.t{top:0}#intro .lb.b{bottom:0}
-#intro .fl{position:absolute;inset:0;background:#000;opacity:1}
-#intro .tt{position:absolute;left:0;right:0;bottom:16vh;text-align:center;color:#f4efe6;font:700 clamp(22px,5.4vmin,54px)/1.1 'Space Grotesk',system-ui;letter-spacing:.04em;text-shadow:0 3px 24px rgba(0,0,0,.8);opacity:0;transform:translateY(16px);transition:opacity 1s,transform 1s}
-#intro .tt span{color:#f0cf73}#intro .tt small{display:block;margin-top:12px;font:600 clamp(11px,1.9vmin,16px) system-ui;letter-spacing:.32em;color:#e9a178}
-#intro .tt.on{opacity:1;transform:none}
-#intro .tt .ch{display:inline-block;font-style:normal;opacity:0;transform:translateY(.45em) scale(1.35);filter:blur(7px);transition:opacity .45s,transform .6s cubic-bezier(.2,.9,.2,1.2),filter .5s;transition-delay:calc(var(--i)*38ms)}
-#intro .tt b.g .ch{color:#f0cf73;transition-delay:calc(.55s + var(--i)*42ms)}#intro .tt.on .ch{opacity:1;transform:none;filter:none}
-#intro .tt.on b.g{animation:ttglow 2.2s 1.4s ease-in-out infinite}@keyframes ttglow{50%{text-shadow:0 0 22px rgba(240,207,115,.75),0 3px 24px rgba(0,0,0,.8)}}
-#intro .tt b{font-weight:700}#intro .cl{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transform-origin:50% 50%}
-#intro .scn{position:absolute;inset:0;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 2px,rgba(80,170,255,.06) 2px 4px);box-shadow:inset 0 0 120px rgba(80,170,255,.35)}
 #home .vver{display:block;font:500 10px system-ui;color:#8a8073;letter-spacing:.04em;margin-top:1px}
-#intro .ld{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0f0e0d;transition:opacity .6s}
-#intro .ld.off{opacity:0;pointer-events:none}
-#intro .ld .lg{width:84px;height:84px;border-radius:22px;border:2px solid #f0cf73;display:flex;align-items:center;justify-content:center;font:700 30px 'Space Grotesk',system-ui;color:#f4efe6;animation:inPulse 1.6s ease-in-out infinite}
-#intro .ld .lg b{color:#f0cf73}#intro .ld .tx{color:#e9a178;font:600 14px 'Space Grotesk',system-ui;letter-spacing:.12em;text-transform:uppercase}
-#intro .ld .bar{width:min(320px,60vw);height:5px;border-radius:3px;background:#27241f;overflow:hidden}#intro .ld .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c99a34,#f0cf73);transition:width .4s}
-@keyframes inPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,207,115,.35)}50%{box-shadow:0 0 0 14px rgba(240,207,115,0)}}
-#intro .sc{position:absolute;left:4vw;top:calc(9vh + 14px);color:#f0cf73;font:700 clamp(11px,1.8vmin,15px) 'Barlow Condensed',system-ui;letter-spacing:.2em;text-shadow:0 1px 6px #000;opacity:.85}
-#intro .sk{position:absolute;z-index:4;right:4vw;bottom:calc(9vh + 12px);color:#cfc8ba;font:600 clamp(11px,1.7vmin,14px) system-ui;opacity:.7;letter-spacing:.06em;text-shadow:0 1px 6px #000}
-body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,body.intro #map,body.intro #prof,body.intro #ld,body.intro #toast{visibility:hidden!important}
 /* ====== accueil v3 (16/01/2027 · eu) : navigation fixe, studio éclairé, bibliothèque, fenêtres de choix ====== */
 :root{--k0:#0c0b0a;--k1:#161412;--k2:#1f1c19;--k3:#2b2722;--ln:rgba(244,239,230,.1);--ln2:rgba(244,239,230,.2);--tx:#f4efe6;--t2:#c3bbad;--t3:#958c7e;--or:#f0cf73;--cu:#e9a178;--rd:#ff7f6e;--vt:#7bd88f;--fd:'Space Grotesk',system-ui,sans-serif;--fn:'Barlow Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif;--e:cubic-bezier(.2,.8,.2,1);--rw:88px;--cta1:#f0cf73;--cta2:#d9b04e}
 .ix{width:1.25em;height:1.25em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.24em;margin-right:.45em}.ix.fl{fill:currentColor}
@@ -999,7 +979,7 @@ body.intro #home,body.intro #hud,body.intro #top,body.intro #tb,body.intro #fsb,
 
 /* barre de navigation */
 #nvr{position:fixed;left:0;top:0;bottom:0;width:calc(var(--rw) + var(--sl));padding:calc(14px + var(--sa)) 8px calc(12px + var(--sb)) calc(8px + var(--sl));z-index:61;display:none;flex-direction:column;align-items:center;gap:14px;background:rgba(12,11,10,.9);border-right:1px solid var(--ln);transition:transform .5s var(--e),opacity .3s}
-body.hm #nvr{display:flex}body.intro #nvr{visibility:hidden}body.lch #nvr{transform:translateX(-100%)}
+body.hm #nvr{display:flex}body.lch #nvr{transform:translateX(-100%)}
 #nvr .lg{width:46px;height:46px;border-radius:14px;border:1px solid rgba(240,207,115,.55);display:flex;align-items:center;justify-content:center;font:700 16px var(--fd);letter-spacing:-.02em;color:var(--tx);flex:0 0 auto}#nvr .lg b{color:var(--or)}
 #nvr .it{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;margin:auto 0}
 #nvr button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:clamp(44px,10.4vh,66px);padding:0;border:0;background:none;color:var(--t3);font-size:11.5px;border-radius:14px}
@@ -3174,7 +3154,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='21/01/2027 · ez';const ERRL=[];
+const VCT_VER='22/01/2027 · fa';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -3183,14 +3163,15 @@ function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ER
  if(b)b.textContent='⚠️ '+ERRL.length+' erreur'+(ERRL.length>1?'s':'')}catch(e){}}
 addEventListener('error',e=>errNote((e.message||'erreur')+(e.filename?' @'+(e.lineno||'?'):'')));
 addEventListener('unhandledrejection',e=>{const r=e.reason;errNote('promesse : '+(r&&(r.message||r)||'?'))});
-{const cw=console.warn.bind(console);console.warn=function(...a){try{const m=a.map(x=>x&&x.message?x.message:String(x)).join(' ');if(/crsSwitch|parcours|WebGL|^job|film|setCourse|monde/i.test(m))errNote(m)}catch(e){}return cw(...a)}}
+{const cw=console.warn.bind(console);console.warn=function(...a){try{const m=a.map(x=>x&&x.message?x.message:String(x)).join(' ');if(/crsSwitch|parcours|WebGL|^job|setCourse|monde/i.test(m))errNote(m)}catch(e){}return cw(...a)}}
+try{for(const k of['v3cast','v3castrelay','v3intro'])localStorage.removeItem(k)}catch(e){}// restes du cast et du film d'ouverture, retirés le 22/01/2027
 // ====================== comptes utilisateurs (18 nov. 2026, demande de Cyril) ======================
 // Chaque compte a ses propres données : parcours, réglages, vestiaire, FTP, poids, points, records, historique, plans, sortie en cours.
 // Les données du compte actif sont dans les clés habituelles de localStorage (aucun changement pour le reste de l'appli) ; celles des autres comptes
 // sont rangées sous « p:<id>:<clé> ». Le changement de compte se fait AU DÉBUT du chargement suivant (sessionStorage.v3pnext), avant toute lecture :
 // ce que l'ancienne page écrit en partant (sortie en cours…) reste ainsi dans le bon compte. Historique complet des sorties : une base IndexedDB par compte.
-// Partagé entre les comptes : la liste des comptes, la qualité graphique, le dernier home trainer, le diagnostic, le fond de carte, le film d'ouverture.
-const PROF=(()=>{const SH=new Set(['v3prof','v3q2','v3tr','v3diag','v3mrb','v3mrv','v3hwt','v3intro','v3cast','v3castrelay','v3abk','v3ped']),P={list:[],cur:''};
+// Partagé entre les comptes : la liste des comptes, la qualité graphique, le dernier home trainer, le diagnostic, le fond de carte.
+const PROF=(()=>{const SH=new Set(['v3prof','v3q2','v3tr','v3diag','v3mrb','v3mrv','v3hwt','v3abk','v3ped']),P={list:[],cur:''};
  const own=k=>!SH.has(k)&&!/^p:/.test(k);
  try{Object.assign(P,JSON.parse(localStorage.v3prof||'{}'))}catch(e){}
  if(!Array.isArray(P.list)||!P.list.length){P.list=[{id:'p1',name:'Compte 1',col:0,t:Date.now()}];P.cur='p1'}
@@ -3593,7 +3574,7 @@ function worldSwitch(w){
  if(!SPACE.on&&typeof applyKit==='function')applyKit();
  skT=-1e9;if(VEL.built)velTheme();if(COURSE)startWorld()}
 // résolution de rendu × 0,8 pour toutes les qualités (le sol, qui coûte le plus, se colorie pixel par pixel)
-const AQ={t:performance.now(),lo:0,hi:0,max:QK,fail:{},fps:0,n:0},DPRS={lo:0,hi:0,t:0},RES_K=.8,RESQ=()=>QK==='tab'||QK==='low'?RES_K:.85,PRMAX=()=>Math.min(devicePixelRatio||1,QP.dpr*((typeof CAST!=='undefined'&&CAST.fwd&&SET.castQ)||1))*RESQ();let PR=PRMAX();ren.setPixelRatio(PR);
+const AQ={t:performance.now(),lo:0,hi:0,max:QK,fail:{},fps:0,n:0},DPRS={lo:0,hi:0,t:0},RES_K=.8,RESQ=()=>QK==='tab'||QK==='low'?RES_K:.85,PRMAX=()=>Math.min(devicePixelRatio||1,QP.dpr)*RESQ();let PR=PRMAX();ren.setPixelRatio(PR);
 
 const HL=new T.HemisphereLight(0xcfe3ff,0x56603c,.62);sc.add(HL);
 const SUNL=new T.DirectionalLight(0xfff0d8,1.55);sc.add(SUNL,SUNL.target);
@@ -3744,7 +3725,7 @@ void main(){vec2 q=vU*1.012;float r2=dot(q,q);if(r2>1.03){gl_FragColor=vec4(0.,0
  CLM.mf=new T.ShaderMaterial({depthTest:false,depthWrite:false,fog:false,toneMapped:false,uniforms:{tA:{value:CLM.rt[3].texture},uP:{value:1/CLM.n}},vertexShader:'varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:'uniform sampler2D tA;uniform float uP;varying vec2 vU;void main(){vec4 s=vec4(0.);float w=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){float k=1./(1.+.45*float(i*i+j*j));vec4 t=texture2D(tA,vU+vec2(float(i),float(j))*uP);s+=vec4(t.rgb*t.rgb,t.a)*k;w+=k;}s/=w;gl_FragColor=vec4(sqrt(s.rgb),s.a);}'})}
 function clmFree(){if(CLM.rt)for(const r of CLM.rt)r.dispose();if(CLM.m){CLM.m.dispose();CLM.mf.dispose()}CLM.rt=CLM.m=null;CLM.cur=CLM.prev=CLM.w=-1;CLM.first=true;CLMU.uClm.value.x=0}
-function clmTick(){const on=clmOn()&&mode!=='home'||clmOn()&&typeof IN!=='undefined'&&IN.on;if(!on){CLMU.uClm.value.x=0;cloudMat.visible=true;return}
+function clmTick(){const on=clmOn()&&mode!=='home';if(!on){CLMU.uClm.value.x=0;cloudMat.visible=true;return}
  if(CLM.st===0){CLM.st=1;job(clmNoise(),-300,'clmn')}if(CLM.st!==2)return;if(CLM.rt&&CLM.q!==QK)clmFree();if(!CLM.rt){CLM.q=QK;clmInit()}
  const now=performance.now(),u=CLM.m.uniforms;
  if(CLM.w<0){CLM.w=[0,1,2].find(k=>k!==CLM.cur&&k!==CLM.prev);CLM.i=0;CLM.ph=0;CLM.t0=now;u.uC.value.copy(cam.position);u.uW.value.set(CLU.uT.value*.0012,CLU.uT.value*.0005,CLU.uCov.value,0);u.uB.value.set(CLOUD_Y,MTR()?1250:1100);u.uJ.value=(u.uJ.value+.618)%1;u.uCi.value=.42;u.uSun.value=SUN.y>-.09?SUN:MD;u.uDn.value=.16+.84*sm(-7,2,ELEV);
@@ -3870,7 +3851,7 @@ function skyFollow(){if(MTR())CLOUD_Y=Math.max(2800,cam.position.y+1500);else CL
  clouds.position.set(cam.position.x,(typeof CLOUD_Y!=='undefined'?CLOUD_Y:2600),cam.position.z);CLU.uCam.value.copy(cam.position)}
 let CLOUD_Y=2800;
 
-const SPLIT=260;let RNEAR=.25;// RNEAR : plan proche de la passe rapprochée (film d'ouverture : gros plans à quelques cm)
+const SPLIT=260;
 // ====================== effets visuels après le rendu : halo lumineux (bloom), rayons de soleil, couleurs plus riches, vignette ======================
 // l'image est rendue à l'écran comme avant, copiée dans une texture (copyFramebufferToTexture), puis retravaillée en quelques passes à 1/4 et 1/8 de la résolution ;
 // niveaux (SET.fx) : 0 = aucun, 1 = doux (couleurs + léger halo), 2 = max (halo fort, rayons du soleil) ; par défaut selon la qualité (Tablette / Basse : aucun)
@@ -3939,7 +3920,7 @@ function fxPost(hm){const lv=fxLevel();if(!lv)return;
   u.uYe.value=natOn()?.03:.17;u.uPx.value.set(1/W,1/H);u.uShp.value=hm?0:SHPK;
   u.uHdr.value=hk*(1-.65*clamp(NIGHT,0,1));u.uHg.value=GLD;if(hk>0)u.uCl.value=Math.max(u.uCl.value,(natOn()?.14:.38)*hk);
   if(CTR.on&&!hm&&!SPACE.on&&!VEL.on){u.uCt.value=CTR.k*(lv>1?1:.7)*(natOn()?NTR.ct:1);u.uCd.value=CTR.kd;u.uCon.value=1;u.uSc.value=0}else u.uCt.value=0;
-  {const tn=performance.now(),dt=Math.min(.2,(tn-(FXS.t||tn))/1e3);FXS.t=tn;const tg=SET.spd===0||hm||(typeof IN!=='undefined'&&IN.on)?0:sm(10,21,v)*.6;FXS.spd+=(tg-FXS.spd)*Math.min(1,dt*2);u.uSpd.value=FXS.spd<.01?0:FXS.spd;u.uAsp.value=W/H}
+  {const tn=performance.now(),dt=Math.min(.2,(tn-(FXS.t||tn))/1e3);FXS.t=tn;const tg=SET.spd===0||hm?0:sm(10,21,v)*.6;FXS.spd+=(tg-FXS.spd)*Math.min(1,dt*2);u.uSpd.value=FXS.spd<.01?0:FXS.spd;u.uAsp.value=W/H}
   VFX.q.material=VFX.m.comp;ren.setRenderTarget(null);ren.render(VFX.sc,VFX.cam)}
  catch(err){VFX.fail=true;console.warn('effets visuels désactivés',err);ren.setRenderTarget(null)}}
 const _ONE3=new T.Vector3(1,1,1);
@@ -4190,9 +4171,9 @@ function gcTick(full){if(!gcWant()){TU.uGc.value=0;return}
    if(!n||a>=b||c>=d)break;const m=Math.max(ea,eb,ec,ed);if(m===0){a++;b--;continue}if(m===ea)a++;else if(m===eb)b--;else if(m===ec)c++;else d--}
   if(a>=b||c>=d)TU.uGcR.value[l].set(1e9,1e9,-1e9,-1e9);else TU.uGcR.value[l].set((q.ox+a)*w+q.s,(q.oz+c)*w+q.s,(q.ox+b+1)*w-q.s,(q.oz+d+1)*w-q.s)}
  TU.uGc.value=GC.s0}
-function renderScene(){cdgFrame();try{btTick()}catch(e){RGP.on=false;RGP.err=String(e&&e.stack||e);errNote('regroupement : '+e.message)}try{clmTick()}catch(e){CLM.st=9;cloudMat.visible=true;CLMU.uClm.value.x=0;errNote('nuages : '+e.message)}try{riderLodCam()}catch(e){}fogSun();erAirTick();rfxTick();try{cseTick()}catch(e){if(CSE.m)CSE.m.visible=false;if(!CSE.err){CSE.err=1;errNote('mer de nuages : '+e.message)}}try{cshTick()}catch(e){CSA.z=0}try{tshTick()}catch(e){TSA.w=0;TSD.err=String(e&&e.stack||e)}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}try{dstTick()}catch(e){if(DUS.p)DUS.p.visible=false}try{snwTick()}catch(e){if(SNW.g)SNW.g.visible=false}try{wfTick()}catch(e){WFL.err=String(e&&e.stack||e).slice(0,400);for(const q of WFL.L)if(q.g)q.g.visible=false}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MTR()?1:0;matTick();if(waterMat.userData.k!==WATK){waterMat.userData.k=WATK;const e0=waterMat.userData.e0||(waterMat.userData.e0=waterMat.envMapIntensity);waterMat.envMapIntensity=WATK?.62:e0;waterMat.color.setHex(WATK?0x1c4144:0x1d3b3c)}rdTick();if(hbOn()&&BT.size&&DATA.n.b)hbTick();TU.uSnA.value=MTN.snow;if(MTR()&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;try{terrSort()}catch(e){}try{gcTick()}catch(e){GC.on=false;TU.uGc.value=0;GC.err=String(e&&e.stack||e);ren.setRenderTarget(null);errNote('sol en mémoire : '+e.message)}const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.getContext().depthMask(true);ren.clear();
+function renderScene(){try{btTick()}catch(e){RGP.on=false;RGP.err=String(e&&e.stack||e);errNote('regroupement : '+e.message)}try{clmTick()}catch(e){CLM.st=9;cloudMat.visible=true;CLMU.uClm.value.x=0;errNote('nuages : '+e.message)}try{riderLodCam()}catch(e){}fogSun();erAirTick();rfxTick();try{cseTick()}catch(e){if(CSE.m)CSE.m.visible=false;if(!CSE.err){CSE.err=1;errNote('mer de nuages : '+e.message)}}try{cshTick()}catch(e){CSA.z=0}try{tshTick()}catch(e){TSA.w=0;TSD.err=String(e&&e.stack||e)}try{grTick()}catch(e){GRA.w=0}try{blobTick()}catch(e){}try{dstTick()}catch(e){if(DUS.p)DUS.p.visible=false}try{snwTick()}catch(e){if(SNW.g)SNW.g.visible=false}try{wfTick()}catch(e){WFL.err=String(e&&e.stack||e).slice(0,400);for(const q of WFL.L)if(q.g)q.g.visible=false}GU.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);GU.uSunC.value.setRGB(1,.9,.62).multiplyScalar(SPACE.on?0:clamp(DAYF,0,1)*sm(-2,10,ELEV));TU.uDetQ.value=QK==='ultra'?1:QK==='high'?.8:0;TU.uMont.value=MTR()?1:0;matTick();if(waterMat.userData.k!==WATK){waterMat.userData.k=WATK;const e0=waterMat.userData.e0||(waterMat.userData.e0=waterMat.envMapIntensity);waterMat.envMapIntensity=WATK?.62:e0;waterMat.color.setHex(WATK?0x1c4144:0x1d3b3c)}rdTick();if(hbOn()&&BT.size&&DATA.n.b)hbTick();TU.uSnA.value=MTN.snow;if(MTR()&&!SPACE.on&&mode!=='home'){const d0=1+.9*GLD+.4*(1-clamp(DAYF,0,1));MIST.set(cam.position.y-240,230,MTN.mist*d0,1)}else MIST.w=0;try{terrSort()}catch(e){}try{gcTick()}catch(e){GC.on=false;TU.uGc.value=0;GC.err=String(e&&e.stack||e);ren.setRenderTarget(null);errNote('sol en mémoire : '+e.message)}const n0=cam.near,f0=cam.far;ren.autoClear=false;ren.getContext().depthMask(true);ren.clear();
  // caméra embarquée (07/12/2026 · cs) : plan proche à 3 cm, donc passe rapprochée raccourcie à 100 m (même précision de profondeur qu'avant, pas de scintillement de la route)
- const nr=CAM.nr&&!IN.on?CAM.nr:0,spl=nr?100:SPLIT,hd2=(spl*.77)**2;
+ const nr=CAM.nr||0,spl=nr?100:SPLIT,hd2=(spl*.77)**2;
  sc.updateMatrixWorld();sc.matrixWorldAutoUpdate=false;// les deux passes et les ombres réutilisent les mêmes matrices
  const lointain=()=>{cam.near=spl*.985;cam.far=160000;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=false;
  const hid=_FARH;hid.length=0;const hide=g=>{if(g&&g.visible&&g.position.distanceToSquared(cam.position)<hd2){g.visible=false;hid.push(g)}};hide(R);for(const n of NPCS)hide(n.R);
@@ -4200,7 +4181,7 @@ function renderScene(){cdgFrame();try{btTick()}catch(e){RGP.on=false;RGP.err=Str
   const gm=GRASS.mesh,gv=!!(gm&&gm.visible);if(gv)gm.visible=false;
   ren.render(sc,cam);if(gv)gm.visible=true;for(const g of hid)g.visible=true};
  const proche=()=>{const sv=sky.visible,cv=clouds.visible,mv=moon.visible,tv=stars.visible;sky.visible=clouds.visible=moon.visible=stars.visible=false;
-  cam.near=nr||RNEAR;cam.far=spl;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=true;ren.render(sc,cam);sky.visible=sv;clouds.visible=cv;moon.visible=mv;stars.visible=tv};
+  cam.near=nr||.25;cam.far=spl;cam.updateProjectionMatrix();ren.shadowMap.autoUpdate=true;ren.render(sc,cam);sky.visible=sv;clouds.visible=cv;moon.visible=mv;stars.visible=tv};
  if(sc.background)proche();// fond uni (accueil, vélodrome) : il efface tout, la passe lointaine était dessinée pour rien
  else if(NF.on&&!SPACE.on){const gl=ren.getContext();NF.q.length=0;NF.ph=1;NF.rng=true;
   try{proche()}finally{NF.ph=0}
@@ -4264,7 +4245,7 @@ if(uGRA.w>0.){vec3 c=max(gl_FragColor.rgb,0.);float l=dot(c,vec3(.299,.587,.114)
 `;
  const U={uGRA:{value:GRA},uGRB:{value:GRB},uGRC:{value:GRC},uMist:{value:MIST},uFgS:{value:FGS},uFgA:{value:FGA},uFgM:{value:FGM},uFgC:{value:FGC},uFgK:{value:FGK}};for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms)Object.assign(T.ShaderLib[k].uniforms,U);
  T.Material.prototype.onBeforeCompile=function(sh){if(sh&&sh.uniforms&&!sh.uniforms.uMist)Object.assign(sh.uniforms,U)};})();
-function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on&&!(typeof IN!=='undefined'&&IN.on)}
+function grOn(){return fxLevel()===0&&SET.fx!==0&&!VFX.fail&&!SPACE.on&&!VEL.on}
 const _grv=new T.Vector2();
 function grTick(){if(!grOn()){GRA.w=0;return}const n=clamp(NIGHT,0,1),db=ren.getDrawingBufferSize(_grv);
  const ntg=natOn();GRA.set((ntg?0:.09+.07*GLD+GRD.s)+.3*hdrK(),.12+.03*GLD,ntg?.12:.26+.04*GLD,1);GRB.set(GRD.t[0]-1,GRD.t[1]-1,GRD.t[2]-1,CTR.on?CTR.gt:1.035);GRC.set(1/Math.max(1,db.x),1/Math.max(1,db.y),CTR.on?CTR.kt:0,Math.max(.1,.56-.17*GLD-.45*n))}
@@ -4280,7 +4261,7 @@ function blobInit(){const c=document.createElement('canvas');c.width=64;c.height
  g.putImageData(im,0,0);const tx=new T.CanvasTexture(c);
  const mt=new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,toneMapped:false});
  const m=new T.InstancedMesh(new T.PlaneGeometry(.82,2.05).rotateX(-Math.PI/2),mt,BLB.N);m.frustumCulled=false;m.count=0;m.renderOrder=2;m.castShadow=m.receiveShadow=false;sc.add(m);BLB.m=m}
-function blobTick(){const on=!shadowOn()&&!VEL.on&&(mode!=='home'||(typeof IN!=='undefined'&&IN.on))&&SHW('blob');
+function blobTick(){const on=!shadowOn()&&!VEL.on&&mode!=='home'&&SHW('blob');
  if(!on){if(BLB.m)BLB.m.visible=false;return}if(!BLB.m)blobInit();const m=BLB.m;m.visible=true;
  const df=clamp(DAYF,0,1),ok=Math.min(.42,.38*(1-Math.max(0,SUN.y)))*df,sl=Math.hypot(SUN.x,SUN.z)||1,ox=-SUN.x/sl*ok,oz=-SUN.z/sl*ok;
  m.material.opacity=.62+.38*df;let k=0;const cx=cam.position.x,cz=cam.position.z;
@@ -4707,7 +4688,7 @@ function mrSave(ride){const c=MR.route&&MR.route.coords;if(!c||c.length<2)return
  if(!cs){MR.msg='Stockage plein : supprime un ancien parcours (Parcours).';return mrDraw()}
  if(ride){say('Parcours « '+nm+' » créé ('+nf(cs.km,1)+' km) : préparation…');mrClose();
   // 21 nov. 2026 (Cyril : après « Rouler » depuis la carte, écran et profil noirs ; il devait exporter le GPX puis le réimporter) :
-  // la page repart proprement sur le nouveau parcours (sans film ni choix du compte), comme au lancement de l'appli.
+  // la page repart proprement sur le nouveau parcours (sans choix du compte), comme au lancement de l'appli.
   // Home trainer déjà connecté : pas de rechargement (il couperait le Bluetooth), changement de parcours sur place.
   if(conn)setTimeout(()=>crsSwitch(cs.id),50);else{try{sessionStorage.v3skip='1'}catch(e){}setTimeout(()=>location.reload(),350)}}
  else{try{if(prev)localStorage.v3cur=prev;else delete localStorage.v3cur}catch(e){}MR.msg='✅ Gardé dans « Mes parcours » : '+nm+' ('+nf(cs.km,1)+' km).';mrDraw()}}
@@ -9130,8 +9111,7 @@ let mode='home',conn=false,pw=0,cad=0,v=0,s=0,tt=0,play=false,yaw=0,pit=.13,dist
 let cp,q=Promise.resolve(),lastT=-1,lastBi=-1,hr=0,wk=null,wt=0,WT=1,ix=1,wpz=0,best=0,sA=0,sT=0,bad=0,stepI=-1,FTP=200;
 try{FTP=+localStorage.ftp||200;$('kg').value=+localStorage.kg||80}catch(e){}
 const save=()=>{try{localStorage.ftp=FTP;localStorage.kg=$('kg').value}catch(e){}};
-var CAST={host:false,view:false,fwd:false,pc:null,ch:null,state:''};// cast téléphone → tablette (voir section « cast »)
-const wcp=a=>CAST.fwd?(castSend({t:'cp',a:Array.from(a instanceof ArrayBuffer?new Uint8Array(a):a)}),q):!cp?q:q=q.then(()=>(cp.writeValueWithResponse||cp.writeValue).call(cp,new Uint8Array(a))).catch(e=>say('Commande refusée : '+e.message));
+const wcp=a=>!cp?q:q=q.then(()=>(cp.writeValueWithResponse||cp.writeValue).call(cp,new Uint8Array(a))).catch(e=>say('Commande refusée : '+e.message));
 // simulation de pente (FTMS 0x11) : vent 0, pente en 0,01 %, Crr 0,0040, Cw 0,19
 // l'aspiration réduit le coefficient de traînée envoyé au home trainer (Cw 0,19 kg/m sans abri)
 const sim=(g,dr)=>{const b=new DataView(new ArrayBuffer(7));b.setUint8(0,17);b.setInt16(1,0,true);b.setInt16(3,Math.round(Math.max(-.2,Math.min(.2,g))*10000),true);b.setUint8(5,Math.round(CRRN*1e4));lastCrr=CRRN;b.setUint8(6,Math.max(5,Math.round(19*(1-(dr||0)))));wcp(b.buffer)};
@@ -9595,7 +9575,7 @@ cv.onwheel=e=>{dist=Math.max(2.2,Math.min(120,dist*Math.exp(e.deltaY*.001)));e.p
 addEventListener('keydown',e=>{keys[e.key]=1;if(e.key.startsWith('Arrow'))e.preventDefault();if(e.key==='v'||e.key==='V')nextView()});addEventListener('keyup',e=>delete keys[e.key]);
 const pf=$('prof'),jump=e=>{if(mode==='explore'&&N&&!jump.t){jump.t=1;setTimeout(()=>jump.t=0,250);advance(RID,e.offsetX/pf.clientWidth*5000,riderChoose);RID.jx=null;CAM.snap=true}};
 pf.onpointerdown=e=>{jump(e);pf.setPointerCapture(e.pointerId)};pf.onpointermove=e=>{if(e.buttons)jump(e)};
-function rs(){if(CLP&&CLP.on)return;try{if(typeof CDG!=='undefined'&&CDG.on&&CAST.fwd){const m=(new Error().stack||'').split('\n')[2]||'';CDG.rzl.push(Math.round((performance.now()-CDG.t0)/1000)+'s '+((m.match(/at (\S+)/)||[])[1]||'?')+' PR'+(+PR).toFixed(2)+' '+(CAST.tw||0)+'x'+(CAST.th||0))}}catch(e){}let w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(CAST.fwd&&CAST.tw&&CAST.th){const ar=CAST.tw/CAST.th;h=Math.round(Math.sqrt(w*h/ar));w=Math.round(h*ar)}/* cast : l'image a les proportions de l'écran de la tablette */const a=w/h;ren.setSize(w,h,false);cam.aspect=a;cam.fov=a<1?Math.min(80,2*Math.atan(Math.tan(.55)/a)*57.296):58;cam.updateProjectionMatrix();pf.width=pf.clientWidth*devicePixelRatio;pf.height=pf.clientHeight*devicePixelRatio}
+function rs(){if(CLP&&CLP.on)return;let w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;const a=w/h;ren.setSize(w,h,false);cam.aspect=a;cam.fov=a<1?Math.min(80,2*Math.atan(Math.tan(.55)/a)*57.296):58;cam.updateProjectionMatrix();pf.width=pf.clientWidth*devicePixelRatio;pf.height=pf.clientHeight*devicePixelRatio}
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,250));
 // ---- profil du parcours (comme les applis du commerce) : couleurs selon la pente, parcours entier ou section, témoin de position ----
 const CPF={t:-1e9,d:null,y:null,g:null,n:0,tot:0,off:null};
@@ -9919,7 +9899,7 @@ function kitRender(){const sw=(key,pal)=>'<div class="sw" data-k="'+key+'">'+pal
 // ---- grande carte transparente (clic sur la mini-carte, ou zone centrale au carrefour) ----
 const BIGM={on:false,t:0,zoom:1},OPTC=['#2bd4ff','#ff7ad9','#7fd67a','#ffa94d','#c79bff'];
 function bigMapToggle(on){BIGM.on=on==null?!BIGM.on:!!on;const c=$('bmap');c.style.display=BIGM.on?'block':'none';
- if(BIGM.on){const s=Math.round(Math.min((CAST.fwd&&CAST.tw)||innerWidth,(CAST.fwd&&CAST.th)||innerHeight)*.96*Math.min(devicePixelRatio||1,2));c.width=c.height=s;drawBig()}if(JX.el)JX.dirty=1}
+ if(BIGM.on){const s=Math.round(Math.min(innerWidth,innerHeight)*.96*Math.min(devicePixelRatio||1,2));c.width=c.height=s;drawBig()}if(JX.el)JX.dirty=1}
 function drawBig(){const c=$('bmap');if(!c||!N||!BIGM.on)return;const W=c.width,g=c.getContext('2d'),f=W/600,jx=JX.shown&&RID.jx;
  const cmpOn=CMP.on&&CMP.R&&CMP.R.length,nd=jx?NET.ND[RID.jx.node]:null,cx=cmpOn?RW.x:nd?nd.x:RW.x+RW.tx*250,cz=cmpOn?RW.z:nd?nd.z:RW.z+RW.tz*250;
  const Rm=cmpOn?clamp((cmpFitR()*1.15+80)/BIGM.zoom,300,9000):clamp((jx?Math.max(420,distToNode(RID)*1.5+260):1100)/BIGM.zoom,150,6000),k=W/2/Rm,hx=RW.tx,hz=RW.tz;
@@ -10025,7 +10005,7 @@ gear:'M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400ZM12 3v2.600
 folder:'M3.500 18.500v-13h6l2 2.500h9v10.500ZM12 16v-5M9.700 13.200 12 11l2.300 2.200',spark:'M12 3.500l1.900 5.600 5.600 1.900-5.600 1.900L12 18.500l-1.900-5.600L4.500 11l5.600-1.900ZM19 16.500v4M17 18.500h4',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.600 2.600 3.800 5.600 3.800 9s-1.200 6.400-3.800 9c-2.600-2.600-3.800-5.600-3.800-9S9.400 5.600 12 3Z',flag:'M5.500 21V4M5.500 5c3-1.800 5.500 1.200 13 0v8.500c-7.500 1.200-10-1.800-13 0',
 bike:'M6 18.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM18 18.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM6 15l3.500-6.500h6L12 15H6M15.500 8.500 18 15M15.500 8.500 14.700 5.500H17M8 8.500h3',mount:'M2.500 19 9 7l4 7.200 2.300-3.700L21.500 19ZM7.200 10.300l1.900 1.500 1.700-1.400',pin:'M12 21c4.500-4.700 6.500-7.900 6.500-10.800a6.500 6.500 0 0 0-13 0C5.500 13.100 7.500 16.300 12 21ZM12 12.500a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600Z',search:'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 20.500 20.500',
 trash:'M4.500 7h15M9 7V4.500h6V7M6.500 7l.8 13h9.400l.8-13M10 10.500v6M14 10.500v6',check:'M5 12.500l4.500 4.500L19.500 7',close:'M6 6l12 12M18 6 6 18',back:'M19.500 12h-15M10.500 6l-6 6 6 6',users:'M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM2.500 19.500c.4-3.600 2.900-5.500 6.500-5.500s6.100 1.900 6.500 5.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.300c2.300.6 3.700 2.300 4 5.200',shirt:'M8.500 4 3.500 7l1.700 4 2.300-.8V20h9v-9.800l2.300.8 1.700-4-5-3c-.8 1.500-2 2.300-3.500 2.300S9.300 5.500 8.500 4Z',
-wrench:'M20 7.200a4.800 4.800 0 0 1-6.600 5.300L7 19a2.100 2.100 0 0 1-3-3l6.500-6.400A4.800 4.800 0 0 1 16 3.200l-2.700 2.700.5 3.300 3.300.5Z',plug:'M9 3.500v4M15 3.500v4M6.500 7.500h11v3.500a5.500 5.500 0 0 1-11 0ZM12 16.500V21',cast:'M3.500 8V5.500h17v13H14M3.500 18.500h.01M3.500 15a3.500 3.500 0 0 1 3.500 3.500M3.500 11.500a7 7 0 0 1 7 7',save:'M4.500 4.500h12l3 3v12h-15ZM8 4.500v5h7v-5M7.500 19.500v-6h9v6',film:'M3.500 5h17v14h-17ZM8 5v14M16 5v14M3.500 9.700H8M3.500 14.300H8M16 9.700h4.500M16 14.300h4.500',pulse:'M3 12.500h4l2.300-6.500 4 12 2.500-5.500H21',
+wrench:'M20 7.200a4.800 4.800 0 0 1-6.600 5.300L7 19a2.100 2.100 0 0 1-3-3l6.500-6.400A4.800 4.800 0 0 1 16 3.200l-2.700 2.700.5 3.300 3.300.5Z',plug:'M9 3.500v4M15 3.500v4M6.500 7.500h11v3.500a5.500 5.500 0 0 1-11 0ZM12 16.500V21',save:'M4.500 4.500h12l3 3v12h-15ZM8 4.500v5h7v-5M7.500 19.500v-6h9v6',film:'M3.500 5h17v14h-17ZM8 5v14M16 5v14M3.500 9.700H8M3.500 14.300H8M16 9.700h4.500M16 14.300h4.500',pulse:'M3 12.500h4l2.300-6.500 4 12 2.500-5.500H21',
 sliders:'M5 4v7M5 15v5M12 4v3M12 11v9M19 4v9M19 17v3M3 13h4M10 9h4M17 15h4',screen:'M3.500 5h17v11h-17ZM9 20h6M12 16v4',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5.500M12 7.500v.1',lock:'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5.300l3.500 2',cal:'M4 6h16v14H4ZM4 10.500h16M8.500 3.500V8M15.500 3.500V8',brain:'M9 18.500h6M10 21h4M8.500 15.500c-2-1.300-3-3-3-5.200a6.500 6.500 0 0 1 13 0c0 2.200-1 3.900-3 5.200v0h-7Z',fire:'M12 21c3.700 0 6-2.300 6-5.600 0-4-3.500-5.400-3.700-9.900-2.600 1.200-4 3.300-3.900 6-1-.4-1.500-1.200-1.700-2.300C7 10.900 6 13 6 15.400 6 18.700 8.300 21 12 21Z',
 bolt:'M13.500 3 5.500 13.500h5.500L10.500 21l8-10.500H13Z',heart:'M12 20C6.500 16 3.500 12.800 3.500 9.200A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2.200C20.500 12.800 17.500 16 12 20Z',down:'M12 4v11M7.500 11 12 15.500 16.500 11M4.500 19.500h15',share:'M12 15V4M7.500 8 12 3.500 16.500 8M5 12.500v7h14v-7',mail:'M3.500 5.500h17v13h-17ZM4 6.500l8 6.500 8-6.500',edit:'M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500ZM13.500 7l3.500 3.500',redo:'M19.500 5v5h-5M19 10a7.500 7.500 0 1 0 .3 4.500',pause:'M8 5v14M16 5v14',tree:'M12 3.500 6.500 11H9l-4 5.500h14L15 11h2.500ZM12 16.500V21',house:'M4 11l8-6.500L20 11v9H4ZM9.500 20v-5h5v5',
 cloud:'M7 18.500a4 4 0 0 1-.5-8A5.500 5.500 0 0 1 17 9.300a4.600 4.600 0 0 1 .3 9.200Z',sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400',moon:'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10Z',stone:'M3.500 17l2.500-6 5-3.500 5.500 1.500 4 5.500-2 3.500h-13ZM11 7.500l1 5-6 2.500M12 12.500l6.500 4',drop:'M12 3.500c3.800 4.500 6 7.500 6 10.500a6 6 0 0 1-12 0c0-3 2.200-6 6-10.500Z',sound:'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',mic:'M12 14.500a3 3 0 0 0 3-3v-5a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3ZM6 11.500a6 6 0 0 0 12 0M12 17.500V21',compass:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.500 8.500l-2 5-5 2 2-5Z',
@@ -10033,7 +10013,7 @@ velo:'M7.500 5.500h9a6.500 6.500 0 0 1 0 13h-9a6.500 6.500 0 0 1 0-13ZM8.500 9.5
 list:'M8.500 6H20M8.500 12H20M8.500 18H20M4 6h.01M4 12h.01M4 18h.01',book:'M12 6.500C9.500 4.800 6.500 4.500 3.500 5v13.500c3-.5 6-.2 8.500 1.500 2.500-1.700 5.500-2 8.500-1.500V5c-3-.5-6-.2-8.500 1.500ZM12 6.500V20',cam:'M3.500 7.500h4L9 5h6l1.500 2.500h4v11.500h-17ZM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Z',lungs:'M12 4v8M12 9.500 8.500 13M12 9.500l3.500 3.500M9 7c-3.500 1-5.500 6.500-5.500 10.500 0 2 1 2.500 2.500 2 2-.6 3.500-1.500 3.500-4V8.500M15 7c3.500 1 5.500 6.500 5.500 10.500 0 2-1 2.500-2.500 2-2-.6-3.500-1.500-3.500-4V8.500',road:'M8 4 4 20M16 4l4 16M12 4.500v3M12 10.500v3M12 16.500v3',medal:'M12 20.500a5.500 5.500 0 1 0 0-11 5.500 5.500 0 0 0 0 11ZM8.500 10.500 5.500 3.500h4l2.500 6M15.500 10.500l3-7h-4L12 9.500M12 13v4',plus:'M12 5v14M5 12h14',chev:'M9.500 5.500 16 12l-6.500 6.500',star:'M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6L3.400 9.800l6-.8Z',warn:'M12 4 2.800 19.500h18.400ZM12 10v4.500M12 17v.1',muscle:'M4 19.500c0-6 1.500-11 4-15l4 .5-.5 3.500H9.500c0 2-.2 3 0 4 1.700-2 4-2.500 6-2 3 .8 4.500 3 4.500 5.500 0 3-3 4.500-7.500 4.500-3.500 0-6-.5-8.500-1Z',wind:'M3.500 9h10a2.700 2.700 0 1 0-2.500-3.800M3.500 13h14.500a2.700 2.700 0 1 1-2.500 3.800M3.500 17h7',ruler:'M3.500 15.500l12-12 5 5-12 12ZM7 12l2 2M10 9l2.500 2.500M13 6l2 2',wheel:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 13.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3ZM12 3v7.500M12 13.500V21M3 12h7.500M13.500 12H21',phone:'M7 3h10v18H7ZM11 18h2',up:'M12 20V5M6 11l6-6 6 6',right:'M4.500 12h15M13.500 6l6 6-6 6',seat:'M7 4v9h9M7 13l-1.500 7M16 13l1.500 7',buoy:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5.700 5.700l3.400 3.400M14.900 14.900l3.400 3.400M18.300 5.700l-3.400 3.400M9.100 14.900l-3.400 3.400'};
 const ico=(n,c)=>'<svg class="ix'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICP[n]||ICP.info)+'"/></svg>';
 // émoji en tête d'un texte -> icône (les pastilles de couleur restent des pastilles)
-const EMI={'▶':'play','⚠':'warn','✅':'check','✓':'check','✔':'check','🌍':'globe','🌐':'globe','🏆':'trophy','📋':'list','✨':'spark','🏁':'flag','🚩':'flag','🏳':'flag','🚴':'bike','🎤':'mic','🪨':'stone','⬇':'down','📥':'down','✕':'close','✗':'close','⛰':'mount','🏔':'mount','🗺':'map','🎬':'film','🎞':'film','📂':'folder','📁':'folder','⚡':'bolt','📊':'chart','📈':'chart','👥':'users','←':'back','💾':'save','📍':'pin','⏱':'clock','🕒':'clock','⏳':'clock','🔄':'redo','↺':'redo','↻':'redo','♻':'redo','🔁':'redo','🔎':'search','🧠':'brain','💡':'brain','🔒':'lock','🩺':'pulse','🔧':'wrench','🗑':'trash','★':'star','⭐':'star','🏟':'velo','🔥':'fire','📚':'book','📖':'book','📜':'book','📱':'phone','📲':'phone','📆':'cal','📅':'cal','🗓':'cal','📻':'sound','🔊':'sound','🎧':'sound','⚙':'gear','🧍':'users','🪑':'seat','📤':'share','📺':'screen','🖥':'screen','🌑':'moon','🌙':'moon','🏠':'house','🏘':'house','🏃':'bike','✉':'mail','📏':'ruler','➡':'right','🛞':'wheel','🦶':'foot','⏸':'pause','⚖':'scale','🎛':'sliders','🎚':'sliders','📡':'cast','✏':'edit','🌳':'tree','🌲':'tree','🌱':'tree','🌿':'tree','🖼':'cam','🎯':'target','🛣':'road','🔀':'mix','🎲':'mix','↶':'back','↩':'back','⇄':'swap','❤':'heart','♥':'heart','🔌':'plug','🧭':'compass','➕':'plus','🛟':'buoy','📸':'cam','🎥':'cam','☁':'cloud','🌥':'cloud','🌫':'cloud','🌤':'cloud','🌈':'spark','💪':'muscle','⬆':'up','🎖':'medal','🌄':'sun','🌅':'sun','☀':'sun','🌞':'sun','🌇':'sun','🌆':'sun','🧪':'tube','🤖':'auto','👕':'shirt','🛰':'globe','🚶':'users','💦':'drop','🧱':'stone','💨':'wind','🏋':'bars','ℹ':'info','🫁':'lungs','🚵':'mount','💥':'bolt','🥩':'fire','🚆':'users','🌀':'wheel','🔺':'mount','🛋':'moon','⏩':'right','📎':'share','📄':'list'};
+const EMI={'▶':'play','⚠':'warn','✅':'check','✓':'check','✔':'check','🌍':'globe','🌐':'globe','🏆':'trophy','📋':'list','✨':'spark','🏁':'flag','🚩':'flag','🏳':'flag','🚴':'bike','🎤':'mic','🪨':'stone','⬇':'down','📥':'down','✕':'close','✗':'close','⛰':'mount','🏔':'mount','🗺':'map','🎬':'film','🎞':'film','📂':'folder','📁':'folder','⚡':'bolt','📊':'chart','📈':'chart','👥':'users','←':'back','💾':'save','📍':'pin','⏱':'clock','🕒':'clock','⏳':'clock','🔄':'redo','↺':'redo','↻':'redo','♻':'redo','🔁':'redo','🔎':'search','🧠':'brain','💡':'brain','🔒':'lock','🩺':'pulse','🔧':'wrench','🗑':'trash','★':'star','⭐':'star','🏟':'velo','🔥':'fire','📚':'book','📖':'book','📜':'book','📱':'phone','📲':'phone','📆':'cal','📅':'cal','🗓':'cal','📻':'sound','🔊':'sound','🎧':'sound','⚙':'gear','🧍':'users','🪑':'seat','📤':'share','📺':'screen','🖥':'screen','🌑':'moon','🌙':'moon','🏠':'house','🏘':'house','🏃':'bike','✉':'mail','📏':'ruler','➡':'right','🛞':'wheel','🦶':'foot','⏸':'pause','⚖':'scale','🎛':'sliders','🎚':'sliders','✏':'edit','🌳':'tree','🌲':'tree','🌱':'tree','🌿':'tree','🖼':'cam','🎯':'target','🛣':'road','🔀':'mix','🎲':'mix','↶':'back','↩':'back','⇄':'swap','❤':'heart','♥':'heart','🔌':'plug','🧭':'compass','➕':'plus','🛟':'buoy','📸':'cam','🎥':'cam','☁':'cloud','🌥':'cloud','🌫':'cloud','🌤':'cloud','🌈':'spark','💪':'muscle','⬆':'up','🎖':'medal','🌄':'sun','🌅':'sun','☀':'sun','🌞':'sun','🌇':'sun','🌆':'sun','🧪':'tube','🤖':'auto','👕':'shirt','🛰':'globe','🚶':'users','💦':'drop','🧱':'stone','💨':'wind','🏋':'bars','ℹ':'info','🫁':'lungs','🚵':'mount','💥':'bolt','🥩':'fire','🚆':'users','🌀':'wheel','🔺':'mount','🛋':'moon','⏩':'right','📎':'share','📄':'list'};
 const EMD={'🟩':'#7bd88f','🟢':'#7bd88f','🟧':'#f39c4a','🟠':'#f39c4a','🔴':'#ff6b5e','🟡':'#f0cf73','🟦':'#4aa3df','⚫':'#6f675c'};
 const EMX=/^\s*([\u2190-\u2bff\u2139\u{1f000}-\u{1faff}])\ufe0f?\s*/u,EMM=/(?:^|\s)([\u2300-\u2bff\u{1f000}-\u{1faff}])\ufe0f?(?=\s)/gu;
 function deco(root){if(!root||root.nodeType!==1)return;const w=document.createTreeWalker(root,4),L=[],M2=[];while(w.nextNode()){const n=w.currentNode,p=n.parentNode;if(!p||p.namespaceURI!=='http://www.w3.org/1999/xhtml'||/^(OPTION|TEXTAREA|SCRIPT|STYLE|TITLE)$/.test(p.tagName))continue;const m=EMX.exec(n.data);if(m&&(EMI[m[1]]||EMD[m[1]]))L.push([n,m]);if(n.data.length>3&&n.data.search(EMM)>=0)M2.push(n)}
@@ -10099,7 +10079,7 @@ function homeCam(dt){const a=cam.aspect,id=(document.querySelector('.scr.on')||{
  cam.position.set(clamp(Math.sin(an)*r,-3.5,3.5),clamp(p[1]+(pit-.27)*3+.02*sw*Math.sin(t*.31),.3,2.65),clamp(Math.cos(an)*r,-5.2,3.2));const f=yaw?Math.max(0,1-Math.abs(yaw)*1.4):1;
  cam.fov=p[6];cam.updateProjectionMatrix();cam.lookAt(p[3]*f,p[4],p[5]*f)}
 // départ : la caméra plonge dans l'écran du bureau, puis la sortie se charge
-function homeLaunch(f){if(NOANI()||HST.go||IN.on)return f();HST.go=1;document.body.classList.add('lch');setTimeout(()=>{try{f()}finally{HST.go=0;document.body.classList.remove('lch')}},760)}
+function homeLaunch(f){if(NOANI()||HST.go)return f();HST.go=1;document.body.classList.add('lch');setTimeout(()=>{try{f()}finally{HST.go=0;document.body.classList.remove('lch')}},760)}
 
 // ---- accueil ----
 const dayBars=()=>{const L=[0,0,0,0,0,0,0],m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);for(const h of GS.hist){const d=Math.floor((h.t-m.getTime())/864e5);if(d>=0&&d<7)L[d]+=h.km}return L};
@@ -10185,10 +10165,10 @@ function cmpShell(e,sel){const go=$('cmgo'),K=[...e.children],P={fmt:[],par:[],a
 decoOn($('home'));decoOn($('res'));decoOn($('top'));
 // ====================== sauvegarde et transfert de progression (27 nov. 2026, demande de Cyril : « tout ce que j'ai fait sur la tablette doit être transféré sur le smartphone ») ======================
 // Fichier .vct (JSON compressé gzip) : toutes les clés localStorage utiles (progression, comptes, parcours, compétition, préférences) + l'historique complet des sorties (IndexedDB « velo3d-rides* »).
-// Trois façons : exporter / partager un fichier, importer un fichier, ou envoyer directement à l'autre appareil quand le cast est connecté (canal de données WebRTC).
+// Exporter, partager ou importer un fichier (l'envoi direct passait par le cast, retiré le 22/01/2027).
 // Restauration : « Remplacer » (l'appareil devient la copie de la sauvegarde ; une sauvegarde de sécurité de l'état d'avant est téléchargée) ou « Ajouter » (parcours et sorties qui manquent, clés absentes ; rien n'est écrasé).
 // L'application des clés se fait au prochain démarrage (clé v3bkpend, lue tout en haut du script) : la page qui s'arrête ne peut pas écraser la restauration.
-const BKX=new Set(['velo3d-strava','v3cast','v3castrelay','v3diag','v3hwt','v3intro','v3mrb','v3mrv','v3q2','v3tr','v3ped','v3rec','v3bkpend','v3abk']);// propres à l'appareil
+const BKX=new Set(['velo3d-strava','v3diag','v3hwt','v3mrb','v3mrv','v3q2','v3tr','v3ped','v3rec','v3bkpend','v3abk']);// propres à l'appareil
 const BKG=[['prog','📈 Progression : niveau, points, FTP, poids, vestiaire, plans, comptes',true],['crs','🗺️ Parcours : GPX importés, tracés, parcours imaginaires',true],['hist','📜 Historique complet des sorties (trace détaillée de chaque sortie)',true],['cmp','🏆 Courses : classements, fatigue, historique de compétition',true],['set','🎛️ Préférences et réglages (voix, HUD, effets…)',false]];
 function bkInner(k){const m=k.match(/^p:[^:]+:(.*)$/);return m?m[1]:k}
 function bkGroup(k){const i=bkInner(k);if(i==='v3crs'||i==='v3cur'||i==='v3ult'||/^v3ut_/.test(i))return'crs';if(/^v3(comp|cmph|cmpf|cmpa|cmpr)$/.test(i))return'cmp';if(/^v3(set|dst|dsv|dsfx)$/.test(i))return'set';return'prog'}
@@ -10209,7 +10189,7 @@ function bkInfo(o){let crs=0,acc=0,ri=0,xp='';try{for(const k in o.ls)if(bkInner
  try{const g=JSON.parse(o.ls[GK]);xp=' · '+Math.round(g.xp||0)+' XP · '+((g.hist||[]).length)+' sorties au suivi'}catch(e){}
  return (o.sel||[]).length+' catégorie'+((o.sel||[]).length>1?'s':'')+' · '+crs+' parcours · '+ri+' sorties détaillées · '+acc+' compte'+(acc>1?'s':'')+xp+'<br><small>faite le '+new Date(o.t).toLocaleString('fr-FR')+' (version '+esc(o.ver||'?')+')</small>'}
 function bkSelHTML(){return BKG.map(([k,n,d])=>'<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" data-bk="'+k+'" '+(d?'checked':'')+' style="margin-top:4px"><span>'+n+'</span></label>').join('')}
-function bkSelRead(){const s={};document.querySelectorAll('#castd [data-bk]').forEach(e=>{s[e.dataset.bk]=e.checked});return s}
+function bkSelRead(){const s={};document.querySelectorAll('#bkd [data-bk]').forEach(e=>{s[e.dataset.bk]=e.checked});return s}
 // ---- application ----
 async function bkApply(o,mode){
  try{await abSnap('avant une restauration')}catch(e){}
@@ -10227,28 +10207,21 @@ async function bkApply(o,mode){
 function bkAsk(o,src){mod('📥 Sauvegarde '+(src||'reçue')+'<br><small style="display:block;text-align:left;margin-top:6px">'+bkInfo(o)+'</small>',
  [['♻️ Remplacer (cet appareil devient la copie ; l\'état d\'avant est téléchargé)',()=>bkApply(o,'replace')],['➕ Ajouter sans rien écraser (parcours, sorties, éléments absents)',()=>bkApply(o,'merge')],['Annuler',()=>{}]])}
 // ---- fichier ----
-function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.vct,.json,.gz,application/octet-stream';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{castDlgClose();bkAsk(await bkRead(await f.arrayBuffer()),'du fichier')}catch(e){mod('⚠️ '+esc(e.message),[['OK',()=>{}]])}};i.click()}
+function bkPick(){const i=document.createElement('input');i.type='file';i.accept='.vct,.json,.gz,application/octet-stream';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{bkDlgClose();bkAsk(await bkRead(await f.arrayBuffer()),'du fichier')}catch(e){mod('⚠️ '+esc(e.message),[['OK',()=>{}]])}};i.click()}
 async function bkExport(share){const sel=bkSelRead();if(!Object.values(sel).some(Boolean))return;const st=$('bkst');if(st)st.textContent='Préparation…';
  try{const o=await bkCollect(sel);if(share&&navigator.canShare){const b=await bkBlob(o),f=new File([b],bkName(),{type:'application/octet-stream'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde VCT'});if(st)st.textContent='Partagé ✓ ('+Math.round(b.size/1024)+' Ko)';return}}
   const n=await bkDownload(o);if(st)st.textContent='Enregistré dans Téléchargements ✓ ('+Math.round(n/1024)+' Ko)'}catch(e){if(st)st.textContent='⚠️ '+e.message}}
-// ---- envoi direct par le cast ----
-async function bkSend(){const sel=bkSelRead(),st=$('bkst');if(!Object.values(sel).some(Boolean))return;if(!CAST.ch||CAST.ch.readyState!=='open'){if(st)st.textContent='Le cast n\'est pas connecté : connecte-le d\'abord (ou utilise un fichier).';return}
- try{if(st)st.textContent='Préparation…';const o=await bkCollect(sel),z=await bkGz(new TextEncoder().encode(JSON.stringify(o))),N=10000,n=Math.ceil(z.length/N),id=Date.now();
-  if(z.length>60e6){if(st)st.textContent='Trop gros ('+Math.round(z.length/1e6)+' Mo) : utilise un fichier.';return}
-  for(let i=0;i<n;i++){while(CAST.ch&&CAST.ch.readyState==='open'&&CAST.ch.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,40));if(!CAST.ch||CAST.ch.readyState!=='open')throw new Error('liaison coupée');
-   castSend({t:'bk',id,i,n,b:castB64(z.subarray(i*N,(i+1)*N))});if(st&&i%20===0)st.textContent='Envoi… '+Math.round(i/n*100)+' %'}
-  if(st)st.textContent='Envoyé ✓ ('+Math.round(z.length/1024)+' Ko) : valide sur l\'autre appareil.'}catch(e){if(st)st.textContent='⚠️ '+e.message}}
-const BKR={};
-async function bkRecv(m){const b=BKR[m.id]||(BKR[m.id]={n:m.n,p:[],c:0});if(b.p[m.i]===undefined){b.p[m.i]=m.b;b.c++}
- if(b.c<b.n){if(m.i%25===0)say('📥 Réception de la sauvegarde… '+Math.round(b.c/b.n*100)+' %');return}
- delete BKR[m.id];try{const u=new Uint8Array(b.p.reduce((a,x)=>a+castUnb64(x).length,0));let off=0;for(const x of b.p){const r=castUnb64(x);u.set(r,off);off+=r.length}bkAsk(await bkRead(u.buffer),'reçue de l\'autre appareil')}catch(e){mod('⚠️ Sauvegarde reçue illisible<br><small>'+esc(e.message)+'</small>',[['OK',()=>{}]])}}
 // ---- fenêtre ----
-function bkPanel(){castDlg('<h2 style="margin:4px 0 8px">💾 Sauvegarde et transfert</h2><p>Copie <b>tout ce que tu as fait</b> (progression, parcours, sorties, courses) d\'un appareil à l\'autre, ou garde-le en sécurité dans un fichier.</p>'
+function bkDlg(h,bind){let d=$('bkd');if(!d){d=document.createElement('div');d.id='bkd';d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(10,9,8,.96);color:#f4efe6;font:15px/1.45 system-ui,sans-serif;overflow:auto;padding:16px;display:flex;justify-content:center';document.body.append(d)}
+ d.innerHTML='<div style="max-width:580px;width:100%">'+h+'</div>';d.style.display='flex';if(bind)bind(d);return d}
+function bkDlgClose(){const d=$('bkd');if(d)d.style.display='none'}
+const bkBtn='display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #3a342c;background:#27241f;color:#f4efe6;font-size:15px;text-align:left;';
+const bkBtnOn='display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:0;background:#f0cf73;color:#1c1a17;font-weight:700;font-size:15px;';
+function bkPanel(){bkDlg('<h2 style="margin:4px 0 8px">💾 Sauvegarde et transfert</h2><p>Copie <b>tout ce que tu as fait</b> (progression, parcours, sorties, courses) d\'un appareil à l\'autre, ou garde-le en sécurité dans un fichier.</p>'
   +'<div style="background:#1c1a17;border:1px solid #3a342c;border-radius:12px;padding:10px 12px;margin:8px 0"><b>Quoi copier ?</b>'+bkSelHTML()+'</div>'
-  +'<button id="bk1" style="'+castBtnOn+'">📲 Envoyer à l\'autre appareil <small>(cast connecté'+(CAST.ch&&CAST.ch.readyState==='open'?' ✓':' ✗')+')</small></button>'
-  +'<button id="bk2" style="'+castBtn+'">⬇ Enregistrer un fichier de sauvegarde (.vct)</button><button id="bk3" style="'+castBtn+'">📤 Partager le fichier (messagerie, Drive, Quick Share…)</button><button id="bk4" style="'+castBtn+'">📥 Importer / restaurer un fichier .vct</button>'
-  +'<div id="bkst" style="min-height:22px;color:#e9a178;margin:6px 0"></div><p style="font-size:12.5px;opacity:.7">Sur l\'appareil qui reçoit, un choix s\'affiche : <b>Remplacer</b> (l\'appareil devient la copie ; l\'état d\'avant est téléchargé par sécurité) ou <b>Ajouter</b> (rien n\'est écrasé). L\'appli redémarre ensuite. Les préférences ne sont copiées que si tu les coches.</p><div id="abk" style="background:#1c1a17;border:1px solid #3a342c;border-radius:12px;padding:10px 12px;margin:8px 0"><b>🛟 Sauvegarde automatique</b></div><button id="bkx" style="'+castBtn+'">✕ Fermer</button>',()=>{
-  abRender();$('bkx').onclick=castDlgClose;$('bk1').onclick=bkSend;$('bk2').onclick=()=>bkExport(false);$('bk3').onclick=()=>bkExport(true);$('bk4').onclick=bkPick})}
+  +'<button id="bk2" style="'+bkBtnOn+'">⬇ Enregistrer un fichier de sauvegarde (.vct)</button><button id="bk3" style="'+bkBtn+'">📤 Partager le fichier (messagerie, Drive, Quick Share…)</button><button id="bk4" style="'+bkBtn+'">📥 Importer / restaurer un fichier .vct</button>'
+  +'<div id="bkst" style="min-height:22px;color:#e9a178;margin:6px 0"></div><p style="font-size:12.5px;opacity:.7">Sur l\'appareil qui reçoit, un choix s\'affiche : <b>Remplacer</b> (l\'appareil devient la copie ; l\'état d\'avant est téléchargé par sécurité) ou <b>Ajouter</b> (rien n\'est écrasé). L\'appli redémarre ensuite. Les préférences ne sont copiées que si tu les coches.</p><div id="abk" style="background:#1c1a17;border:1px solid #3a342c;border-radius:12px;padding:10px 12px;margin:8px 0"><b>🛟 Sauvegarde automatique</b></div><button id="bkx" style="'+bkBtn+'">✕ Fermer</button>',()=>{
+  abRender();$('bkx').onclick=bkDlgClose;$('bk2').onclick=()=>bkExport(false);$('bk3').onclick=()=>bkExport(true);$('bk4').onclick=bkPick})}
 // ====================== sauvegarde automatique (6 déc. 2026, demande de Cyril : « que l'appli ait une sauvegarde automatique ») ======================
 // 1) COPIES INTERNES : tout le stockage local (tous les comptes : progression, parcours, courses, préférences), compressé, gardé dans la base
 //    IndexedDB « vct-autobk » (les AB.n dernières) ; prise au lancement si la dernière a plus de 12 h, après chaque sortie enregistrée et avant une restauration.
@@ -10294,7 +10267,7 @@ function abAfterRide(){clearTimeout(AB.tm);AB.tm=setTimeout(async function go(){
 function abBoot(){try{indexedDB.deleteDatabase('vct-video');let n=0;for(const c of CRS.list)if(c.vid||c.pho){delete c.vid;delete c.pho;n++}if(n)localStorage.v3crs=JSON.stringify(CRS.list)}catch(e){}// (19/01/2027) restes des modes vidéo et photos réelles, retirés
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  setTimeout(function go(){if(!abIdle()){setTimeout(go,60000);return}if(Date.now()-abSt().s>12*3600e3)abSnap('au lancement')},25000)}
-async function abRestore(t){try{const r=await abTx('readonly',st=>st.get(t));if(!r)return;const o=JSON.parse(new TextDecoder().decode(await bkGz(new Uint8Array(r.z),true)));castDlgClose();bkAsk(o,'automatique du '+new Date(r.t).toLocaleString('fr-FR'))}catch(e){mod('⚠️ Copie illisible<br><small>'+esc(e.message)+'</small>',[['OK',()=>{}]])}}
+async function abRestore(t){try{const r=await abTx('readonly',st=>st.get(t));if(!r)return;const o=JSON.parse(new TextDecoder().decode(await bkGz(new Uint8Array(r.z),true)));bkDlgClose();bkAsk(o,'automatique du '+new Date(r.t).toLocaleString('fr-FR'))}catch(e){mod('⚠️ Copie illisible<br><small>'+esc(e.message)+'</small>',[['OK',()=>{}]])}}
 function abAgo(t){if(!t)return'jamais';const d=(Date.now()-t)/1000;return d<90?'à l\'instant':d<5400?'il y a '+Math.round(d/60)+' min':d<129600?'il y a '+Math.round(d/3600)+' h':'il y a '+Math.round(d/86400)+' jours'}
 async function abRender(){const e=$('abk');if(!e)return;const s=abSt();let L=[];try{L=await abTx('readonly',st=>st.getAll())}catch(x){}L.sort((a,b)=>b.t-a.t);
  let per=null;try{if(navigator.storage&&navigator.storage.persisted)per=await navigator.storage.persisted()}catch(x){}
@@ -10307,406 +10280,15 @@ async function abRender(){const e=$('abk');if(!e)return;const s=abSt();let L=[];
   +'<div style="margin:8px 0 2px">📂 <b>Dossier</b> : '+(dh?'« '+esc(dh.name)+' » '+(dok?'<span style="color:#7fd18b">✓ autorisé</span>':'<span style="color:#e9a178">🔒 à réautoriser (un toucher au prochain enregistrement)</span>')+' · les '+AB.keep+' derniers fichiers y sont gardés':'Téléchargements (par défaut)')+'</div>'+(window.showDirectoryPicker?'<button id="abdir" style="'+sb+'">📂 '+(dh?'Changer de dossier':'Choisir le dossier')+'</button>'+(dh?'<button id="abdl" style="'+sb+'">⬇ Revenir à Téléchargements</button>':''):'<div style="font-size:12.5px;opacity:.7">Ce navigateur ne permet pas de choisir un dossier.</div>')+'<button id="abfnow" style="'+sb+'">💾 Enregistrer un fichier maintenant</button>'+'<div style="font-size:13px;opacity:.85;margin:4px 0">Dernier fichier : '+abAgo(s.f)+(s.f?' ('+Math.round(s.fn/1024)+' Ko, '+new Date(s.f).toLocaleString('fr-FR')+(s.fw?', '+esc(s.fw):'')+')':'')+(s.fe?' · ⚠️ '+esc(s.fe):'')+'</div>'
   +'<div style="margin:10px 0 4px">📸 <b>Copies internes</b> (les '+AB.n+' dernières, au lancement et après chaque sortie) :</div>'
   +(L.length?L.map(r=>'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #3a342c;padding:6px 0"><div style="flex:1;font-size:13px"><b>'+new Date(r.t).toLocaleString('fr-FR')+'</b> · '+esc(r.why||'')+' · '+Math.round((r.sz||0)/1024)+' Ko<br><small style="opacity:.75">'+(r.info||'').replace(/<br>.*$/,'').replace(/^\d+ catégories? · /,'').replace(/ · \d+ sorties détaillées/,'')+'</small></div><button data-abr="'+r.t+'" style="padding:7px 10px;border-radius:10px;border:1px solid #3a342c;background:#27241f;color:#f4efe6">♻️ Restaurer</button></div>').join(''):'<div style="font-size:13px;opacity:.7">Aucune copie pour l\'instant.</div>')
-  +'<button id="abnow" style="'+castBtn+'padding:9px 12px">📸 Faire une copie maintenant</button>'
+  +'<button id="abnow" style="'+bkBtn+'padding:9px 12px">📸 Faire une copie maintenant</button>'
   +'<div style="font-size:12.5px;opacity:.7">Les copies internes restent dans l\'appli : elles protègent d\'une fausse manœuvre, pas d\'un effacement des données de Chrome. Pour ça, garde les fichiers .vct (dossier choisi ou Téléchargements) ou copie-les ailleurs (Drive…). '+(per===true?'🔒 Stockage protégé par Chrome.':per===false?'⚠️ Stockage non protégé : Chrome peut l\'effacer si l\'appareil manque de place.':'')+'</div>';
  e.querySelectorAll('[data-abm]').forEach(b=>b.onclick=()=>{abSet({m:+b.dataset.abm});abRender()});
  e.querySelectorAll('[data-abr]').forEach(b=>b.onclick=()=>abRestore(+b.dataset.abr));
  if($('abdir'))$('abdir').onclick=abPickDir;if($('abdl'))$('abdl').onclick=abDirReset;$('abfnow').onclick=()=>abFileUi(true);
  $('abnow').onclick=async()=>{$('abnow').textContent='Copie en cours…';await abSnap('à la main');abRender()}}
-// ====================== cast téléphone ⇄ tablette, v2 (27 nov. 2026, demande de Cyril : « affichage identique et interactif, tout piloter depuis la tablette, un code unique et permanent ») ======================
-// Le TÉLÉPHONE fait tout tourner (3D, simulation, interface). La TABLETTE est un écran à distance :
-//  • la 3D arrive en vidéo (WebRTC, canvas.captureStream) ;
-//  • l'interface (HUD, menus, bandeaux, classements…) est COPIÉE en direct dans un cadre de la taille de l'écran du téléphone (miroir du DOM : MutationObserver),
-//    puis agrandie pour remplir la tablette ; les canvas 2D (mini-carte, profil, graphiques) arrivent en images ;
-//  • tout toucher / glisser / pincer / molette / clavier de la tablette est rejoué sur le téléphone (événements pointeur rejoués à la même position) ;
-//  • le home trainer et la ceinture se branchent sur la TABLETTE (Bluetooth) : elle envoie puissance / cadence / cardio, le téléphone renvoie les commandes de résistance.
-// Connexion : un CODE PERMANENT (12 caractères, saisi une fois sur chaque appareil) sert de « salle » sur un relais public (ntfy.sh) : les offres WebRTC y passent
-// CHIFFRÉES (AES-GCM, clé dérivée du code) ; ensuite tout est direct entre les deux appareils. Repli : échange manuel de codes (sans serveur).
-const CASTCFG={ice:[{urls:'stun:stun.l.google.com:19302'}],relay:(()=>{try{return localStorage.v3castrelay||'https://ntfy.sh'}catch(e){return'https://ntfy.sh'}})()};
-var CASTS=(()=>{try{return JSON.parse(localStorage.v3cast||'{}')||{}}catch(e){return{}}})();// {code, role:'host'|'view', auto}
-function castSave(){try{localStorage.v3cast=JSON.stringify(CASTS)}catch(e){}}
-const CAST_AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-function castNewCode(){const a=new Uint8Array(12);crypto.getRandomValues(a);let s='';for(const b of a)s+=CAST_AL[b%CAST_AL.length];return s}
-function castFmt(c){return (c||'').replace(/(.{4})(?=.)/g,'$1-')}
-function castNorm(t){return (t||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function castCodeOk(c){return c.length===12&&[...c].every(x=>CAST_AL.indexOf(x)>=0)}
-function castB64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function castUnb64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-async function castZip(u8,dec){const s=dec?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw'),w=s.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(s.readable).arrayBuffer())}
-// codes manuels (repli sans relais)
-async function castPack(o){const j=JSON.stringify(o);try{return 'VCT2.'+castB64(await castZip(new TextEncoder().encode(j)))}catch(e){return 'VCT1.'+btoa(unescape(encodeURIComponent(j)))}}
-async function castUnpack(t){t=(t||'').replace(/\s+/g,'');const m=t.match(/VCT([12])\.([\w\-+\/=]+)/);if(!m)throw new Error('code non reconnu');
- if(m[1]==='1')return JSON.parse(decodeURIComponent(escape(atob(m[2]))));return JSON.parse(new TextDecoder().decode(await castZip(castUnb64(m[2]),true)))}
-function castIceDone(pc){return new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);ok()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(ok,5000)})}
-// ---- relais : salle dérivée du code, messages chiffrés ----
-async function castKeys(){if(CAST.k&&CAST.kc===CASTS.code)return CAST.k;const c=CASTS.code,en=new TextEncoder(),sb=window.crypto&&crypto.subtle;
- if(!sb)throw new Error('chiffrement indisponible ici (ouvre la version en ligne, en https) : utilise la connexion manuelle');
- const th=new Uint8Array(await sb.digest('SHA-256',en.encode('vct-cast-salle:'+c))),topic='vct'+[...th].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,30);
- const km=await sb.importKey('raw',en.encode(c),'PBKDF2',false,['deriveKey']),key=await sb.deriveKey({name:'PBKDF2',salt:en.encode('vct-cast-cle-v1'),iterations:60000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- CAST.k={topic,key};CAST.kc=c;return CAST.k}
-async function castEnc(o){const{key}=await castKeys(),z=await castZip(new TextEncoder().encode(JSON.stringify(o))),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,z)),u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return castB64(u)}
-async function castDec(s){const{key}=await castKeys(),u=castUnb64(s.trim());return JSON.parse(new TextDecoder().decode(await castZip(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))),true)))}
-async function castPub(txt){const{topic}=await castKeys(),r=await fetch(CASTCFG.relay+'/'+topic,{method:'POST',body:txt});if(!r.ok)throw new Error('relais : '+r.status)}
-async function castSubStart(cb){castSubStop();const{topic}=await castKeys();let warned=false;
- const es=new EventSource(CASTCFG.relay+'/'+topic+'/sse?since=3m');CAST.es=es;
- const h=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&m.message)cb(m.message)}catch(x){}};es.addEventListener('message',h);
- es.onopen=()=>{CAST.relayOk=true;warned=false};es.onerror=()=>{if(!warned){warned=true;castStatus('Relais injoignable (Internet ?) — réessai automatique')}}}
-function castSubStop(){try{CAST.es&&CAST.es.close()}catch(e){}CAST.es=null}
-function castStatus(t){CAST.msg=t;castUiRefresh()}
-// ---- liaison WebRTC ----
-function castClosePc(){clearInterval(CAST.t1);clearInterval(CAST.t2);clearInterval(CAST.t3);clearInterval(CAST.rt);clearTimeout(CAST.rt);try{CAST.ch&&(CAST.ch.onclose=null);CAST.ch&&CAST.ch.close()}catch(e){}try{CAST.pc&&(CAST.pc.onconnectionstatechange=null);CAST.pc&&CAST.pc.close()}catch(e){}CAST.pc=CAST.ch=null;CAST.state='';CM.on&&cmStop()}
-function castMake(){castClosePc();const pc=new RTCPeerConnection({iceServers:CASTCFG.ice});CAST.pc=pc;
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(pc!==CAST.pc)return;CAST.state=s;try{if(CDG.on)CAST.evl=(CAST.evl||[]).concat(Math.round((performance.now()-CDG.t0)/1000)+'s '+(CAST.host?'tél':'tab')+' '+s).slice(-12)}catch(e){}castUiRefresh();if(s==='connected'){castStatus('Connecté');CASTS.auto=CASTS.auto!==false;castSave()}if(s==='failed'||s==='closed'||s==='disconnected')castLost()};return pc}
-function castLost(){if(CAST.lostT)return;CAST.lostT=setTimeout(()=>{CAST.lostT=0;const s=CAST.pc&&CAST.pc.connectionState;if(s==='connected')return;
-  if(CAST.host){CAST.fwd=false;CAST.tw=CAST.th=0;ren.domElement.style.objectFit='';castQApply();conn=false;pw=0;cad=0;CM.on&&cmStop();castStatus('Tablette déconnectée — en attente…')}
-  else if(CAST.view){castStatus('Liaison perdue — reconnexion…');setTimeout(()=>{if(CAST.view&&CAST.retry)CAST.retry()},1500)}},s0());function s0(){return CAST.view?4000:1500}}
-function castStop(quiet){castClosePc();castSubStop();CAST.run=(CAST.run||0)+1;clearTimeout(CAST.lostT);CAST.lostT=0;
- if(CAST.host){CAST.fwd=false;CAST.tw=CAST.th=0;ren.domElement.style.objectFit='';castQApply();if(!quiet){conn=false;pw=0;cad=0}const b=$('casth');if(b)b.remove();castBlack(false)}
- if(CAST.view)castStageKill();
- CAST.host=CAST.view=false;CAST.retry=null;CAST.msg=''}
-function castSend(o){const s=typeof o==='string'?o:JSON.stringify(o),ch=CAST.ch;if(!ch||ch.readyState!=='open')return false;if(CDG.on){CDG.tx.b+=s.length;const bb=ch.bufferedAmount;if(bb>CDG.buf)CDG.buf=bb}
- try{if(s.length<=15000)ch.send(s);else{const id=(CAST.cid=(CAST.cid||0)+1),n=Math.ceil(s.length/15000);for(let i=0;i<n;i++)ch.send(JSON.stringify({t:'ch',id,i,n,s:s.slice(i*15000,(i+1)*15000)}))}return true}catch(e){return false}}
-function castChan(ch){CAST.ch=ch;ch.onopen=()=>{CAST.rx=Date.now();
-  if(CAST.host){CAST.fwd=true;castQApply();IBT=performance.now();castStatus('Tablette connectée');CAST.t1=setInterval(castHostBadge,1500);CAST.t2=setInterval(castHostStats,2000);cmStart()}
-  if(CAST.view){castSend({t:'rs',w:innerWidth,h:innerHeight});CAST.t1=setInterval(castViewSt,125);CAST.t2=setInterval(castViewStats,2000)}};
- ch.onclose=()=>castLost();
- ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(CAST.view){CAST.rq=(CAST.rq||Promise.resolve()).then(()=>castOnMsg(m)).catch(()=>{})}else castOnMsg(m)}}
-async function castOnMsg(m){CAST.rx=Date.now();
- if(m.t==='bk')return bkRecv(m);
- if(m.t==='pg'){castSend({t:'pn',ts:m.ts});return}if(m.t==='pn'){CDG.dc=performance.now()-m.ts;return}
- if(m.t==='dg'){if(CDG.on){CDG.P.push(m.s);if(CDG.P.length>1800)CDG.P.shift();cdgOv()}return}if(m.t==='dgon'){cdgStart(true);return}if(m.t==='dgoff'){cdgStop(true);return}
- if(m.t==='ch'){const q=CAST.chb||(CAST.chb={}),b=q[m.id]||(q[m.id]={n:m.n,p:[],c:0});if(b.p[m.i]===undefined){b.p[m.i]=m.s;b.c++}if(b.c===b.n){delete q[m.id];let j;try{j=JSON.parse(b.p.join(''))}catch(e){return}return castOnMsg(j)}return}
- if(m.t==='z'){let j;try{j=JSON.parse(new TextDecoder().decode(await castZip(castUnb64(m.b),true)))}catch(e){return}return castOnMsg(j)}
- if(CAST.host){
-  if(m.t==='st'){conn=!!m.c;pw=m.p||0;cad=m.k||0;hr=m.h||0;CADOK=!!m.ck;PRNG=m.pr||null;HRBELT=!!m.b;IBT=performance.now();TRW=0;
-   if(m.hn!==undefined&&CAST.hn!==m.hn){CAST.hn=m.hn;const h=$('h1');if(h)h.textContent=m.hn?m.hn+' (via la tablette)':'Home trainer non connecté (tablette)';const b=$('bC');if(b){b.classList.toggle('on',!!m.c);b.textContent=m.c?'Connecté':'Appairer'}}}
-  else if(m.t==='in')ciRun(m);
-  else if(m.t==='rs'){CAST.tw=m.w;CAST.th=m.h;ren.domElement.style.objectFit='contain';castQApply()}
-  else if(m.t==='pickres')ciPicked(m);
- }else if(CAST.view){
-  if(m.t==='cp'){if(cp)wcp(m.a)}else if(m.t==='init')castStageInit(m);else if(m.t==='ui')castStageOps(m.o);else if(m.t==='cv')castStageCanvas(m);else if(m.t==='cm'){CV.cmon=!!m.on;castLayoutRun()}else if(m.t==='pick')castPickFile(m)}}
-// ======== HÔTE (téléphone) : miroir du DOM ========
-const CM={on:false,ids:new WeakMap(),nodes:new Map(),next:1,pk:new Set(),pa:new Map(),pt:new Set(),rm:new Set(),sig:new Map(),al:new WeakMap(),tx:new WeakMap(),val:new WeakMap(),cv:new WeakMap(),mo:null,tm:0,tk:0,q:Promise.resolve(),sz:''};
-const CM_SKIP=new Set(['script','style','link','meta','noscript','iframe','video','audio','object','embed','template']);
-function cmSkip(n){return CM_SKIP.has(n.localName)||n.id==='castd'||n.id==='cdgo'||n.id==='castblk'||n.id==='casth'||n.id==='castv'||n.id==='castcss'}
-function cmId(n){let i=CM.ids.get(n);if(!i){i=CM.next++;CM.ids.set(n,i)}CM.nodes.set(i,n);return i}
-function cmAttrs(n){const a={};for(const at of n.attributes){const k=at.name;if(k.length>2&&k[0]==='o'&&k[1]==='n')continue;a[k]=at.value}return a}
-function cmSer(n){
- if(n.nodeType===3){if(!CM.dry)CM.tx.set(n,n.data);return{i:cmId(n),v:n.data}}
- if(n.nodeType!==1||cmSkip(n))return null;
- const o={i:cmId(n),n:n.localName};if(n.namespaceURI!=='http://www.w3.org/1999/xhtml')o.ns=n.namespaceURI;
- o.a=cmAttrs(n);const t=o.n;if(!CM.dry)CM.al.set(n,Object.assign({},o.a));
- if(n===ren.domElement){o.n='div';o.gl=1;delete o.a.width;delete o.a.height;return o}
- if(t==='canvas'){o.cv=1;if(!CM.dry)CM.cv.delete(n);return o}
- const c=[];for(const k of n.childNodes){const s=cmSer(k);if(s)c.push(s)}if(c.length)o.c=c;
- if(t==='input'||t==='textarea'||t==='select'){o.p={v:n.value,c:n.checked};if(!CM.dry)CM.val.set(n,n.value+'|'+n.checked)}
- return o}
-// un attribut ou un texte modifié sous un parent change ce que le miroir contient : la signature mémorisée de ses ancêtres n'est plus valable
-function cmDirty(n){for(let q=n.parentNode;q;q=q.parentNode){const i=CM.ids.get(q);if(i)CM.sig.delete(i)}}
-function cmSend(m){CM.q=CM.q.then(async()=>{let s=JSON.stringify(m);if(s.length>3000)s=JSON.stringify({t:'z',b:castB64(await castZip(new TextEncoder().encode(s)))});castSend(s)}).catch(()=>{})}
-function cmForget(n){if(n.nodeType!==1&&n.nodeType!==3)return;const i=CM.ids.get(n);if(i&&!n.isConnected)CM.nodes.delete(i);for(const k of n.childNodes||[])cmForget(k)}
-function cmInit(){CM.ids=new WeakMap();CM.nodes=new Map();CM.next=1;CM.sig.clear();CM.al=new WeakMap();CM.tx=new WeakMap();CM.val=new WeakMap();CM.cv=new WeakMap();CM.pk.clear();CM.pa.clear();CM.pt.clear();CM.rm.clear();
- const h=document.documentElement,b=document.body,css=[...document.querySelectorAll('style')].map(s=>s.textContent);
- cmSend({t:'init',vw:h.clientWidth,vh:h.clientHeight,h:{i:cmId(h),a:cmAttrs(h)},b:cmSer(b),css});CM.sz=h.clientWidth+'x'+h.clientHeight;CM.cmon=!!(typeof CMP!=='undefined'&&CMP.on);cmSend({t:'cm',on:CM.cmon})}
-function cmStart(){if(CM.on)return;CM.on=true;
- if(!CM.pc0){CM.pc0=Element.prototype.setPointerCapture;CM.rc0=Element.prototype.releasePointerCapture;
-  Element.prototype.setPointerCapture=function(id){try{CM.pc0.call(this,id)}catch(e){}};Element.prototype.releasePointerCapture=function(id){try{CM.rc0.call(this,id)}catch(e){}}}
- if(!CM.ck0){CM.ck0=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'&&CI.act&&CAST.fwd){const id='p'+(++CI.pn);CI.pk.set(id,this);castSend({t:'pick',id,acc:this.accept||'',mul:!!this.multiple});return}return CM.ck0.call(this)}}// choix de fichier demandé par un toucher de la tablette : le sélecteur s'ouvre sur la tablette// pointeurs rejoués : pas de capture réelle
- CM.mo=new MutationObserver(rs=>{const hd=document.head;for(const r of rs){const t=r.target;if(hd&&hd.contains(t))continue;
-   if(r.type==='childList'){CM.pk.add(t);for(const n of r.removedNodes)CM.rm.add(n)}
-   else if(r.type==='attributes'){let s=CM.pa.get(t);if(!s)CM.pa.set(t,s=new Set());s.add(r.attributeName)}
-   else CM.pt.add(t)}
-  if(!CM.tm)CM.tm=setTimeout(cmFlush,100)});
- CM.mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
- cmInit();CM.tk=setInterval(cmTick,125)}
-function cmStop(){if(!CM.on)return;CM.on=false;if(CM.ck0){HTMLInputElement.prototype.click=CM.ck0;CM.ck0=null}try{CM.mo.disconnect()}catch(e){}clearTimeout(CM.tm);CM.tm=0;clearInterval(CM.tk);
- if(CM.pc0){Element.prototype.setPointerCapture=CM.pc0;Element.prototype.releasePointerCapture=CM.rc0;CM.pc0=null}}
-function cmFlush(){CM.tm=0;if(!CM.on)return;if(CAST.ch&&CAST.ch.bufferedAmount>3e6){CM.tm=setTimeout(cmFlush,200);return}
- for(const n of CM.rm)cmForget(n);CM.rm.clear();
- let K=[...CM.pk].filter(n=>n.isConnected&&CM.ids.has(n));CM.pk.clear();K=K.filter(n=>!K.some(p=>p!==n&&p.contains(n)));
- const o=[],K2=[],inK=n=>K2.some(p=>p!==n&&p.contains(n));// seuls les parents réellement renvoyés recouvrent leurs descendants
- for(const p of K){// 1) essai à blanc (aucune mémorisation), 2) envoi seulement si le contenu a changé
-  CM.dry=true;let c=[];for(const k of p.childNodes){const s=cmSer(k);if(s)c.push(s)}CM.dry=false;const sg=JSON.stringify(c),id=CM.ids.get(p);if(CM.sig.get(id)===sg)continue;CM.sig.set(id,sg);K2.push(p);c=[];for(const k of p.childNodes){const s=cmSer(k);if(s)c.push(s)}for(const d of p.querySelectorAll('*')){const di=CM.ids.get(d);if(di)CM.sig.delete(di)}o.push({k:'k',id,c})}
- for(const[n,names]of CM.pa){if(!n.isConnected||!CM.ids.has(n)||inK(n))continue;let last=CM.al.get(n);if(!last)CM.al.set(n,last={});const d={};let any=false;
-  for(const k of names){if(k.length>2&&k[0]==='o'&&k[1]==='n')continue;const v=n.getAttribute(k);if(last[k]!==v){last[k]=v;d[k]=v;any=true}}if(any){o.push({k:'a',id:CM.ids.get(n),a:d});cmDirty(n)}}
- CM.pa.clear();
- for(const n of CM.pt){if(!n.isConnected||!CM.ids.has(n)||inK(n))continue;if(CM.tx.get(n)===n.data)continue;CM.tx.set(n,n.data);o.push({k:'t',id:CM.ids.get(n),v:n.data});cmDirty(n)}CM.pt.clear();
- if(o.length)cmSend({t:'ui',o})}
-function cmTick(){if(!CM.on||!CAST.ch||CAST.ch.readyState!=='open')return;
- const cmo=!!(typeof CMP!=='undefined'&&CMP.on);if(cmo!==CM.cmon){CM.cmon=cmo;cmSend({t:'cm',on:cmo})}
- for(const e of document.querySelectorAll('input,textarea,select')){if(!CM.ids.has(e))continue;const v=e.value+'|'+e.checked;if(CM.val.get(e)!==v){CM.val.set(e,v);cmSend({t:'ui',o:[{k:'v',id:CM.ids.get(e),v:e.value,c:e.checked}]})}}
- if(CAST.ch.bufferedAmount>1.5e6)return;const now=performance.now();
- for(const c of document.querySelectorAll('canvas')){if(c===ren.domElement||!CM.ids.has(c))continue;let st=CM.cv.get(c);if(!st)CM.cv.set(c,st={t:0,iv:250,last:''});if(now<st.t)continue;
-  const r=c.getBoundingClientRect();if(r.width<2||r.height<2||c.width<2||c.height<2){st.t=now+400;continue}
-  const t0=performance.now();let u='';try{u=c.closest('#c3d')?c.toDataURL('image/jpeg',.6):c.toDataURL('image/png')}catch(e){st.t=now+2000;continue}
-  st.iv=Math.max(250,(performance.now()-t0)*8)*(typeof fA!=='undefined'&&fA>45?3:1);st.t=now+st.iv;if(u===st.last)continue;st.last=u;if(CDG.on)CDG.tx.cv+=u.length;cmSend({t:'cv',id:CM.ids.get(c),u,w:c.width,h:c.height})}}
-// ---- événements rejoués sur le téléphone ----
-const CI={act:false,pk:new Map(),pn:0};
-// la tablette met l'interface à SA taille : un toucher est donc repéré par l'élément touché (id du miroir) et la position DANS cet élément (fx, fy en fraction), jamais par des pixels
-function ciRun(m){try{const e=m.e;
- if(e==='input'||e==='change'){const n=CM.nodes.get(m.id);if(!n)return;if(n.type==='checkbox'||n.type==='radio')n.checked=!!m.c;else n.value=m.v;CM.val.set(n,n.value+'|'+n.checked);n.dispatchEvent(new Event(e,{bubbles:true}));return}
- if(e==='keydown'||e==='keyup'){const t=document.activeElement&&document.activeElement!==document.body?document.activeElement:document;t.dispatchEvent(new KeyboardEvent(e,{key:m.key,code:m.code,ctrlKey:!!m.ctrl,shiftKey:!!m.shift,altKey:!!m.alt,metaKey:!!m.meta,bubbles:true,cancelable:true}));return}
- const tg=CM.nodes.get(m.id);if(!tg||!tg.isConnected)return;const r=tg.getBoundingClientRect(),x=r.left+(m.fx||0)*r.width,y=r.top+(m.fy||0)*r.height;
- const base={bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,screenX:x,screenY:y,view:window};let ev;
- if(e.startsWith('pointer'))ev=new PointerEvent(e,Object.assign(base,{pointerId:m.pid,pointerType:m.pt||'touch',isPrimary:m.ip!==false,button:m.b||0,buttons:m.bs||0,pressure:m.p||0,width:1,height:1}));
- else if(e==='wheel')ev=new WheelEvent('wheel',Object.assign(base,{deltaX:m.dx,deltaY:m.dy,deltaMode:m.dm||0}));
- else ev=new MouseEvent(e,Object.assign(base,{button:m.b||0,detail:m.d||1}));
- CI.act=true;try{tg.dispatchEvent(ev)}finally{CI.act=false}}catch(er){console.warn('cast : événement rejoué',er)}}
-function ciPicked(m){const inp=CI.pk.get(m.id);if(!inp)return;CI.pk.delete(m.id);try{const dt=new DataTransfer();for(const f of m.files||[])dt.items.add(new File([castUnb64(f.b)],f.n,{type:f.ty||''}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){console.warn('cast : fichier',e)}}
-// ======== HÔTE : connexion ========
-async function castHostAccept(sdp){const pc=castMake();CAST.host=true;pc.ondatachannel=e=>castChan(e.channel);
- const st=ren.domElement.captureStream(),tr=st.getVideoTracks()[0];/* sans plafond : captureStream(30) jette toute image arrivée moins de 33 ms après la précédente (3D irrégulière → 21-25 images/s mesurées) ; le 30/s est imposé à l'encodeur */try{tr.contentHint='motion'}catch(e){}
- await pc.setRemoteDescription({type:'offer',sdp});
- const tc=pc.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind==='video');if(!tc)throw new Error('offre sans vidéo');tc.direction='sendonly';await tc.sender.replaceTrack(tr);
- CAST.snd=tc.sender;CAST.trk=tr;await castSendApply();
- await pc.setLocalDescription(await pc.createAnswer());await castIceDone(pc);return pc.localDescription.sdp}
-async function castHostListen(){
- if(!CASTS.code)return castPanel();
- CASTS.role='host';castSave();
- if(CAST.view)castStop(true);
- CAST.host=true;CAST.seen=CAST.seen||new Set();
- try{await castKeys()}catch(e){castStatus(e.message);return}
- castStatus('En attente de la tablette… (même code sur la tablette)');castHostBadge();
- await castSubStart(async txt=>{let o;try{o=await castDec(txt)}catch(e){return}
-  if(o.k!=='offer'||CAST.seen.has(o.s)||Math.abs(Date.now()-o.t)>300000)return;
-  if(CAST.pc&&CAST.state==='connected'&&Date.now()-(CAST.rx||0)<4000)return;// liaison saine : on ne la remplace pas
-  CAST.seen.add(o.s);
-  try{castStatus('Offre reçue : connexion…');const sdp=await castHostAccept(o.sdp);await castPub(await castEnc({k:'answer',s:o.s,t:Date.now(),sdp}))}catch(e){castStatus('Erreur : '+e.message)}})}
-function castHostBadge(){if(!CAST.host)return;let b=$('casth');if(!b){b=document.createElement('div');b.id='casth';b.style.cssText='position:fixed;left:8px;top:8px;z-index:9000;padding:4px 10px;border-radius:14px;background:rgba(15,14,13,.75);color:#f0cf73;font:12px system-ui;pointer-events:auto';b.onclick=()=>castPanel();document.body.append(b)}
- b.textContent='📡 '+({connected:'tablette connectée',connecting:'connexion…',new:'en attente',failed:'échec',disconnected:'coupé'}[CAST.state]||'en attente de la tablette')+(CAST.fps?' · '+CAST.fps:'')}
-async function castHostStats(){try{const sd=CAST.pc.getSenders().find(s=>s.track&&s.track.kind==='video');if(!sd)return;(await sd.getStats()).forEach(x=>{if(x.type==='outbound-rtp'&&x.kind==='video'&&x.framesPerSecond!=null)CAST.fps=Math.round(x.framesPerSecond)+' img/s '+(x.frameWidth||'')+'×'+(x.frameHeight||'')})}catch(e){}}
-// ======== TABLETTE (écran à distance) ========
-var CV={nodes:new Map(),id:new WeakMap(),vw:0,vh:0};
-function castViewSt(){const h=$('h1');castSend({t:'st',c:conn?1:0,p:Math.round(pw),k:Math.round(cad),h:hr|0,ck:CADOK?1:0,cp:cp?1:0,pr:PRNG,b:HRBELT?1:0,hn:conn&&h?h.textContent:''})}
-async function castViewerConnect(){
- if(!CASTS.code)return castPanel();
- CASTS.role='view';castSave();
- if(CAST.host)castStop(true);
- try{if(typeof IN!=='undefined'&&IN.on)introEnd()}catch(e){}
- castClosePc();CAST.view=true;CAST.run=(CAST.run||0)+1;const my=CAST.run;castStageBuild();
- try{await castKeys()}catch(e){castStatus(e.message);return}
- const attempt=async()=>{if(CAST.run!==my||!CAST.view)return;
-  try{castStatus('Recherche du téléphone…');const pc=castMake();castCodecPref(pc.addTransceiver('video',{direction:'recvonly'}));castChan(pc.createDataChannel('vct'));
-   pc.ontrack=e=>{const v=$('castvv');if(v){v.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);v.play().catch(()=>{})}};
-   await pc.setLocalDescription(await pc.createOffer());await castIceDone(pc);if(CAST.run!==my||pc!==CAST.pc)return;
-   const sid=Math.random().toString(16).slice(2,10);CAST.sid=sid;const msg=await castEnc({k:'offer',s:sid,t:Date.now(),sdp:pc.localDescription.sdp});
-   const pub=()=>castPub(msg).catch(e=>castStatus('Relais injoignable : '+e.message+' — vérifie Internet'));await pub();
-   await castSubStart(async txt=>{try{const o=await castDec(txt);if(o.k==='answer'&&o.s===CAST.sid&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription({type:'answer',sdp:o.sdp});castStatus('Connexion…')}}catch(e){}});
-   let n=0;const sch=[10000,20000,40000,60000],again=()=>{if(CAST.run!==my||pc!==CAST.pc||pc.signalingState!=='have-local-offer')return;
-    if(n>=sch.length){castStatus('Téléphone introuvable : ouvre l\'appli sur le téléphone, Réglages → Cast → « Téléphone », même code. Puis touche Réessayer.');return}
-    CAST.rt=setTimeout(()=>{if(CAST.run!==my||pc!==CAST.pc||pc.signalingState!=='have-local-offer')return;pub();again()},sch[n++])};again()
-  }catch(e){castStatus('Erreur : '+e.message)}};
- CAST.retry=attempt;attempt()}
-function castStageBuild(){castStageKill();const o=document.createElement('div');o.id='castv';o.style.cssText='position:fixed;inset:0;z-index:99990;background:#000;color:#f4efe6;font-family:system-ui,sans-serif;overflow:hidden;touch-action:manipulation';
- o.innerHTML='<div id="castst" style="position:absolute;left:0;top:0;transform-origin:0 0;display:none"><video id="castvv" autoplay playsinline muted style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;background:#000"></video><iframe id="castif" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent"></iframe></div>'
-  +'<div id="castw" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px"><div><div style="font-size:42px">📡</div><div id="castwm" style="margin:10px 0;opacity:.9">Connexion…</div><div style="opacity:.6;font-size:13px">Code '+castFmt(CASTS.code||'')+'</div><button id="castwr" style="'+castBtn+'width:auto;display:inline-block;margin-top:14px">↻ Réessayer</button> <button id="castwx" style="'+castBtn+'width:auto;display:inline-block">✕ Quitter</button></div></div>'
-  +'<button id="castgb" style="position:absolute;left:4px;top:50%;margin-top:-17px;z-index:5;width:34px;height:34px;border-radius:17px;border:0;background:rgba(15,14,13,.55);color:#f4efe6;font-size:16px;opacity:.5">⚙</button>'
-  +'<div id="castgp" style="position:absolute;left:44px;top:50%;transform:translateY(-50%);z-index:5;display:none;padding:8px;border-radius:12px;background:rgba(15,14,13,.92);min-width:210px"><button id="castb1" style="'+castBtn+'margin:4px 0">🚴 Home trainer</button><button id="castb2" style="'+castBtn+'margin:4px 0">❤️ Cardio</button><button id="castb3" style="'+castBtn+'margin:4px 0">↻ Reconnecter</button><button id="castb5" style="'+castBtn+'margin:4px 0">📲 Envoyer ma progression au téléphone</button><button id="castb6" style="'+castBtn+'margin:4px 0">📊 Diagnostic du streaming</button><button id="castb7" style="'+castBtn+'margin:4px 0">🎞️ Codec : '+({auto:'Auto',h264:'H264',vp9:'VP9',vp8:'VP8'}[SET.castCodec||'auto'])+' (toucher = changer)</button><button id="castb4" style="'+castBtn+'margin:4px 0">✕ Quitter le cast</button><div id="castvs" style="font-size:11px;opacity:.7;margin-top:4px"></div></div>';
- document.body.append(o);document.body.classList.add('castv');
- if(!$('castcss')){const st=document.createElement('style');st.id='castcss';st.textContent='body.castv #res,body.castv #toast{z-index:999999}';document.head.append(st)}
- $('castgb').onclick=()=>{const p=$('castgp');p.style.display=p.style.display==='none'?'block':'none'};
- $('castb5').onclick=()=>{$('castgp').style.display='none';bkPanel()};$('castb6').onclick=()=>{$('castgp').style.display='none';cdgPanel()};$('castb7').onclick=()=>{const o=['auto','h264','vp9','vp8'],n=o[(o.indexOf(SET.castCodec||'auto')+1)%4];SET.castCodec=n;ssave();$('castb7').textContent='🎞️ Codec : '+n.toUpperCase()+' — reconnexion…';$('castgp').style.display='none';setTimeout(()=>{CAST.retry&&CAST.retry()},300)};$('castb1').onclick=connect;$('castb2').onclick=connectHR;$('castb3').onclick=()=>{$('castgp').style.display='none';CAST.retry&&CAST.retry()};$('castb4').onclick=$('castwx').onclick=()=>{castStop();CASTS.auto=CASTS.auto;castSave()};$('castwr').onclick=()=>CAST.retry&&CAST.retry();
- addEventListener('resize',castStageFit);try{fsEnter()}catch(e){}}
-function castStageKill(){const v=$('castv');if(v)v.remove();document.body.classList.remove('castv');removeEventListener('resize',castStageFit);CV.nodes=new Map();CV.id=new WeakMap();CV.vw=CV.vh=0}
-function castUiRefresh(){const m=$('castwm');if(m&&CAST.msg)m.textContent=CAST.msg;const s=$('castvs');if(s)s.textContent=(CAST.msg||'')+(CAST.vst?' · '+CAST.vst:'');if(CAST.host)castHostBadge();if($('castd')&&$('castd').style.display!=='none'&&CAST.pnl)castPanelDraw()}
-function castStageFit(){const st=$('castst');if(!st)return;st.style.width=innerWidth+'px';st.style.height=innerHeight+'px';st.style.transform='';st.style.left=st.style.top='0px';castSend({t:'rs',w:innerWidth,h:innerHeight});castLayoutRun()}
-// mise en page propre à la tablette : les deux fonctions qui placent des panneaux par calcul (uiLayout, fitScr) tournent DANS le miroir, à la taille de la tablette
-function castLayoutInit(w){try{w.CMP={on:!!CV.cmon};w.$=id=>w.document.getElementById(id);w.eval('var uiFree='+uiFree.toString()+';uiFree.k={};var uiLayout='+uiLayout.toString()+';var fitScr='+fitScr.toString()+';')}catch(e){console.warn('cast : mise en page',e)}}
-function castLayoutRun(){const f=$('castif'),w=f&&f.contentWindow;if(!w||!w.uiLayout)return;try{w.CMP.on=!!CV.cmon;w.uiLayout();w.fitScr()}catch(e){}}
-function castPickFile(m){const i=document.createElement('input');i.type='file';if(m.acc)i.accept=m.acc;i.multiple=!!m.mul;i.onchange=async()=>{const fs=[];for(const f of i.files){if(f.size>8e6)continue;fs.push({n:f.name,ty:f.type,b:castB64(new Uint8Array(await f.arrayBuffer()))})}castSend({t:'pickres',id:m.id,files:fs})};i.click()}
-function castStageInit(m){const f=$('castif');if(!f)return;CV.nodes=new Map();CV.id=new WeakMap();CV.vw=m.vw;CV.vh=m.vh;
- const css=(m.css||[]).map(c=>'<style>'+c.replace(/<\/style/gi,'<\\/style')+'</style>').join('')+'<style>html,body{background:transparent!important}</style>';
- f.onload=()=>{const d=f.contentDocument;try{for(const k in m.h.a)d.documentElement.setAttribute(k,m.h.a[k])}catch(e){}CV.nodes.set(m.h.i,d.documentElement);CV.id.set(d.documentElement,m.h.i);
-  for(const k in m.b.a)try{d.body.setAttribute(k,m.b.a[k])}catch(e){}CV.nodes.set(m.b.i,d.body);CV.id.set(d.body,m.b.i);
-  for(const c of m.b.c||[]){const n=castMk(d,c);if(n)d.body.append(n)}castFixSel(d.body);castBind(d);castLayoutInit(f.contentWindow);
-  $('castst').style.display='block';$('castw').style.display='none';castStageFit();clearInterval(CV.lt2);CV.lt2=setInterval(castLayoutRun,500)};
- f.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+css+'</head><body></body></html>'}
-function castMk(d,o){if(o.n===undefined){const t=d.createTextNode(o.v);CV.nodes.set(o.i,t);CV.id.set(t,o.i);return t}
- let e;try{e=o.ns?d.createElementNS(o.ns,o.n):d.createElement(o.n)}catch(x){return null}
- for(const k in o.a){try{e.setAttribute(k,o.a[k])}catch(x){}}
- CV.nodes.set(o.i,e);CV.id.set(e,o.i);
- for(const c of o.c||[]){const n=castMk(d,c);if(n)e.append(n)}
- if(o.p){if(e.localName==='select'){e.value=o.p.v}else{e.value=o.p.v;if('checked' in e)e.checked=o.p.c}}
- return e}
-function castFixSel(root){root.querySelectorAll&&root.querySelectorAll('select').forEach(s=>{})}
-function castFree(n){const i=CV.id.get(n);if(i)CV.nodes.delete(i);for(const k of n.childNodes||[])castFree(k)}
-function castStageOps(os){const d=$('castif')&&$('castif').contentDocument;if(!d)return;
- for(const o of os){const n=CV.nodes.get(o.id);if(!n)continue;
-  if(o.k==='k'){const old=[...n.childNodes];old.forEach(castFree);const nn=[];for(const c of o.c){const x=castMk(d,c);if(x)nn.push(x)}n.replaceChildren(...nn)}
-  else if(o.k==='a'){for(const k in o.a){try{if(o.a[k]===null)n.removeAttribute(k);else n.setAttribute(k,o.a[k])}catch(x){}}}
-  else if(o.k==='t'){n.data=o.v}
-  else if(o.k==='v'){if(d.activeElement!==n){if(n.type==='checkbox'||n.type==='radio')n.checked=!!o.c;else n.value=o.v}}}
- clearTimeout(CV.lt);CV.lt=setTimeout(castLayoutRun,30)}
-function castStageCanvas(m){const d=$('castif')&&$('castif').contentDocument;const c=d&&CV.nodes.get(m.id);if(!c||c.localName!=='canvas')return;const im=new Image();im.onload=()=>{try{if(c.width!==m.w)c.width=m.w;if(c.height!==m.h)c.height=m.h;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0)}catch(e){}};im.src=m.u}
-// événements de la tablette → téléphone (repérés par élément du miroir, pas par pixels)
-function castBind(d){const send=o=>castSend(Object.assign({t:'in'},o));let pend={},raf=0;const CVP={};
- const flush=()=>{raf=0;const p=pend;pend={};for(const k in p)send(p[k])};
- const loc=t=>t&&t.closest&&t.closest('#bC,#bHR');// Bluetooth : toujours sur la tablette
- const nodeOf=t=>{let n=t;while(n&&!CV.id.has(n))n=n.parentNode;return n&&n.nodeType===1?n:null};
- const at=(e,n)=>{const r=n.getBoundingClientRect();return{id:CV.id.get(n),fx:r.width?(e.clientX-r.left)/r.width:0,fy:r.height?(e.clientY-r.top)/r.height:0}};
- const P=(e,n)=>Object.assign({e:e.type,pid:e.pointerId,pt:e.pointerType,b:e.button,bs:e.buttons,p:e.pressure,ip:e.isPrimary},at(e,n));
- d.addEventListener('pointerdown',e=>{if(loc(e.target))return;const n=nodeOf(e.target);if(!n)return;CVP[e.pointerId]=n;if(raf){cancelAnimationFrame(raf);flush()}send(P(e,n))},true);
- for(const ty of ['pointerup','pointercancel'])d.addEventListener(ty,e=>{const n=CVP[e.pointerId];if(!n)return;delete CVP[e.pointerId];if(raf){cancelAnimationFrame(raf);flush()}send(P(e,n))},true);
- d.addEventListener('pointermove',e=>{const n=CVP[e.pointerId]||(e.buttons?nodeOf(e.target):null);if(!n||!(e.buttons||CVP[e.pointerId]))return;pend['m'+e.pointerId]=P(e,n);if(!raf)raf=requestAnimationFrame(flush)},true);
- d.addEventListener('click',e=>{const l=loc(e.target);if(l){e.preventDefault();if(l.id==='bC')connect();else connectHR();return}if(e.target.closest&&e.target.closest('a'))e.preventDefault();const n=nodeOf(e.target);if(!n)return;if(raf){cancelAnimationFrame(raf);flush()}send(Object.assign({e:'click',b:e.button,d:e.detail},at(e,n)))},true);
- d.addEventListener('dblclick',e=>{if(loc(e.target))return;const n=nodeOf(e.target);if(n)send(Object.assign({e:'dblclick',b:e.button,d:2},at(e,n)))},true);
- d.addEventListener('wheel',e=>{if(loc(e.target))return;const n=nodeOf(e.target);if(!n)return;e.preventDefault();send(Object.assign({e:'wheel',dx:e.deltaX,dy:e.deltaY,dm:e.deltaMode},at(e,n)))},{capture:true,passive:false});
- d.addEventListener('submit',e=>e.preventDefault(),true);
- for(const ty of ['input','change'])d.addEventListener(ty,e=>{const el=e.target,id=CV.id.get(el);if(!id||loc(el))return;send({e:ty,id,v:el.value,c:!!el.checked})},true);
- for(const ty of ['keydown','keyup'])d.addEventListener(ty,e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;send({e:ty,key:e.key,code:e.code,ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,meta:e.metaKey})},true);
- if(!castBind.k){castBind.k=1;addEventListener('keydown',e=>{if(e.key==='Escape'&&CAST.view)$('castgp')&&($('castgp').style.display='block')})}}
-async function castViewStats(){try{if(!CAST.pc)return;const r=await CAST.pc.getStats();let fps=0,w=0,h=0,jb=0,cid='';const cs={};r.forEach(x=>{if(x.type==='codec')cs[x.id]=x.mimeType});
- r.forEach(x=>{if(x.type==='inbound-rtp'&&x.kind==='video'){fps=Math.round(x.framesPerSecond||0);w=x.frameWidth;h=x.frameHeight;if(x.jitterBufferEmittedCount)jb=Math.round(x.jitterBufferDelay/x.jitterBufferEmittedCount*1000);cid=x.codecId}});
- CAST.vst=fps+' img/s · '+w+'×'+h+' · '+(cs[cid]||'').replace('video/','')+' · tampon '+jb+' ms';castUiRefresh()}catch(e){}}
-// ======== diagnostic du streaming (cast) ========
-/* Mesure une fois par seconde, des deux côtés : téléphone (3D dessinée, encodage, débit, limites WebRTC, JS occupé, miroir) et tablette (décodage, images affichées, gels, tampon), + réseau (RTT, pertes, canal de données). Chaque côté envoie ses mesures à l'autre ; le rapport range les causes. Seuils = ordres de grandeur (HYPOTHÈSES). */
-const CDG={on:false,rzl:[],S:[],P:[],prev:{},t0:0,tl:0,tm:null,dc:0,buf:0,lt:{n:0,ms:0,mx:0},lf:{n:0,mx:0,last:0,slow:0},tx:{b:0,cv:0,n:0},rv:{n:0,mx:0,last:0,s50:0,s100:0},rvOn:false,po:null,ov:null,rep:''};
-function cdgFrame(){if(!CDG.on)return;const t=performance.now(),L=CDG.lf;if(L.last){const d=t-L.last;L.n++;if(d>L.mx)L.mx=d;if(d>50)L.slow++}L.last=t}
-function cdgRvf(){const v=$('castvv');if(!v||!v.requestVideoFrameCallback||CDG.rvOn)return;CDG.rvOn=true;const f=(now)=>{if(!CDG.on){CDG.rvOn=false;return}const R=CDG.rv;if(R.last){const d=now-R.last;R.n++;if(d>R.mx)R.mx=d;if(d>50)R.s50++;if(d>100)R.s100++}R.last=now;v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
-function cdgStart(remote){if(CDG.on)return;Object.assign(CDG,{on:true,rzl:[],S:[],P:[],prev:{},t0:performance.now(),tl:performance.now(),dc:0,buf:0,rep:''});CDG.lt={n:0,ms:0,mx:0};CDG.lf={n:0,mx:0,last:0,slow:0};CDG.tx={b:0,cv:0,n:0};CDG.rv={n:0,mx:0,last:0,s50:0,s100:0};
- try{CDG.po=new PerformanceObserver(l=>{for(const e of l.getEntries()){CDG.lt.n++;CDG.lt.ms+=e.duration;if(e.duration>CDG.lt.mx)CDG.lt.mx=e.duration}});CDG.po.observe({entryTypes:['longtask']})}catch(e){CDG.po=null}
- clearInterval(CDG.tm);CDG.tm=setInterval(cdgTick,1000);if(CAST.view)cdgRvf();
- if(!CDG.ov){const o=document.createElement('div');o.id='cdgo';o.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:999990;padding:4px 10px;border-radius:12px;background:rgba(15,14,13,.82);color:#f0cf73;font:11px/1.35 monospace;max-width:96vw;text-align:center;white-space:pre-wrap';o.onclick=()=>cdgPanel();document.body.append(o);CDG.ov=o}
- CDG.ov.textContent='📊 mesure du streaming… (toucher = rapport)';if(!remote)castSend({t:'dgon'})}
-function cdgStop(remote){if(!CDG.on)return;CDG.on=false;clearInterval(CDG.tm);if(CDG.po){try{CDG.po.disconnect()}catch(e){}CDG.po=null}if(CDG.ov){CDG.ov.remove();CDG.ov=null}if(!remote)castSend({t:'dgoff'});CDG.rep=cdgReport()}
-const cdgAv=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,cdgQ=(a,p)=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(p*b.length))]};
-async function cdgTick(){if(!CDG.on)return;const pc=CAST.pc;if(!pc)return;const now=performance.now(),dt=Math.max(.3,(now-CDG.tl)/1000);CDG.tl=now;
- const s={t:Math.round((now-CDG.t0)/1000)},P=CDG.prev,dl=(k,v)=>{v=v||0;let d=v-(P[k]||0);P[k]=v;if(d<0){d=0;s.rst=1}return d};
- let rep;try{rep=await pc.getStats()}catch(e){return}
- let pair=null;const cand={},cdc={};rep.forEach(x=>{if(x.type==='local-candidate'||x.type==='remote-candidate')cand[x.id]=x;else if(x.type==='codec')cdc[x.id]=x.mimeType});
- rep.forEach(x=>{if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded'&&(!pair||(x.bytesSent||0)+(x.bytesReceived||0)>(pair.bytesSent||0)+(pair.bytesReceived||0)))pair=x});
- if(pair){s.rtt=Math.round((pair.currentRoundTripTime||0)*1000);s.av=Math.round((pair.availableOutgoingBitrate||0)/1000);const lc=cand[pair.localCandidateId],rc=cand[pair.remoteCandidateId];s.ct=(lc?lc.candidateType:'?')+'/'+(rc?rc.candidateType:'?');if(lc&&lc.networkType)s.nt=lc.networkType}
- rep.forEach(x=>{
-  if(x.type==='media-source'&&x.kind==='video'){s.cs=Math.round(dl('cf',x.frames)/dt*10)/10}
-  else if(x.type==='outbound-rtp'&&x.kind==='video'){const fe=dl('fe',x.framesEncoded),te=dl('te',x.totalEncodeTime);s.fe=Math.round(fe/dt*10)/10;s.enc=fe>0?Math.round(te/fe*1000*10)/10:0;s.kb=Math.round(dl('bs',x.bytesSent)*8/1000/dt);s.w=x.frameWidth;s.h=x.frameHeight;s.lim=x.qualityLimitationReason||'none';const d=x.qualityLimitationDurations||{};s.lc=Math.round(dl('lc',d.cpu)*10)/10;s.lb=Math.round(dl('lb',d.bandwidth)*10)/10;s.nk=dl('nk',x.nackCount);s.pl=dl('pl',x.pliCount);s.rx=dl('rx',x.retransmittedPacketsSent);s.tg=Math.round((x.targetBitrate||0)/1000);s.impl=x.encoderImplementation||'';s.vr=VCT_VER;s.rz=CDG.rzl.slice(-12);s.ev=(CAST.evl||[]).slice(-12);s.cd=(cdc[x.codecId]||'').replace('video/','')}
-  else if(x.type==='remote-inbound-rtp'&&x.kind==='video'){s.lo=dl('rl',x.packetsLost);s.jt=Math.round((x.jitter||0)*1000)}
-  else if(x.type==='inbound-rtp'&&x.kind==='video'){const fd=dl('fd',x.framesDecoded),td=dl('td',x.totalDecodeTime),jb=dl('jb',x.jitterBufferDelay),je=dl('je',x.jitterBufferEmittedCount);s.fd=Math.round(fd/dt*10)/10;s.dec=fd>0?Math.round(td/fd*1000*10)/10:0;s.dr=dl('dr',x.framesDropped);s.fz=dl('fz',x.freezeCount);s.fzd=Math.round(dl('fzd',x.totalFreezesDuration)*100)/100;s.jb=je>0?Math.round(jb/je*1000):0;s.lo=dl('lo',x.packetsLost);s.rcv=dl('pr',x.packetsReceived);s.kb=Math.round(dl('br',x.bytesReceived)*8/1000/dt);s.w=x.frameWidth;s.h=x.frameHeight;s.jt=Math.round((x.jitter||0)*1000);s.nk=dl('nk',x.nackCount);s.pl=dl('pl',x.pliCount);s.impl=x.decoderImplementation||'';s.cd=(cdc[x.codecId]||'').replace('video/','')}});
- if(CAST.host){const L=CDG.lf;s.r3=Math.round(L.n/dt*10)/10;s.rmx=Math.round(L.mx);s.rsl=L.slow;CDG.lf={n:0,mx:0,last:L.last,slow:0};
-  s.ltn=CDG.lt.n;s.ltm=Math.round(CDG.lt.ms);s.ltx=Math.round(CDG.lt.mx);CDG.lt={n:0,ms:0,mx:0};
-  s.mk=Math.round(CDG.tx.b/1000/dt);s.cv=Math.round(CDG.tx.cv/1000/dt);s.bf=Math.round(CDG.buf/1000);CDG.tx={b:0,cv:0,n:0};CDG.buf=0}
- if(CAST.view){const R=CDG.rv;s.pr=Math.round(R.n/dt*10)/10;s.pmx=Math.round(R.mx);s.p50=R.s50;s.p100=R.s100;CDG.rv={n:0,mx:0,last:R.last,s50:0,s100:0};s.ltn=CDG.lt.n;s.ltm=Math.round(CDG.lt.ms);CDG.lt={n:0,ms:0,mx:0};castSend({t:'pg',ts:performance.now()})}
- if(CDG.dc)s.dc=Math.round(CDG.dc);
- CDG.S.push(s);if(CDG.S.length>1800)CDG.S.shift();castSend({t:'dg',s});cdgOv();if(s.t>=1200)cdgStop()}
-function cdgOv(){const o=CDG.ov;if(!o)return;const a=CDG.S[CDG.S.length-1]||{},b=CDG.P[CDG.P.length-1]||{},h=CAST.host?a:b,v=CAST.view?a:b;
- o.textContent='📊 '+(a.t||0)+' s · 📱 3D '+(h.r3!=null?h.r3:'–')+'/s · enc '+(h.enc!=null?h.enc:'–')+' ms · '+(h.kb||0)+' kb/s'+(h.lim&&h.lim!=='none'?' · limite '+h.lim:'')+'\n📺 affichées '+(v.pr!=null?v.pr:'–')+'/s · gels '+(v.fz||0)+' · tampon '+(v.jb!=null?v.jb:'–')+' ms · RTT '+(a.rtt!=null?a.rtt:'–')+' ms (toucher = rapport)'}
-function cdgReport(){const S=CDG.S,P=CDG.P,H=CAST.host?S:P,V=CAST.view?S:P,n=Math.max(S.length,P.length);if(n<3)return'Mesure trop courte (moins de 3 secondes).';
- const col=(A,k)=>A.map(x=>x[k]).filter(x=>x!=null&&!isNaN(x)),sum=a=>a.reduce((x,y)=>x+y,0),f1=x=>(Math.round(x*10)/10).toString().replace('.',','),
- st=(a,u)=>a.length?f1(cdgAv(a))+' moy · '+f1(cdgQ(a,.5))+' méd · '+f1(cdgQ(a,.95))+' p95 · '+f1(Math.max(...a))+' max'+(u||''):'(pas de mesure)';
- const L=[],F=[],T=S.length&&P.length?'les deux côtés':(CAST.host?'téléphone seul (la tablette n\'a rien envoyé)':'tablette seule (le téléphone n\'a rien envoyé)');
- L.push('DIAGNOSTIC DU STREAMING — VCT '+VCT_VER+' · '+n+' s · mesures : '+T);L.push('Qualité du cast : '+(CASTQ[SET.castQ||1]||CASTQ[1]).n+' · codec : '+((S.concat(P).find(x=>x.cd)||{}).cd||'?')+' (réglage '+(SET.castCodec||'auto')+') · qualité graphique : '+QK+' · rôle de cet appareil : '+(CAST.host?'téléphone (calcule la 3D)':'tablette (affiche)'));
- const r3=col(H,'r3'),enc=col(H,'enc'),fe=col(H,'fe'),kbH=col(H,'kb'),rsl=sum(col(H,'rsl')),rmx=col(H,'rmx'),ltm=col(H,'ltm'),ltx=col(H,'ltx'),mk=col(H,'mk'),cv=col(H,'cv'),bf=col(H,'bf'),lc=sum(col(H,'lc')),lb=sum(col(H,'lb')),w=H.length&&H[H.length-1].w?H[H.length-1].w+'×'+H[H.length-1].h:'?',impl=(H.find(x=>x.impl)||{}).impl||'?';
- L.push('');L.push('📱 TÉLÉPHONE (hôte)');
- L.push(' 3D dessinée par seconde : '+st(r3));L.push(' images 3D à plus de 50 ms d\'intervalle : '+rsl+' · pire intervalle : '+(rmx.length?Math.max(...rmx):0)+' ms');
- const rzs=[];H.forEach(x=>{if(x.w){const k=x.w+'×'+x.h;if(!rzs.length||rzs[rzs.length-1]!==k)rzs.push(k)}});const rzN=Math.max(0,rzs.length-1),rstN=S.concat(P).filter(x=>x.rst).length;
- L.push(' version du téléphone : '+((P.find(x=>x.vr)||{}).vr||'? (ancienne version, avant bb ?)')+' · version de cet appareil : '+VCT_VER);{const ev=(P.slice().reverse().find(x=>x.ev&&x.ev.length)||{}).ev||[],ev2=CAST.evl||[];if(ev.length||ev2.length)L.push(' états de la liaison (heure, appareil, état) : '+ev.concat(ev2).join(' | '));}{const rz=(P.slice().reverse().find(x=>x.rz&&x.rz.length)||{}).rz;if(rz)L.push(' changements de taille faits par le téléphone (heure, fonction, résolution) : '+rz.join(' | '))}L.push(' résolution envoyée : '+(rzs.length?rzs[0]+(rzN?' → … → '+rzs[rzs.length-1]+' ('+rzN+' changement'+(rzN>1?'s':'')+')':''):'?')+(rstN?' · '+rstN+' réinitialisation(s) de la vidéo détectée(s) (compteurs remis à zéro)':''));
- L.push(' images livrées par la capture du canvas (avant l\'encodeur) : '+st(col(H,'cs')));L.push(' images encodées par seconde : '+st(fe));L.push(' temps d\'encodage par image : '+st(enc,' ms')+' · encodeur : '+impl);L.push(' débit envoyé : '+st(kbH,' kb/s')+' · image envoyée : '+w);
- L.push(' limitation WebRTC : '+f1(lc)+' s par le processeur · '+f1(lb)+' s par le réseau');
- L.push(' tâches JavaScript longues (> 50 ms) : '+f1(cdgAv(col(H,'ltn')))+'/s · '+f1(cdgAv(ltm))+' ms de blocage par seconde · la pire : '+(ltx.length?Math.max(...ltx):0)+' ms');
- L.push(' miroir de l\'interface : '+st(mk,' ko/s')+' dont images 2D : '+st(cv,' ko/s')+' · tampon du canal, pic : '+(bf.length?Math.max(...bf):0)+' ko');
- const fd=col(V,'fd'),pr=col(V,'pr'),dec=col(V,'dec'),jb=col(V,'jb'),dr=sum(col(V,'dr')),fz=sum(col(V,'fz')),fzd=sum(col(V,'fzd')),p50=sum(col(V,'p50')),p100=sum(col(V,'p100')),pmx=col(V,'pmx'),loV=sum(col(V,'lo')),rcv=sum(col(V,'rcv')),nkV=sum(col(V,'nk')),plV=sum(col(V,'pl')),implV=(V.find(x=>x.impl)||{}).impl||'?';
- L.push('');L.push('📺 TABLETTE (affichage)');
- L.push(' images décodées par seconde : '+st(fd));L.push(' images affichées par seconde : '+st(pr));L.push(' intervalles d\'affichage > 50 ms : '+p50+' · > 100 ms : '+p100+' · pire : '+(pmx.length?Math.max(...pmx):0)+' ms');
- L.push(' gels de la vidéo : '+fz+' ('+f1(fzd)+' s au total) · images abandonnées : '+dr);L.push(' temps de décodage par image : '+st(dec,' ms')+' · décodeur : '+implV);L.push(' tampon de gigue : '+st(jb,' ms'));
- L.push(' paquets perdus : '+loV+(rcv?' sur '+rcv+' ('+f1(loV/(loV+rcv)*100)+' %)':'')+' · demandes de renvoi (NACK) : '+nkV+' · demandes d\'image clé : '+plV);
- const rtt=col(S.concat(P),'rtt'),dc=col(V.length?V:S,'dc'),ct=(S.concat(P).find(x=>x.ct)||{}).ct||'?',nt=(S.concat(P).find(x=>x.nt)||{}).nt||'',av=col(H,'av');
- L.push('');L.push('🌐 RÉSEAU');L.push(' aller-retour (RTT) : '+st(rtt,' ms'));L.push(' aller-retour par le canal de données (inclut l\'occupation du téléphone) : '+st(dc,' ms'));L.push(' liaison : '+ct+(nt?' · '+nt:'')+(ct.indexOf('relay')>=0?' ⚠ via un relais TURN':ct.indexOf('host')===0&&ct.indexOf('/host')>0?' (directe, réseau local)':'')+' · débit sortant estimé : '+st(av,' kb/s'));
- // verdict
- const hAt={};H.forEach(x=>{hAt[x.t]=x});let fzPh=0;V.forEach(x=>{if(!x.fz)return;const h=hAt[x.t]||hAt[x.t-1]||hAt[x.t+1];if(h&&((h.r3!=null&&h.r3<20)||h.rmx>300||h.ltx>300))fzPh+=x.fz});const fzNet=Math.max(0,fz-fzPh),csA=cdgAv(col(H,'cs')),feA=cdgAv(fe),capLow=r3.length&&col(H,'cs').length&&cdgAv(r3)>=40&&csA<26,encLow=col(H,'cs').length&&csA>=26&&feA<csA*.8,lowFps=r3.length&&cdgAv(r3)<24,slowEnc=enc.length&&cdgAv(enc)>20,cpuLim=lc>n*.1,bwLim=lb>n*.1,rttHi=rtt.length&&cdgQ(rtt,.95)>100,lossHi=(loV+rcv)>0&&loV/(loV+rcv)>.01,nkHi=(nkV+col(H,'nk').reduce((x,y)=>x+y,0))>n*5,jbHi=jb.length&&cdgAv(jb)>80,decHi=dec.length&&cdgAv(dec)>15,dispBad=n>0&&(p50+p100)/Math.max(1,sum(col(V,'pr')))>.05,jsBusy=ltm.length&&cdgAv(ltm)>150,mirHi=(mk.length&&cdgAv(mk)>500)||(bf.length&&Math.max(...bf)>1000),dcHi=dc.length&&cdgQ(dc,.95)>150,dispLow=pr.length&&fd.length&&cdgAv(pr)<cdgAv(fd)*.8;
- if(lowFps)F.push('🔴 Le téléphone dessine la 3D à '+f1(cdgAv(r3))+'/s seulement : c\'est lui le goulot (la vidéo ne peut pas être plus fluide que la 3D). Essaie la netteté « Normale », une qualité graphique plus basse, ou coupe des éléments affichés.');
- if(rzN>=3||rstN>=3)F.push('🔴 La résolution de l\'image change '+rzN+' fois et la vidéo se réinitialise '+rstN+' fois : chaque changement redémarre l\'encodeur (gel, tampon qui monte, débit qui s\'effondre puis explose). C\'est la résolution adaptative du téléphone qui monte et descend en boucle ; choisis une netteté plus basse (Normale ou Haute).');
- if(capLow)F.push('🟠 La capture du canvas ne livre que '+f1(csA)+' images/s alors que la 3D en dessine '+f1(cdgAv(r3))+' : c\'est la capture vidéo du navigateur du téléphone qui limite, avant l\'encodeur.');
- if(encLow)F.push('🟠 La capture livre '+f1(csA)+' images/s mais l\'encodeur n\'en garde que '+f1(feA)+' : WebRTC en supprime (processeur, débit estimé ou réglage de priorité).');
- if(slowEnc||cpuLim)F.push('🟠 Le téléphone a du mal à encoder la vidéo ('+f1(cdgAv(enc))+' ms par image, '+f1(lc)+' s limitées par le processeur) : baisse la netteté du cast (moins de pixels à encoder).');
- if(jsBusy||(rsl>n*.2&&!lowFps))F.push('🟠 Le JavaScript du téléphone est souvent occupé ('+f1(cdgAv(ltm))+' ms de blocage par seconde, '+rsl+' images 3D en retard) : le miroir de l\'interface ou des constructions du monde bloquent la boucle de dessin.');
- if(mirHi)F.push('🟠 Le miroir de l\'interface envoie beaucoup de données ('+f1(cdgAv(mk))+' ko/s, tampon jusqu\'à '+(bf.length?Math.max(...bf):0)+' ko) : il peut encombrer le canal et retarder les commandes.');
- if(bwLim||(av.length&&kbH.length&&cdgAv(av)>0&&cdgAv(av)<cdgAv(kbH)*1.3))F.push('🟠 Le débit disponible est juste ('+f1(lb)+' s limitées par le réseau, estimation '+f1(cdgAv(av))+' kb/s pour '+f1(cdgAv(kbH))+' kb/s envoyés) : baisse la netteté du cast ou améliore le Wi-Fi.');
- if(rttHi||lossHi||nkHi)F.push('🟠 Le Wi-Fi est instable : RTT p95 '+f1(cdgQ(rtt,.95))+' ms, '+(loV+rcv?f1(loV/(loV+rcv)*100)+' % de paquets perdus':'pertes inconnues')+', '+nkV+' renvois. Rapproche les appareils, évite un Wi-Fi chargé, ou utilise le point d\'accès du téléphone.');
- if(fzPh>0)F.push('🔴 '+fzPh+' gel(s) de la vidéo sur '+fz+' tombent au moment où le téléphone dessine mal la 3D (moins de 20 images/s, ou un blocage de plus de 300 ms) : la cause est le téléphone (construction du monde, JavaScript occupé), pas le réseau.');
- if(fzNet>0&&(rttHi||lossHi||nkHi||jbHi))F.push('🟠 '+fzNet+' gel(s) sans lien avec la 3D du téléphone, avec un réseau chargé (RTT p95 '+f1(cdgQ(rtt,.95))+' ms, tampon '+f1(cdgAv(jb))+' ms) : cela peut venir du Wi-Fi.');else if(fzNet>0)F.push('🟡 '+fzNet+' gel(s) sans cause trouvée côté téléphone ni réseau : regarde la tablette (décodage, affichage).');
- if(decHi)F.push('🟠 La tablette décode lentement ('+f1(cdgAv(dec))+' ms par image, '+implV+') : la tablette est un goulot ; baisse la netteté du cast.');
- if((dispBad||dispLow)&&!lowFps&&fzPh<fz*.5)F.push('🟠 La tablette affiche mal les images reçues ('+p50+' intervalles > 50 ms, '+p100+' > 100 ms, '+f1(cdgAv(pr))+' affichées/s pour '+f1(cdgAv(fd))+' décodées/s) : la tablette est trop occupée (miroir de l\'interface + vidéo).');
- if(dcHi)F.push('🟠 Les messages mettent '+f1(cdgQ(dc,.95))+' ms (p95) à faire l\'aller-retour : canal encombré ou appareil occupé (les commandes tactiles seront en retard).');
- if(ct.indexOf('relay')>=0)F.push('🔴 La liaison passe par un relais TURN (pas directe) : ajoute du délai ; mets les deux appareils sur le même Wi-Fi.');
- L.push('');L.push('🔎 VERDICT (seuils = ordres de grandeur, à confirmer)');if(F.length)F.forEach(x=>L.push(' '+x));else L.push(' ✅ Aucun goulot net trouvé sur cette mesure : si ça saccade quand même, refais la mesure pendant une saccade (toucher le bandeau 📊 pour voir le rapport).');
- // chronologie par tranches de 5 s
- L.push('');L.push('CHRONOLOGIE (par 5 s : t · 3D/s · capture/s · enc ms · kb/s · RTT · affichées/s · gels · tampon · pire intervalle 3D)');
- const tm=Math.max(...S.concat(P).map(x=>x.t||0));for(let t=0;t<=tm;t+=5){const g=A=>A.filter(x=>x.t>=t&&x.t<t+5),h=g(H),v=g(V),a=(A,k)=>{const c=col(A,k);return c.length?f1(cdgAv(c)):'–'};if(!h.length&&!v.length)continue;
-  L.push(' '+String(t).padStart(4)+' s · 3D '+a(h,'r3')+' · capt '+a(h,'cs')+' · enc '+a(h,'enc')+' · '+a(h,'kb')+' kb/s · RTT '+a(h.concat(v),'rtt')+' · aff '+a(v,'pr')+' · gels '+sum(col(v,'fz'))+' · tampon '+a(v,'jb')+' · pire 3D '+(col(h,'rmx').length?Math.max(...col(h,'rmx')):'–')+' ms')}
- return L.join('\n')}
-function cdgPanel(){const on=CDG.on,rep=CDG.rep;
- castDlg('<h2 style="margin:4px 0 8px">📊 Diagnostic du streaming</h2>'+(on?'<p>Mesure en cours depuis '+(CDG.S.length?CDG.S[CDG.S.length-1].t:0)+' s, des deux côtés. Roule normalement ; quand tu as vu une saccade (ou après 1 à 2 minutes), arrête la mesure.</p><button id="cdg1" style="'+castBtnOn+'">⏹ Arrêter et voir le rapport</button>'
-  :'<p>Mesure, <b>des deux côtés</b>, ce qui peut faire saccader le cast : le téléphone (3D dessinée, encodage, JavaScript occupé, miroir), le réseau (RTT, pertes, liaison) et la tablette (décodage, images affichées, gels). Démarre la mesure, roule 1 à 2 minutes (idéalement pendant que ça saccade), puis arrête et lis le <b>verdict</b>. Un petit bandeau 📊 s\'affiche en haut pendant la mesure ; le toucher ouvre ce rapport.</p><p style="font-size:12.5px;opacity:.7">La mesure consomme très peu. Il faut que le cast soit connecté (un seul côté suffit à la démarrer, l\'autre suit).</p><button id="cdg0" style="'+castBtnOn+'">▶ Démarrer la mesure</button>')
-  +(rep?'<h3 style="margin:14px 0 6px">Dernier rapport</h3><pre id="cdgr" style="white-space:pre-wrap;font:11.5px/1.4 monospace;background:#1c1a17;border:1px solid #3a342c;border-radius:10px;padding:10px;max-height:46vh;overflow:auto">'+esc(rep)+'</pre><button id="cdg2" style="'+castBtn+'">📋 Copier le rapport</button><button id="cdg3" style="'+castBtn+'">⬇ Enregistrer le rapport (.txt)</button>':'')
-  +'<button id="cdgx" style="'+castBtn+'">✕ Fermer</button>',d=>{
-  $('cdgx').onclick=castDlgClose;
-  if($('cdg0'))$('cdg0').onclick=()=>{if(!CAST.pc||!CAST.ch||CAST.ch.readyState!=='open'){alert('Le cast n\'est pas connecté.');return}cdgStart(false);castDlgClose()};
-  if($('cdg1'))$('cdg1').onclick=()=>{cdgStop(false);cdgPanel()};
-  if($('cdg2'))$('cdg2').onclick=async()=>{try{await navigator.clipboard.writeText(CDG.rep);$('cdg2').textContent='✅ Copié'}catch(e){const r=$('cdgr');if(r){const g=document.createRange();g.selectNodeContents(r);const sl=getSelection();sl.removeAllRanges();sl.addRange(g)}}};
-  if($('cdg3'))$('cdg3').onclick=()=>{try{dlBlob(new Blob([CDG.rep],{type:'text/plain'}),'VCT-diagnostic-streaming-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt')}catch(e){alert('Enregistrement impossible : '+e.message)}}})}
-// ======== fenêtre de réglage ========
-function castDlg(h,bind){let d=$('castd');if(!d){d=document.createElement('div');d.id='castd';d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(10,9,8,.96);color:#f4efe6;font:15px/1.45 system-ui,sans-serif;overflow:auto;padding:16px;display:flex;justify-content:center';document.body.append(d)}
- d.innerHTML='<div style="max-width:580px;width:100%">'+h+'</div>';d.style.display='flex';if(bind)bind(d);return d}
-function castDlgClose(){const d=$('castd');if(d)d.style.display='none';CAST.pnl=false}
-const castBtn='display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #3a342c;background:#27241f;color:#f4efe6;font-size:15px;text-align:left;';
-const castBtnOn='display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:0;background:#f0cf73;color:#1c1a17;font-weight:700;font-size:15px;';
-const castTa='width:100%;height:86px;margin:6px 0;border-radius:10px;border:1px solid #3a342c;background:#15130f;color:#f4efe6;font:11px monospace;padding:8px;box-sizing:border-box';
-/* qualité du cast : 3 niveaux = résolution de dessin (SET.castQ), débit, priorité définition / fluidité */
-const CASTQ={1:{mb:8e6,deg:'maintain-framerate',hint:'motion',n:'Normale'},1.6:{mb:14e6,deg:'balanced',hint:'motion',n:'Haute'},2.4:{mb:22e6,deg:'maintain-resolution',hint:'detail',n:'Max'}};
-async function castSendApply(){try{const q=CASTQ[SET.castQ||1]||CASTQ[1];try{if(CAST.trk)CAST.trk.contentHint=q.hint}catch(e){}
- const sd=CAST.snd;if(!sd)return;const p=sd.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=q.mb;p.encodings[0].maxFramerate=30;p.degradationPreference=q.deg;await sd.setParameters(p)}catch(e){}}
-/* codec vidéo (test) : c'est la TABLETTE (qui fait l'offre) qui impose l'ordre de préférence ; l'émetteur (téléphone) suit l'ordre de l'offre ; les autres codecs restent en repli (vérifié en isolation : préférence côté répondeur sans effet) */
-function castCodecPref(tc){try{const m=SET.castCodec||'auto';if(m==='auto'||!tc.setCodecPreferences||typeof RTCRtpSender==='undefined'||!RTCRtpSender.getCapabilities)return;const caps=RTCRtpSender.getCapabilities('video');if(!caps)return;const want=m==='h264'?'video/H264':m==='vp9'?'video/VP9':'video/VP8',a=caps.codecs.filter(c=>c.mimeType===want),b=caps.codecs.filter(c=>c.mimeType!==want);if(a.length)tc.setCodecPreferences(a.concat(b))}catch(e){console.warn('cast : codec',e)}}
-function castQApply(){try{PR=PRMAX();ren.setPixelRatio(PR);rs();castSendApply()}catch(e){}}
-/* écran noir (téléphone) : voile noir plein écran, la 3D et la vidéo continuent ; toucher = réveiller */
-function castBlack(on){let v=$('castblk');if(!on){if(v)v.remove();return}
- if(v)return;v=document.createElement('div');v.id='castblk';v.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#555;font:14px system-ui;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation';
- v.innerHTML='<span id="castblkt">🌑 Écran noir · touche pour réveiller</span>';document.body.append(v);
- setTimeout(()=>{const t=$('castblkt');if(t)t.style.visibility='hidden'},4000);
- v.onclick=()=>castBlack(false)}
-function castPanel(){CAST.pnl=true;castPanelDraw()}
-function castPanelDraw(){const code=CASTS.code,role=CASTS.role;
- castDlg('<h2 style="margin:4px 0 8px">📡 Cast téléphone ⇄ tablette</h2><p>Le <b>téléphone</b> calcule tout (3D, parcours, séance). La <b>tablette</b> affiche <b>la même chose</b>, tu la touches comme le téléphone, et elle se branche au <b>home trainer</b>.</p>'
-  +'<div style="background:#1c1a17;border:1px solid #3a342c;border-radius:12px;padding:12px;margin:10px 0"><div style="opacity:.7;font-size:13px">Code permanent (le même sur les deux appareils, à saisir une seule fois)</div><div style="font:700 26px monospace;letter-spacing:2px;margin:6px 0;color:#f0cf73">'+(code?castFmt(code):'— aucun —')+'</div>'
-  +'<button id="cd1" style="'+castBtn+'display:inline-block;width:auto;margin:2px 4px 2px 0">'+(code?'📋 Copier':'✨ Créer mon code')+'</button><button id="cd2" style="'+castBtn+'display:inline-block;width:auto;margin:2px 4px 2px 0">✏️ Saisir un code</button>'+(code?'<button id="cd3" style="'+castBtn+'display:inline-block;width:auto;margin:2px 0">🔄 Nouveau code</button>':'')+'</div>'
-  +(code?'<button id="cr1" style="'+(role==='view'?castBtnOn:castBtn)+'">📺 <b>Cette tablette</b> : écran + home trainer'+(CAST.view?' <small>(actif)</small>':'')+'</button><button id="cr2" style="'+(role==='host'?castBtnOn:castBtn)+'">📱 <b>Ce téléphone</b> : calcule la 3D'+(CAST.host?' <small>(en écoute)</small>':'')+'</button>'
-   +'<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="cau" '+(CASTS.auto!==false?'checked':'')+'> Se connecter automatiquement au lancement (selon le rôle choisi)</label>':'')
-  +'<div style="margin:8px 0">Netteté de l\'image (sur le téléphone, pendant le cast) : '+[[1,'Normale · 8 Mb/s'],[1.6,'Haute · 14 Mb/s'],[2.4,'Max · 22 Mb/s']].map(([v,n])=>'<button data-cq="'+v+'" style="'+((SET.castQ||1)===v?castBtnOn:castBtn)+'display:inline-block;width:auto;margin:2px 4px 2px 0;padding:8px 12px">'+n+'</button>').join('')+'<div style="font-size:12px;opacity:.7">Plus net = plus de pixels dessinés, plus de débit et priorité à la définition (moins d\'images/s si le réseau ou le téléphone peinent). La résolution baisse toute seule si les images/s chutent.</div></div>'
-  +(CAST.host?'<button id="cbk" style="'+castBtn+'">🌑 Écran noir (économie de batterie, le cast continue)</button>':'')+'<button id="cdgb" style="'+castBtn+'">📊 Diagnostic du streaming'+(CDG.on?' (mesure en cours)':'')+'</button>'
-  +'<div id="cst" style="min-height:22px;color:#e9a178;margin:6px 0">'+esc(CAST.msg||'')+'</div>'
-  +'<p style="font-size:12.5px;opacity:.7">Les messages de connexion passent par le relais public ntfy.sh, <b>chiffrés</b> avec ton code (personne d\'autre ne peut les lire) ; l\'image et les commandes vont ensuite <b>directement</b> d\'un appareil à l\'autre. Même Wi-Fi recommandé (ou point d\'accès du téléphone). Touche une fois l\'écran du téléphone après la connexion pour autoriser le son.</p>'
-  +'<button id="cm1" style="'+castBtn+'">🔧 Connexion manuelle (sans relais ni code permanent)</button><button id="cx" style="'+castBtn+'">✕ Fermer</button>',d=>{
-  $('cx').onclick=castDlgClose;if($('cbk'))$('cbk').onclick=()=>{castDlgClose();castBlack(true)};$('cdgb').onclick=()=>{CAST.pnl=false;cdgPanel()};
-  $('cd1').onclick=async()=>{if(!CASTS.code){CASTS.code=castNewCode();castSave();castPanelDraw();return}try{await navigator.clipboard.writeText(castFmt(CASTS.code));$('cd1').textContent='✅ Copié'}catch(e){}};
-  $('cd2').onclick=()=>{const v=prompt('Code à 12 caractères (ex. K7M2-QX9P-4TWD) :','');if(v==null)return;const c=castNorm(v);if(!castCodeOk(c)){CAST.msg='Code invalide (12 caractères : lettres et chiffres, sans 0 / 1 / I / L / O)';castPanelDraw();return}CASTS.code=c;castSave();castStop(true);CAST.k=null;CAST.msg='Code enregistré';castPanelDraw()};
-  if($('cd3'))$('cd3').onclick=()=>{if(!confirm('Créer un nouveau code ? Il faudra le ressaisir sur l\'autre appareil.'))return;castStop(true);CASTS.code=castNewCode();CAST.k=null;castSave();castPanelDraw()};
-  if($('cr1'))$('cr1').onclick=()=>{castDlgClose();castViewerConnect()};
-  if($('cr2'))$('cr2').onclick=()=>{castHostListen();castPanelDraw()};
-  if($('cau'))$('cau').onchange=e=>{CASTS.auto=e.target.checked;castSave()};
-  d.querySelectorAll('[data-cq]').forEach(b=>b.onclick=()=>{SET.castQ=+b.dataset.cq;ssave();castQApply();castPanelDraw()});
-  $('cm1').onclick=castManual})}
-// ---- connexion manuelle (repli, sans relais) ----
-function castManual(){CAST.pnl=false;castDlg('<h2>🔧 Connexion manuelle</h2><p>Sans relais : on échange deux codes à la main.</p><button id="m1" style="'+castBtn+'">📺 <b>Cette tablette</b> : créer le code d\'offre</button><button id="m2" style="'+castBtn+'">📱 <b>Ce téléphone</b> : coller le code de la tablette</button><button id="mb" style="'+castBtn+'">← Retour</button>',()=>{$('mb').onclick=castPanel;$('m1').onclick=castManualView;$('m2').onclick=castManualHost})}
-async function castManualView(){castDlg('<p>Préparation du code…</p>');let pc;
- try{castClosePc();CAST.view=true;CAST.run=(CAST.run||0)+1;pc=castMake();castCodecPref(pc.addTransceiver('video',{direction:'recvonly'}));castChan(pc.createDataChannel('vct'));
-  pc.ontrack=e=>{const v=$('castvv');if(v){v.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);v.play().catch(()=>{})}};
-  await pc.setLocalDescription(await pc.createOffer());await castIceDone(pc)}catch(e){CAST.view=false;castDlg('<p>⚠️ '+esc(e.message)+'</p><button id="cb" style="'+castBtn+'">Retour</button>',()=>$('cb').onclick=castManual);return}
- const code=await castPack({k:'offer',s:pc.localDescription.sdp});
- castDlg('<h2>📺 Tablette : code d\'offre</h2><p><b>1.</b> Copie ce code et envoie-le au téléphone :</p><textarea id="cto" readonly style="'+castTa+'"></textarea><button id="cco" style="'+castBtn+'">📋 Copier</button><p><b>2.</b> Colle ici le code <b>réponse</b> du téléphone :</p><textarea id="cti" style="'+castTa+'"></textarea><div id="cte" style="color:#ff8a6a;min-height:20px"></div><button id="cgo" style="'+castBtnOn+'">▶ Connecter</button><button id="cx" style="'+castBtn+'">✕ Annuler</button>',()=>{
-  $('cto').value=code;$('cco').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('cco').textContent='✅ Copié'}catch(e){$('cto').select();document.execCommand('copy')}};
-  $('cx').onclick=()=>{castStop();castDlgClose()};
-  $('cgo').onclick=async()=>{try{const o=await castUnpack($('cti').value);if(o.k!=='answer')throw new Error('ce n\'est pas le code réponse');await pc.setRemoteDescription({type:'answer',sdp:o.s});castDlgClose();castStageBuild();CAST.retry=null;pc.ontrack=e=>{const v=$('castvv');if(v){v.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);v.play().catch(()=>{})}};try{const r=pc.getReceivers().find(x=>x.track&&x.track.kind==='video');if(r)$('castvv').srcObject=new MediaStream([r.track])}catch(e){}}catch(e){$('cte').textContent='⚠️ '+e.message}}})}
-function castManualHost(){castDlg('<h2>📱 Téléphone</h2><p>Colle le code d\'offre de la tablette :</p><textarea id="cti" style="'+castTa+'"></textarea><div id="cte" style="color:#ff8a6a;min-height:20px"></div><button id="cgo" style="'+castBtnOn+'">Créer la réponse</button><button id="cx" style="'+castBtn+'">✕ Annuler</button>',()=>{
- $('cx').onclick=()=>{castStop();castDlgClose()};
- $('cgo').onclick=async()=>{try{const o=await castUnpack($('cti').value);if(o.k!=='offer')throw new Error('ce n\'est pas le code de la tablette');$('cte').textContent='Préparation…';
-  castStop(true);const sdp=await castHostAccept(o.s),code=await castPack({k:'answer',s:sdp});castHostBadge();
-  castDlg('<h2>📱 Téléphone : code réponse</h2><p>Copie ce code et colle-le sur la tablette, puis « Connecter » :</p><textarea id="cto" readonly style="'+castTa+'"></textarea><button id="cco" style="'+castBtn+'">📋 Copier</button><button id="csh" style="'+castBtn+'">📤 Partager…</button><button id="cx" style="'+castBtn+'">✕ Fermer (le cast continue)</button>',()=>{
-   $('cto').value=code;$('cco').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('cco').textContent='✅ Copié'}catch(e){$('cto').select();document.execCommand('copy')}};$('csh').onclick=()=>{if(navigator.share)navigator.share({text:code}).catch(()=>{});else $('cco').click()};$('cx').onclick=castDlgClose})}catch(e){CAST.host=false;$('cte').textContent='⚠️ '+e.message}}})}
-function castAuto(){try{if(!CASTS.code||CASTS.auto===false||!CASTS.role)return;if(CASTS.role==='host')castHostListen();else if(CASTS.role==='view')castViewerConnect()}catch(e){console.warn('cast auto',e)}}
+// ====================== réglages, éléments affichés, comptes, vue 3D du parcours, écran de chargement ======================
 function regRender(){const box=document.querySelector('#s-reg .cards');box.innerHTML='';
- hcard(box,'🎬 Film d\'ouverture','Au lancement : '+(localStorage.v3intro==='0'?'non':'oui')+' · touche pour revoir ou changer',()=>mod('Film d\'ouverture « le grand dézoom »<br><small>Environ 20 s au lancement, avant le choix du compte. Toucher l\'écran pour passer.</small>',[['▶ Revoir maintenant',()=>{showScr('s-main');nav('home');introStart()}],[(localStorage.v3intro==='0'?'✅ Activer':'⏸ Désactiver')+' au lancement',()=>{try{localStorage.v3intro=localStorage.v3intro==='0'?'1':'0'}catch(e){}regRender()}],['Fermer',()=>{}]]));
  hcard(box,'👥 Comptes','Compte actif : '+esc(PROF.me().name)+' · '+PROF.list.length+' compte'+(PROF.list.length>1?'s':'')+' · changer, créer, modifier',()=>accOpen());
- hcard(box,'📡 Cast téléphone → tablette',CAST.view?'Tablette : écran à distance actif':CAST.host?'Téléphone : cast actif ('+(CAST.state||'attente')+')':(CASTS.code?'Code '+castFmt(CASTS.code)+' · ':'')+'Le téléphone calcule, la tablette affiche et pilote',castPanel);
  hcard(box,'💾 Sauvegarde et transfert','Copier ta progression, tes parcours et tes sorties vers un autre appareil, ou les garder dans un fichier',bkPanel);
  hcard(box,'🔌 Matériel',(conn?'Home trainer connecté':'Home trainer non connecté')+' · '+(hr?'cardio connectée':'cardio non connectée'),()=>showScr('s-hw'));
  hcard(box,'👕 Vestiaire','Maillots, casque, lunettes, couleurs du vélo, roues',()=>{kitRender();showScr('s-kit')});
@@ -10715,7 +10297,7 @@ function regRender(){const box=document.querySelector('#s-reg .cards');box.inner
  hcard(box,'🩺 Diagnostic des blocages','Mesure ce qui ralentit l\'appli pendant une sortie, puis rapport à copier',diagPanel);
  hcard(box,'🎛️ Préférences','Sprints, voix, musique, météo, nuit, affichage, FC max',()=>{prefRender();showScr('s-pref')});
  hcard(box,'🖥️ Graphismes','Qualité '+QPRE[QK].n.toLowerCase()+(SET.autoQ===0?'':' · automatique'),gfxMenu);
- const G=[['Cycliste',['Vestiaire','Garage','Comptes']],['Appareils',['Matériel','Cast','Sauvegarde']],['Application',['Graphismes','Préférences','Film','Diagnostic','Crédits']]],C=[...box.children];let i=0;
+ const G=[['Cycliste',['Vestiaire','Garage','Comptes']],['Appareils',['Matériel','Sauvegarde']],['Application',['Graphismes','Préférences','Diagnostic','Crédits']]],C=[...box.children];let i=0;
  for(const[t,L]of G){const h=document.createElement('div');h.className='rg';h.textContent=t;box.append(h);for(const n of L){const c=C.find(q=>q.querySelector('b').textContent.startsWith(n));if(c){c.style.setProperty('--i',i++);box.append(c)}}}}
 // qualité graphique : la fenêtre reste ouverte après chaque réglage
 function gfxMenu(){mod('Graphismes<br><small>Changement immédiat, sans recharger.</small>',(['tab','low','med','high','ultra'].map(k=>[QPRE[k].n,()=>{qualitySet(k);regRender()},{seg:1,on:k===QK}]).concat([['🎚️ Qualité automatique : '+(SET.autoQ===0?'non':'oui (≥ 20 img/s)'),()=>{autoQSet(SET.autoQ===0);regRender()},{h:'Fluidité'}],['🌑 Ombres : '+(shadowOn()?'oui':'non'),()=>{shadowSet(!shadowOn());regRender()}],['🌳 Éléments affichés (arbres, nuages, passants…)',showMenu],['🪨 Matières réalistes du sol (Montagne) : '+((SET.mat==null?(QK!=='tab'&&QK!=='low'):SET.mat===1)?'oui':'non'),()=>{matSet(!(SET.mat==null?(QK!=='tab'&&QK!=='low'):SET.mat===1));regRender()},{h:'Paysage'}],['🏠 Maisons réalistes : '+(GL2&&(SET.hab==null?(QK!=='tab'&&QK!=='low'):SET.hab===1)?'oui':'non'),()=>{SET.hab=(SET.hab==null?(QK!=='tab'&&QK!=='low'):SET.hab===1)?0:1;ssave();if(SET.hab&&HB.st===3)HB.st=0;bldInvalidate();regRender()}],['⛰️ Relief fin IGN et reliefs éclairés au pixel (Montagne) : '+((SET.fin==null?(QK!=='tab'&&QK!=='low'):SET.fin===1)?'oui':'non'),()=>{SET.fin=(SET.fin==null?(QK!=='tab'&&QK!=='low'):SET.fin===1)?0:1;ssave();if(COURSE)startWorld();regRender()}],['🛰️ Vraies photos aériennes (Montagne) : '+((SET.mph==null?(QK!=='tab'&&QK!=='low'):SET.mph===1)?'oui':'non (sol peint)'),()=>{SET.mph=(SET.mph==null?(QK!=='tab'&&QK!=='low'):SET.mph===1)?0:1;ssave();if(COURSE)startWorld();regRender()}],['🌲 Arbres, fleurs et rochers réalistes (Montagne) : '+(arbSet()?'oui':'non'),()=>{arbSwitch(!arbSet());regRender()}],['☁️ Nuages en volume : '+(SET.vol===0?'non':'oui'),()=>{SET.vol=SET.vol===0?1:0;ssave();regRender()}],['🌈 Couleurs HDR : '+HDRN[hdrLv()],()=>mod('Couleurs HDR<br><small>Paysage et ciel plus vifs, ombres plus lisibles. Réaliste et Montagne.</small>',HDRN.map((n,i)=>[(i===hdrLv()?'● ':'')+n[0].toUpperCase()+n.slice(1),()=>{hdrSet(i);regRender()}]).concat([['Annuler',()=>{}]]))],['🌿 Lumière et couleurs naturelles (Montagne) : '+(SET.nat===0?'non':'oui'),()=>{natSet(SET.nat===0);regRender()}],['🛣️ Enrobé détaillé de près : '+(rdOn()?'oui':'non'),()=>{rdSet(!rdOn());regRender()}],['🎬 Effet vitesse (flou sur les bords) : '+(SET.spd===0?'non':'oui'),()=>{spdSet(SET.spd===0);regRender()}],['✨ Effets visuels : '+fxName(),()=>mod('Effets visuels<br><small>Halo lumineux autour des lumières, rayons du soleil, couleurs plus riches, vignette. Coûte un peu de fluidité : déconseillé sur la tablette. En Automatique, Tablette et Basse ont des couleurs plus riches et une vignette calculées sans coût.</small>',[['Automatique (selon la qualité)',()=>{fxSet(-1);regRender()}],['Aucun',()=>{fxSet(0);regRender()}],['Doux',()=>{fxSet(1);regRender()}],['Max',()=>{fxSet(2);regRender()}],['Annuler',()=>{}]])],['Fermer',()=>{}]])).map(x=>{const f=x[1];if(x[0]==='Fermer'||/^(🌳|🌈|✨)/u.test(x[0]))return x;return[x[0],()=>{f();gfxMenu()},x[2]]}))}
@@ -10731,7 +10313,7 @@ function showMenu(){const n=SHOWK.filter(([k])=>!SHW(k)).length;
  mod('Éléments affichés<br><small>Touche une ligne pour afficher ou masquer. Masquer des éléments allège l\'appli (utile sur la tablette). '+(n?n+' élément'+(n>1?'s':'')+' masqué'+(n>1?'s':'')+'.':'Tout est affiché.')+'</small>',
   SHOWK.map(([k,t])=>[(SHW(k)?'✅ ':'⬜ ')+t,()=>{showSet(k,!SHW(k));showMenu()}]).concat([['🚴 Détail des autres coureurs (course) : '+cmpDetP()+' %',()=>cmpDetMenu()],['🏠 Détail des habitations : '+bldPct('bldDet')+' %',()=>bldDetMenu()],['🏘️ Densité des habitations : '+bldPct('bldDen')+' %',()=>bldDenMenu()],['Tout afficher',()=>{SET.show={};ssave();VEG.lp.set(1e9,0,1e9);showMenu()}],['Fermer',()=>{}]]))}
 // ---- accueil façon applis du commerce : carte « prochaine sortie » (profil coloré, gros bouton) + tuiles colorées + niveau ----
-// ---- page « Qui roule ? » : choix, création, modification et suppression des comptes (après le film d'ouverture) ----
+// ---- page « Qui roule ? » : choix, création, modification et suppression des comptes au lancement ----
 const ACOL=['#f0cf73','#e9a178','#5cc8ff','#7be08a','#d58cff','#ff6b6b','#ffd23f','#9aa6b2'];
 function accInfo(id){const r={lvl:1,km:0,n:0,last:0,ftp:0,crs:0};
  try{const g=JSON.parse(PROF.get(id,'vg3')||'{}');const xp=g.xp||0;r.lvl=Math.max(1,Math.floor((1+Math.sqrt(1+xp/62.5))/2));r.km=g.km||0;const h=g.hist||[];r.n=h.length;r.last=h.length?h[h.length-1].t:0}catch(e){}
@@ -10750,7 +10332,7 @@ function accOpen(after){let o=$('acc');if(!o){o=document.createElement('div');o.
   const c=e.target.closest('.ac');if(!c)return;if(c.dataset.new){accEdit(null,after);return}
   const id=c.dataset.id;if(id===PROF.cur){accClose(after);return}
   c.classList.add('go');setTimeout(()=>PROF.go(id),260)}}
-function accBusy(){const a=$('acc');return IN.on||!!(a&&a.style.display==='flex')}
+function accBusy(){const a=$('acc');return !!(a&&a.style.display==='flex')}
 function afterAcc(f){if(accBusy())setTimeout(()=>afterAcc(f),800);else f()}
 function accClose(after){const o=$('acc');if(!o)return;o.classList.remove('on');setTimeout(()=>{o.style.display='none';if(after)after()},350)}
 function accEdit(id,after){const a=id?PROF.list.find(x=>x.id===id):{name:'',col:(PROF.list.length)%ACOL.length};const cur=id===PROF.cur;
@@ -10806,9 +10388,9 @@ function c3dOpen(){const D=c3dData();if(!D)return say('Parcours en préparation�
   '<div class="k" style="margin-top:4px">Montées</div><div class="cl">'+cl+'</div>';
  el.style.display='block';requestAnimationFrame(()=>el.classList.add('on'));C3D.on=true;C3D.auto=true;C3D.zoom=1;c3dLoop()}
 function c3dClose(){const el=$('c3d');if(!el)return;el.classList.remove('on');C3D.on=false;setTimeout(()=>{if(!C3D.on)el.style.display='none'},300)}
-function c3dLoop(){if(!C3D.on)return;requestAnimationFrame(c3dLoop);const el=$('c3d'),cv=el.querySelector('canvas'),f=Math.min(2,devicePixelRatio||1),W=((CAST.fwd&&CAST.tw)||cv.clientWidth)*f,H=((CAST.fwd&&CAST.th)||cv.clientHeight)*f;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+function c3dLoop(){if(!C3D.on)return;requestAnimationFrame(c3dLoop);const el=$('c3d'),cv=el.querySelector('canvas'),f=Math.min(2,devicePixelRatio||1),W=cv.clientWidth*f,H=cv.clientHeight*f;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const D=C3D.d,g=cv.getContext('2d');if(C3D.auto)C3D.yaw+=.0025;g.clearRect(0,0,W,H);
- const ve=clamp(D.R*.45/Math.max(60,D.hi-D.lo),1,6),cy=Math.cos(C3D.yaw),sy=Math.sin(C3D.yaw),cp=Math.cos(C3D.pit),sp=Math.sin(C3D.pit),infoW=Math.min(330,((CAST.fwd&&CAST.tw)||innerWidth)*.44)*f,ox=(W+infoW)/2,oy=H*.56,S=Math.min(W-infoW,H)*.42/D.R*C3D.zoom;
+ const ve=clamp(D.R*.45/Math.max(60,D.hi-D.lo),1,6),cy=Math.cos(C3D.yaw),sy=Math.sin(C3D.yaw),cp=Math.cos(C3D.pit),sp=Math.sin(C3D.pit),infoW=Math.min(330,innerWidth*.44)*f,ox=(W+infoW)/2,oy=H*.56,S=Math.min(W-infoW,H)*.42/D.R*C3D.zoom;
  const pr=(x,y,z)=>{const X=(x-D.cx)*cy-(z-D.cz)*sy,Z=(x-D.cx)*sy+(z-D.cz)*cy,Y=(y-D.lo)*ve;const yy=Y*cp-Z*sp,zz=Y*sp+Z*cp,k=1/(1+zz/(D.R*4));return[ox+X*S*k,oy-yy*S*k,zz]};
  // plan de base (quadrillage)
  g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=f;for(let i=-5;i<=5;i++){for(const[a,b]of[[[i/5*D.R*1.2,-D.R*1.2],[i/5*D.R*1.2,D.R*1.2]],[[-D.R*1.2,i/5*D.R*1.2],[D.R*1.2,i/5*D.R*1.2]]]){const p=pr(D.cx+a[0],D.lo,D.cz+a[1]),q=pr(D.cx+b[0],D.lo,D.cz+b[1]);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}}
@@ -10892,7 +10474,7 @@ const CD={n:0,t:0};
 function cdShow(n){const c=$('cd');c.style.display='flex';c.innerHTML='<span'+(n==='GO'?' style="color:#7fff7a"':'')+'>'+n+'</span>';clearTimeout(CD.t);CD.t=setTimeout(()=>{c.style.display='none';CD.n=0},950)}
 // ---- célébrations : confettis et feux d'artifice ----
 const FX={p:[],on:false};
-function celebrate(big){const c=$('fx');if(!c)return;c.width=(CAST.fwd&&CAST.tw)||innerWidth;c.height=(CAST.fwd&&CAST.th)||innerHeight;const W=c.width,Hh=c.height,cols=['#ffd23f','#ff5a4e','#2bd4ff','#7fd67a','#c79bff','#ffffff','#ff9a3c'];
+function celebrate(big){const c=$('fx');if(!c)return;c.width=innerWidth;c.height=innerHeight;const W=c.width,Hh=c.height,cols=['#ffd23f','#ff5a4e','#2bd4ff','#7fd67a','#c79bff','#ffffff','#ff9a3c'];
  for(let k=0;k<(big?220:110);k++)FX.p.push({x:W*(.15+.7*Math.random()),y:-20-Math.random()*Hh*.3,vx:(Math.random()-.5)*160,vy:80+Math.random()*160,r:Math.random()*6.28,vr:(Math.random()-.5)*8,s:5+Math.random()*7,c:pick(Math.random,cols),k:0,life:4+Math.random()*2});
  if(big)for(let b=0;b<5;b++){const cx=W*(.2+.6*Math.random()),cy=Hh*(.15+.3*Math.random()),col=pick(Math.random,cols),dl=b*.35;for(let k=0;k<60;k++){const a=k/60*6.283,sp=150+Math.random()*120;FX.p.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,s:3,c:col,k:1,life:1.4+Math.random()*.5,dl})}}
  sfx(big?'fanfare':'win');if(!FX.on){FX.on=true;FX.t=performance.now();requestAnimationFrame(fxLoop)}}
@@ -11875,7 +11457,7 @@ function velFrame(now,dt,P){const riding=mode==='ride'||mode==='wk';
  audioTick(P);velAudio(now,P);rewardTick(now);runJobs(2);COMP.g=0;COMP.c=CADR?cad:(typeof cadS==='number'?cadS:0);compTick(now,v,P,hr);musTick();P3+=(P-P3)*Math.min(1,dt/1.5);
  shadowFollow(R.position);dprTick(now);
  if(now-VEL.hudT>120){VEL.hudT=now;velHud(P)}
- firstFrames++;renderScene()}
+ firstFrames++;if(!(clip&&CLP.skip))renderScene()}
 const velGap=(a,b)=>{let d=velMod(a-b);if(d>VEL.LI/2)d-=VEL.LI;return d*250/VEL.LI};// écart en mètres (positif = devant)
 const velCrossed=(a,b,x)=>{const d=velMod(b-a);return d<VEL.LI/2&&velMod(x-a)<=d&&d>0};
 function velLap(now){if(!VEL.started){VEL.started=true;VEL.lapT=0;VEL.lap=0;return}// premier passage : départ lancé
@@ -13433,22 +13015,22 @@ function uiLayout(){const ids=['dg','cmh','cmr','cme','cmk','att'];
  // écran peu haut : le message du DS va dans la colonne de gauche (sous la fenêtre ÉCHAPPÉE, ou au-dessus s'il n'y a pas la place), pas au milieu
  if(cm){cm.style.transform='none';cm.style.left='8px';cm.style.maxWidth=Math.round(Math.min(300,W*.34))+'px';const h=R(cm).height,cb=ce?R(ce).bottom+6:lb;if(cb+h<=bt-14)cm.style.top=cb+'px';else if(lb+h<=bt-14){cm.style.top=lb+'px';if(ce)ce.style.top=(lb+h+6)+'px'}else{const c2=vis('cmh'),x=Math.max(8,c2&&!wide?R(c2).right+8:8);cm.style.left=x+'px';cm.style.top=(hr.bottom+6)+'px';cm.style.maxWidth=Math.max(170,Math.min(300,(ck?R(ck).left:W)-x-8))+'px'}}
  if(ck){ck.style.top=(mb+6)+'px';ck.style.maxHeight=Math.max(84,bt-mb-14)+'px';ck.style.overflowY='auto'}
- const at=$('att');if(at){const cl=ck?R(ck).left:W;at.style.left='8px';at.style.right='auto';at.style.bottom=(innerHeight-bt+2)+'px';at.style.maxWidth=Math.max(160,cl-24)+'px'}let yb=innerHeight-bt+6+(at?at.offsetHeight:0);['sfb','casth'].map(vis).filter(Boolean).forEach(e=>{e.style.top='auto';e.style.bottom=Math.round(yb)+'px';yb+=e.offsetHeight+5})}
+ const at=$('att');if(at){const cl=ck?R(ck).left:W;at.style.left='8px';at.style.right='auto';at.style.bottom=(innerHeight-bt+2)+'px';at.style.maxWidth=Math.max(160,cl-24)+'px'}let yb=innerHeight-bt+6+(at?at.offsetHeight:0);['sfb'].map(vis).filter(Boolean).forEach(e=>{e.style.top='auto';e.style.bottom=Math.round(yb)+'px';yb+=e.offsetHeight+5})}
 uiLayout.t=0;
 // (01/01/2027) hors course : messages du coach (#cmr, #cch), panneau du coach, barre d'exploration et pastilles rangés autour du cycliste, jamais dessus.
 // Aussi évaluée dans l'écran de la tablette (cast) : n'utiliser que $ et le DOM.
 function uiFree(){const b=document.body,W=innerWidth,H=innerHeight,vis=id=>{const e=$(id);return e&&e.style.display!=='none'&&e.getClientRects().length?e:null},R=e=>e.getBoundingClientRect(),
   set=(e,o)=>{for(const k in o)if(e.style[k]!==o[k])e.style[k]=o[k]};
- const ch=$('casth');if(b.classList.contains('hm')){if(ch)set(ch,{top:'8px',bottom:'auto'});uiFree.k={};return}
+ if(b.classList.contains('hm')){uiFree.k={};return}
  const bot=vis('bot'),bt=bot?R(bot).top:H-8,map=vis('map'),mb=map?R(map).bottom:120,fsb=vis('fsb'),hud=vis('hud'),rc=vis('rch');
  if(rc){const av=bt-mb-20,mini=av<165;if(rc.classList.contains('mini')!==mini)rc.classList.toggle('mini',mini);
   if(av<74&&map&&fsb)set(rc,{top:(R(fsb).bottom+8)+'px',right:(W-R(map).left+6)+'px'});else set(rc,{top:(mb+6)+'px',right:''})}
  const pad=vis('pad');if(pad){const w=pad.offsetWidth,l=rc?R(rc).left-6:W,clash=rc&&(W+w)/2>l&&R(rc).bottom>R(pad).top;set(pad,clash?{left:Math.round(8+Math.max(0,(l-8-w)/2))+'px',transform:'none'}:{left:'',transform:''})}
  // pastilles en bas à gauche : gravel, ultra, cast ; au-dessus de la barre d'exploration si elle vient jusque-là
- {const y0=pad&&R(pad).left<190?R(pad).top-6:H;let y=Math.min(H-76,bt-(W<640?18:4),y0);['sfb','ultb','casth'].forEach(i=>{const e=vis(i);if(!e)return;if(i==='ultb')y=Math.min(y,H-104);set(e,{top:'auto',bottom:Math.round(H-y)+'px'});y-=e.offsetHeight+5})}
+ {const y0=pad&&R(pad).left<190?R(pad).top-6:H;let y=Math.min(H-76,bt-(W<640?18:4),y0);['sfb','ultb'].forEach(i=>{const e=vis(i);if(!e)return;if(i==='ultb')y=Math.min(y,H-104);set(e,{top:'auto',bottom:Math.round(H-y)+'px'});y-=e.offsetHeight+5})}
  // messages : dans la bande libre en haut à droite du HUD, sinon dans la colonne de gauche ; on garde la place qui ne couvre rien
  const ms=['cmr','cch'].map(vis).filter(Boolean);if(!ms.length){uiFree.k={};return}
- const n=b.classList.contains('hfr')&&hud?hud.querySelector('.n'):null,ob=['hud','gm','dg','map','fsb','mn','vb','pad','rch','bot','velp','sfb','ultb','casth','demob','spz','kmz','toast'].map(vis).filter(Boolean).map(R);
+ const n=b.classList.contains('hfr')&&hud?hud.querySelector('.n'):null,ob=['hud','gm','dg','map','fsb','mn','vb','pad','rch','bot','velp','sfb','ultb','demob','spz','kmz','toast'].map(vis).filter(Boolean).map(R);
  if(n&&n.getClientRects().length)ob.push(R(n));const hr=hud?R(hud):{left:8,right:0,top:0,bottom:0},x1=(fsb?R(fsb).left:W)-8,Z={left:W*.36,right:W*.64,top:H*.3,bottom:bt},
   ov=(a,c)=>Math.max(0,Math.min(a.right,c.right)-Math.max(a.left,c.left))*Math.max(0,Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top));
  for(const e of ms){const key=[W,H,e.innerHTML].join('|');if(uiFree.k[e.id]===key){const r=R(e);if(ob.every(o=>ov(r,o)<1)&&ov(r,Z)<1){ob.push(r);continue}}// déjà bien placé : il ne bouge plus
@@ -15284,15 +14866,15 @@ function cornerCalc(pos,v,flat){const e=RID.e,E=NET.E[e],dir=RID.dir;if(!E||!NET
 const RS2={cad:0,P:0,v:0,g:0,coast:false,stand:false,tuck:false,steer:0,cside:0,blean:0,hyaw:0},_PS={};
 // ---- affichage 3D perdu (20 nov. 2026, Cyril : écran noir après « Rouler » depuis la carte) ----
 // la carte (Leaflet + photos) et la 3D se partagent la mémoire de la tablette : Android peut retirer l'affichage 3D (« contexte WebGL perdu ») ;
-// three.js le reconstruit quand Chrome le rend ; s'il ne revient pas en 5 s, la page se recharge sur le même parcours (sans film ni choix du compte)
+// three.js le reconstruit quand Chrome le rend ; s'il ne revient pas en 5 s, la page se recharge sur le même parcours (sans choix du compte)
 const GLL={lost:false,n:0};
 function glReload(){try{recSave&&recSave()}catch(e){}try{sessionStorage.v3skip='1'}catch(e){}location.reload()}
 ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();GLL.lost=true;GLL.n++;console.warn('WebGL perdu');
  try{say('Affichage 3D interrompu par la tablette : reprise…')}catch(e){}const n=GLL.n;setTimeout(()=>{if(GLL.lost&&GLL.n===n&&!MR.on)glReload()},5000)},false);
 ren.domElement.addEventListener('webglcontextrestored',()=>{GLL.lost=false;console.warn('WebGL rendu');try{if(typeof homeRender==='function'&&mode==='home')homeRender()}catch(e){}},false);
-var FDT=.016,CLP={on:false};function loop(now,man){if(!man){requestAnimationFrame(loop);if(CLP.on)return}const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;FDT=dt;if(!N)return;if(CAST.view)return;/* tablette en mode cast : pas de 3D, seulement la vidéo du téléphone */if(!man&&now-uiLayout.t>400){uiLayout.t=now;try{vcUI()}catch(e){}try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}try{rchUI()}catch(e){}try{ultUI()}catch(e){}try{sfbTick()}catch(e){}}
+var FDT=.016,CLP={on:false};function loop(now,man){if(!man){requestAnimationFrame(loop);if(CLP.on)return}const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;FDT=dt;if(!N)return;if(!man&&now-uiLayout.t>400){uiLayout.t=now;try{vcUI()}catch(e){}try{uiLayout()}catch(e){}try{hudFreeTick()}catch(e){}try{rchUI()}catch(e){}try{ultUI()}catch(e){}try{sfbTick()}catch(e){}}
  // carte de traçage ouverte ou affichage perdu : la 3D ne se dessine pas (mémoire et batterie pour la carte)
- if(GLL.lost||(MR.on&&!IN.on)){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
+ if(GLL.lost||MR.on){loop.p=now;return}fA+=((now-(loop.p||now))-fA)*.05;loop.p=now;
  const hm=mode==='home',exf=exfOn(),FT=rFTP(),clip=CLP.on,riding=mode==='ride'||mode==='wk'||exf||clip;RM.visible=TR.visible=hm;WORLD.visible=!hm;sky.visible=!hm;clouds.visible=!hm&&!!QP.clouds&&SHW('clouds');stars.visible=!hm&&DAYF<.6;moon.visible=!hm&&MD.y>-.04;sc.background=hm?BGC:null;sc.fog.density=hm?0:1/42000;
  if(SPACE.on&&!hm){sky.visible=clouds.visible=stars.visible=moon.visible=false;sc.fog.density=0}
  {const ev=hm?roomEnv():null,ew=envRT&&envRT.texture,e2=ev||ew;if(e2&&sc.environment!==e2)sc.environment=e2}
@@ -15375,7 +14957,7 @@ var FDT=.016,CLP={on:false};function loop(now,man){if(!man){requestAnimationFram
  // freinage visible (07/12/2026 · cs) : doigts posés sur les leviers à l'approche d'un virage de descente, levier tiré pendant le freinage, relâché 1,2 s après
  {const bt=riding&&!hm&&CRN.br?clamp(.45+BRK.a/5.5*.55,.35,1):0;if(bt)BRKH.t=now;BRKH.b=bt;BRKH.c=riding&&!hm&&(bt>0||now-BRKH.t<1200||(CRN.on&&v>6&&v>CRN.vmax-1.6))}
  try{if(clip)vcGear();else{gearWatch();if(!hm&&(riding||mode==='explore'))autoGear(dt,RS2)}}catch(e){}
- Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:HDBG&&HDBG.tuck!=null?HDBG.tuck:tuck&&!hm&&!ttb,tt:ttb&&gP<.06,ttb,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3),calm:!hm&&!VEL.on&&(CAM.view===8||CAM.view===3),emb:!hm&&!VEL.on&&CAM.view===8,brk:HDBG?HDBG.brk:BRKH.b,cov:HDBG?HDBG.cov:BRKH.c,home:hm,cur:hm?null:CRN.on?cur+(CRN.ka-cur)*DSC.w:cur,lean:hm?0:lean*.92,hold:!hm&&v<.12&&!pedal,grv:!hm&&v>1&&!!srfNow(),ph:riding&&!hm&&!clip?pxPhase():null,lf:riding&&!hm&&!clip?pxLeft():null});if(RS2.ph!=null)RS2.ph+=(SET.pph||0)/8;if(!(IN.on&&IN.wp))riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);// film d'ouverture : c'est lui qui anime le cycliste dans le paysage
+ Object.assign(RS2,{cad:pedal?cadS:0,P,v:hm?0:v,g:gP,coast:!pedal,stand:stand&&!hm,tuck:HDBG&&HDBG.tuck!=null?HDBG.tuck:tuck&&!hm&&!ttb,tt:ttb&&gP<.06,ttb,steer:hm?0:clamp(lean*1.8,-1,1),cside:hm?0:CRN.cs,blean:hm?0:lean*.26,hyaw:hm?0:clamp(-lean*.55,-.3,.3),calm:!hm&&!VEL.on&&(CAM.view===8||CAM.view===3),emb:!hm&&!VEL.on&&CAM.view===8,brk:HDBG?HDBG.brk:BRKH.b,cov:HDBG?HDBG.cov:BRKH.c,home:hm,cur:hm?null:CRN.on?cur+(CRN.ka-cur)*DSC.w:cur,lean:hm?0:lean*.92,hold:!hm&&v<.12&&!pedal,grv:!hm&&v>1&&!!srfNow(),ph:riding&&!hm&&!clip?pxPhase():null,lf:riding&&!hm&&!clip?pxLeft():null});if(RS2.ph!=null)RS2.ph+=(SET.pph||0)/8;riderAnim(dt,RS2);faceTick(dt,riding?P:0,stand&&!hm);
  if(hm){FAN.rotation.z+=dt*22;if(now-(loop.mt||0)>100){loop.mt=now;mon(now)}}
  // caméra
  if(!dr&&riding&&!(CAM.view===7&&!VEL.on))yaw*=Math.pow(.2,dt);// caméra libre : l'orientation choisie reste (avant : elle revenait derrière le cycliste en quelques secondes)
@@ -15388,17 +14970,16 @@ var FDT=.016,CLP={on:false};function loop(now,man){if(!man){requestAnimationFram
  if(riding&&!clip){recTick(now,P,R.position.x,R.position.z,y);rchTick(dt,P)}
  // lumière, ciel
  if(now-skT>1500){skT=now;skyUpdate(LA,LO0);if(SPACE.on&&!hm)spaceLight();GU.uNight.value=sm(.25,.85,NIGHT);HEAD.intensity=NIGHT>.3?3.4*NIGHT:0;HEAD.distance=NIGHT>.3?120:70;HEAD.angle=NIGHT>.3?.5:.42}// phare renforcé la nuit
- if(hm){LD.set(-.5,.75,.42).normalize();SUNL.color.setHex(0xfff2dd);HST.n=IN.on?0:Math.min(1,HST.n+dt*.8);homeNight(HST.n*HST.n*(3-2*HST.n));if(!loop.hlc)loop.hlc=[HL.color.clone(),HL.groundColor.clone()];HL.color.setHex(0xfff3e4);HL.groundColor.setHex(0xa08a70);shadowFollow(V(0,0,0))}// pièce : lumière d'ambiance chaude (le « sol » vert du ciel teintait le plafond)
+ if(hm){LD.set(-.5,.75,.42).normalize();SUNL.color.setHex(0xfff2dd);HST.n=Math.min(1,HST.n+dt*.8);homeNight(HST.n*HST.n*(3-2*HST.n));if(!loop.hlc)loop.hlc=[HL.color.clone(),HL.groundColor.clone()];HL.color.setHex(0xfff3e4);HL.groundColor.setHex(0xa08a70);shadowFollow(V(0,0,0))}// pièce : lumière d'ambiance chaude (le « sol » vert du ciel teintait le plafond)
  else{if(loop.hlc){HL.color.copy(loop.hlc[0]);HL.groundColor.copy(loop.hlc[1]);loop.hlc=null}shadowFollow(R.position)}
- skyFollow();CLU.uT.value=now/1000;if(hm&&!IN.on)heroTick(now);
+ skyFollow();CLU.uT.value=now/1000;if(hm)heroTick(now);
  // niveaux de détail et chargements
  if(SPACE.on){spaceTick(now,hm);villagesTick(now)}else{
  {const cp=hm?_hw.set(x,y+2,z):cam.position,rp=hm?cp:R.position;terrUpdate(cp);roadUpdate(cp);if(!hm)oroadUpdate(cp,now);vegUpdate(cp);bldUpdate(cp);waterUpdate(cp);if(!hm)grassUpdate(cp,1.5);
   if(now-clipT2>600){clipT2=now;clipRecenter(rp.x,rp.z)}}
  dataTick(now);dataLoaderTick(now);villagesTick(now);mosaicsTick(now);clipTick(now);waterTick(dt);if(!hm&&!VEL.on){try{finTick(now);nmTick(now);phfTick(now);rockTick(cam.position)}catch(e){console.warn('relief fin',e);errNote('relief fin : '+e.message)}TU.uPhM.value=mphOn()&&TU.uPhoto.value?1:0}}
- // film d'ouverture : chargement à fond pendant l'écran noir, presque rien pendant le film (saccades sur la tablette, 20 nov. 2026)
- runJobs((clip?40:IN.on?(IN.ready?1.2:24):hm?14:(fA>26?3.5:fA>20?5:7))+JOB_BOOST);
- if(!IN.on&&!clip)dprTick(now);
+ runJobs((clip?40:hm?14:(fA>26?3.5:fA>20?5:7))+JOB_BOOST);
+ if(!clip)dprTick(now);
  if(!hm&&!clip&&now-hudT>100){hudT=now;$('vs').textContent=(v*3.6).toFixed(0);$('vp').textContent=mode==='explore'&&!exf?'–':Math.round(P);$('vc').textContent=mode==='explore'&&!exf?'–':Math.round(CADR?cad:pedal?cadS:0);$('vh').textContent=hr||'–';
   $('vg').textContent=(g*100).toFixed(1);$('vd').textContent=(s/1000).toFixed(1);$('va').textContent=Math.round(y);
   if(ROUTE){$('vrl').textContent=ROUTE.off>40?'hors itinéraire ·':'reste';$('vr').textContent=(ultCur()?(ultCur().L-ultCur().pos)/1000:Math.max(0,(ROUTE.len-ROUTE.cum[ROUTE.k])/1000)).toFixed(1);$('vru').textContent='km'}
@@ -15412,7 +14993,7 @@ var FDT=.016,CLP={on:false};function loop(now,man){if(!man){requestAnimationFram
   $('vk').textContent=SES.on?nf(SES.kcal):'0';$('vp').style.color=mode==='explore'&&!exf?'':ZN[zi(P/FT)][1];// puissance colorée selon la zone
   if(BIGM.on&&now-BIGM.t>300){BIGM.t=now;drawBig()}
   nearWater=DATA.n.w?clamp(1-((()=>{let m=1e9;for(const o of[-30,0,30]){const w=waterAt(x-tz*o,z+tx*o);if(w>.3)m=Math.min(m,Math.abs(o))}return m})())/60,0,1):0}
- firstFrames++;let irr=false;if(IN.on){try{irr=introFrame(dt,now)}catch(e){console.warn('film d\'ouverture',e);introEnd()}}if(!irr&&!(clip&&CLP.skip))renderScene()}
+ firstFrames++;renderScene()}
 // ====================== clips vidéo pour les réseaux sociaux (15/01/2027 · et, demande de Cyril) ======================
 // La vidéo n'est pas une capture d'écran : le passage choisi est rejoué image par image à partir des données enregistrées (1 point par seconde), dans le vrai moteur 3D,
 // au maximum de détail, puis écrit en MP4 (WebCodecs + mp4-muxer). Bornes posées en roulant (bouton 🎬 ou touche B) ou après la sortie, sur le profil.
@@ -15718,15 +15299,14 @@ function btTick(){if(!RGP.on)return;RGP.frame++;const roots=[R];if(CMP.on&&CMP.h
 const _rlV=V();
 function riderLodTag(g){if(g)g.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||!m.geometry||m.userData.rl)return;m.userData.rl=1;const gg=m.geometry;if(!gg.boundingSphere)gg.computeBoundingSphere();
   m.getWorldScale(_rlV);if(gg.boundingSphere.radius*Math.max(_rlV.x,_rlV.y,_rlV.z)<.04)m.layers.set(1)})}
-function riderLodCam(){try{vbLod()}catch(e){}const far=(QK==='tab'||QK==='low')&&mode!=='home'&&!IN.on&&cam.position.distanceToSquared(R.position)>9;if(far)cam.layers.disable(1);else cam.layers.enable(1)}
+function riderLodCam(){try{vbLod()}catch(e){}const far=(QK==='tab'||QK==='low')&&mode!=='home'&&cam.position.distanceToSquared(R.position)>9;if(far)cam.layers.disable(1);else cam.layers.enable(1)}
 function dprTick(now){
  if(now-(SHT.t||0)>2500){SHT.t=now;try{shadowTrim();riderLodTag(R)}catch(e){}}
  if(now-dprT>2500){dprT=now;const fps=1000/fA,mn=Math.min(QP.minPR||.75,PRMAX())*(SET.autoQ!==0&&QK==='tab'&&AQ.low?.75:1);
   // chaque changement réalloue l'image (petit blocage) : on baisse après 5 s de lenteur, on remonte après 15 s de fluidité, jamais deux fois en moins de 10 s
   DPRS.lo=fps<(QP.fpsLo||40)?DPRS.lo+1:0;DPRS.hi=fps>(QP.fpsHi||57)?DPRS.hi+1:0;
   aqTick(now,fps,mn);
-  const CSTF=typeof CAST!=='undefined'&&CAST.fwd;/* pendant le cast : pas de remontée automatique et pas plus grands, car chaque changement de taille redémarre l'encodeur vidéo (gel, saut de débit) */
-  if(now-DPRS.t>10000){if(DPRS.lo>=2&&PR>mn){PR=Math.max(mn,PR-(CSTF?.25:.1));ren.setPixelRatio(PR);rs();DPRS.t=now;DPRS.lo=0}else if(!CSTF&&DPRS.hi>=6&&PR<PRMAX()-.04){PR=Math.min(PRMAX(),PR+.05);ren.setPixelRatio(PR);rs();DPRS.t=now;DPRS.hi=0}}}
+  if(now-DPRS.t>10000){if(DPRS.lo>=2&&PR>mn){PR=Math.max(mn,PR-.1);ren.setPixelRatio(PR);rs();DPRS.t=now;DPRS.lo=0}else if(DPRS.hi>=6&&PR<PRMAX()-.04){PR=Math.min(PRMAX(),PR+.05);ren.setPixelRatio(PR);rs();DPRS.t=now;DPRS.hi=0}}}
 }
 
 // ---- qualité automatique (15 nov. 2026, demande de Cyril : détecter les images/s et adapter le graphisme, au moins 20 img/s) ----
@@ -15801,178 +15381,13 @@ $('map').onclick=()=>bigMapToggle();$('bmap').onpointerdown=e=>{e.preventDefault
 $('bmap').onwheel=e=>{BIGM.zoom=clamp(BIGM.zoom*Math.exp(-e.deltaY*.001),.3,4);drawBig();e.preventDefault()};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if((e.key==='m'||e.key==='M')&&mode!=='home')bigMapToggle();else if(e.key==='Escape'&&BIGM.on)bigMapToggle(false)});
 addEventListener('resize',()=>{if(BIGM.on)bigMapToggle(true)});
-// ====================== film d'ouverture « le grand dézoom » (18 nov. 2026, demande de Cyril) ======================
-// Un seul recul de caméra, sans coupe visible : grain de la jante → roue → virage en descente → vue du ciel → vallée → région → la Terre,
-// et la Terre n'était que l'écran du bureau, dans la pièce où le cycliste roule sur son home trainer. Tout est calculé par le moteur 3D
-// (vrai vélo, vrai cycliste, vrai relief et vraies photos du parcours actif) ; seul le globe est ajouté (tuiles ArcGIS z3, sinon globe stylisé).
-// Toucher l'écran = passer. Ensuite : page « Qui roule ? ». Désactivable : Réglages → Préférences (clé partagée v3intro).
-const IN={on:false,t:0,wait:0,ph:null,seq:[],sk:0};
-const INTRO_P=[// [clé, durée en s]
- ['macro',1.3],['back',2.3],['crn',3.6],['rise',2.0],['val',2.0],['reg',1.7],['cloud',1.0],['globe',2.4],['room',4.8]];
-// vitesse du temps pour le cycliste : ralenti « bullet-time » au sommet du virage (la caméra tourne autour de lui)
-// ralenti du virage : × 0,5 et plus court (20 nov. 2026, Cyril : « ralentit beaucoup trop » ; avant × 0,2)
-function introRate(ph,s){return ph==='crn'?1-.5*sm(.2,.34,s)*(1-sm(.58,.72,s)):1}
-function introWanted(){try{if(sessionStorage.v3skip){delete sessionStorage.v3skip;return 0}}catch(e){}try{return localStorage.v3intro==='0'?1:2}catch(e){return 2}}
-function introGo(){const w=introWanted();if(!w)return;if(w===1){accOpen();return}introStart()}
-function introStart(){if(IN.on)return;Object.assign(IN,{on:true,jm:1,yy:undefined,gg:0,t:0,wait:0,ph:null,sk:0,cw:null,lc:null,cs:null,lc0:null,out:undefined,rt:0,relT:0,mon:IN.mon,fov:cam.fov,tod:SET.tod,ready:false,t0:performance.now(),lean:0});
- let o=$('intro');if(!o){o=document.createElement('div');o.id='intro';const L=(t,c)=>[...t].map((ch,i)=>'<i class="ch'+(c||'')+'" style="--i:'+i+'">'+(ch===' '?'&nbsp;':ch)+'</i>').join('');
-  o.innerHTML='<div class="ld"><div class="lg">VC<b>T</b></div><div class="bar"><i></i></div><div class="tx">Préparation du film</div></div><canvas class="cl" width="1024" height="576"></canvas><div class="scn"></div><div class="fl"></div><div class="lb t"></div><div class="lb b"></div><div class="sc"></div><div class="tt"><b>'+L('TOUT LE MONDE.')+'</b> <b class="g">'+L('DEPUIS TON SALON.')+'</b><small>VIRTUAL CYCLING TRAINING</small></div><div class="sk">Toucher pour passer ›</div>';document.body.appendChild(o);
-  // couche de nuages traversée par la caméra (dessinée une fois)
-  {const g=o.querySelector('.cl').getContext('2d');for(let i=0;i<150;i++){const x=Math.random()*1024,y=Math.random()*576,r=50+Math.random()*230,a=.18+Math.random()*.42,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,'+a+')');gr.addColorStop(.6,'rgba(236,242,250,'+a*.5+')');gr.addColorStop(1,'rgba(230,238,248,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}}}
- o.querySelectorAll('.lb').forEach(b=>b.style.height='');o.querySelector('.cl').style.opacity=0;o.querySelector('.scn').style.opacity=0;
- o.style.display='block';{const ld=o.querySelector('.ld');if(ld){ld.classList.remove('off');ld.querySelector('i').style.width='0'}}o.querySelector('.tt').classList.remove('on');o.querySelector('.fl').style.cssText='opacity:1;background:#000';
- o.onpointerdown=e=>{e.preventDefault();introEnd()};document.body.classList.add('intro');
- IN.keyH=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter')introEnd()};addEventListener('keydown',IN.keyH);
- // la Terre : chargement des tuiles pendant le film
- introGlobe();
- // virage le plus marqué (en descente de préférence) dans les 3 premiers km devant le cycliste
- IN.world=!!(COURSE&&NET.ready&&RID&&NET.E[RID.e]);IN.seq=IN.world?(SPACE.on?INTRO_P.filter(p=>!['val','reg'].includes(p[0])):INTRO_P):INTRO_P.filter(p=>['globe','room'].includes(p[0]));
- if(IN.world){IN.rid={e:RID.e,u:RID.u,dir:RID.dir};const P={},Q={};let best=-1,b2=-1,pick=null,pick2=null;
-  // 19 nov. 2026 : le virage le plus marqué EN DESCENTE (pente moyenne < −3 % sur ±60 m), sur tout le parcours et dans les deux sens ; à défaut le plus marqué, pris dans le sens qui descend
-  for(const E of NET.E){if(!E||E.len<300)continue;for(let u=140;u<E.len-160;u+=15){let k=0;for(let j=-30;j<=30;j+=5){posAt(E.id,u+j,1,P);k+=P.da}
-    posAt(E.id,u-60,1,P);posAt(E.id,u+60,1,Q);const g=(Q.y-P.y)/120,d=g>0?-1:1,gd=g*d,sc=Math.abs(k);
-    // 20 nov. 2026 (Cyril : « virage beaucoup trop pentu ») : descente modérée, 3 à 7,5 % (idéal 5 %) ; au-delà, seulement à défaut
-    const ok=gd<-.03&&gd>-.075,sw=sc*(ok?1.5-Math.abs(-gd-.05)*12:gd<-.02?.6/(1+Math.max(0,-gd-.075)*40):0);
-    if(sw>best){best=sw;pick={e:E.id,u,d}}if(sc>b2){b2=sc;pick2={e:E.id,u,d}}}}
-  const pk=pick||pick2||{e:RID.e,u:RID.u,d:RID.dir};
-  IN.u0=pk.u;IN.e=pk.e;IN.d=pk.d;IN.v=13;RID.e=pk.e;RID.u=pk.u;RID.dir=pk.d;// le monde se charge autour du virage
-  // instant (en « temps du cycliste ») du passage au sommet du virage, au milieu du ralenti
-  {let tt=0,rt=0;for(const[k2,du]of IN.seq){if(k2==='crn'){for(let q=0;q<.5;q+=.005)rt+=introRate('crn',q)*du*.005;break}tt+=du;rt+=du}IN.ap=rt}}
- IN.rt=0;
- SET.tod='afternoon';todApply();IN.skT=0}
-// juste avant le film : shaders du paysage, de la pièce et de la Terre compilés d'avance (sinon blocage au premier affichage),
-// résolution × 0,8 en qualité Tablette / Basse pendant le film (vues aériennes plus lourdes que la sortie)
-function introPrep(){try{const vis=[WORLD.visible,RM.visible,TR.visible];WORLD.visible=RM.visible=TR.visible=true;ren.compile(sc,cam);WORLD.visible=vis[0];RM.visible=vis[1];TR.visible=vis[2];if(IN.G)ren.compile(IN.G.sc,IN.G.cam)}catch(e){}
- IN.pr0=null;if(QK==='tab'||QK==='low'){IN.pr0=PR;ren.setPixelRatio(PR*.8);rs()}}
-function introEnd(){if(!IN.on)return;IN.on=false;IN.wp=false;if(IN.pr0){ren.setPixelRatio(IN.pr0);rs();IN.pr0=null}const o=$('intro');o.onpointerdown=null;removeEventListener('keydown',IN.keyH);
- if(IN.rid)Object.assign(RID,IN.rid);RNEAR=.25;cam.fov=IN.fov;cam.updateProjectionMatrix();CAM.snap=true;SET.tod=IN.tod;todApply();
- if(IN.mon)IN.mon.material.map=MT2,IN.mon.material.needsUpdate=true;
- ren.domElement.style.filter='';o.querySelector('.cl').style.opacity=0;o.querySelectorAll('.lb').forEach(b=>b.style.height='0');
- const fl=o.querySelector('.fl');fl.style.transition='opacity .55s';fl.style.background='#000';fl.style.opacity=.85;
- setTimeout(()=>{document.body.classList.remove('intro');o.style.display='none';fl.style.transition='';accOpen()},560)}
-// ---- le globe ----
-function introGlobe(){if(IN.G)return;const G=IN.G={sc:new T.Scene(),cam:new T.PerspectiveCamera(32,16/9,.01,100)};
- const cv=document.createElement('canvas');cv.width=cv.height=2048;const g=cv.getContext('2d');
- // globe de secours (hors ligne) : océan profond + quadrillage doré
- const gr=g.createLinearGradient(0,0,0,2048);gr.addColorStop(0,'#0b1f3a');gr.addColorStop(.5,'#0f3460');gr.addColorStop(1,'#0b1f3a');g.fillStyle=gr;g.fillRect(0,0,2048,2048);
- g.strokeStyle='rgba(240,207,115,.25)';g.lineWidth=2;for(let i=0;i<=16;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,2048);g.stroke();g.beginPath();g.moveTo(0,i*128);g.lineTo(2048,i*128);g.stroke()}
- const tx=new T.CanvasTexture(cv);tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;G.tx=tx;let n=0;
- for(let y=0;y<8;y++)for(let x=0;x<8;x++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,x*256,y*256);if(++n%8===0||n===64)tx.needsUpdate=true};
-  im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/'+y+'/'+x}
- const U={map:{value:tx},sun:{value:new T.Vector3(-.55,.35,.75).normalize()}};
- const m=new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'uniform sampler2D map;uniform vec3 sun;varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){float la=asin(clamp(vP.y,-1.,1.)),lo=atan(-vP.z,vP.x);la=clamp(la,-1.48,1.48);'+
-   'float u=(lo+3.14159265)/6.2831853,v=.5-log(tan(.785398+la*.5))/6.2831853;vec3 c=texture2D(map,vec2(u,1.-v)).rgb;'+
-   'vec3 n=normalize(vW);float d=dot(n,sun);float day=smoothstep(-.12,.25,d);vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-max(dot(n,V),0.),3.);'+
-   'float sea=step(c.b,c.r*.9+.08)<.5?1.:0.;vec3 H=normalize(sun+V);float sp=pow(max(dot(n,H),0.),40.)*.5*sea*day;'+
-   'vec3 col=c*(.06+1.05*day)+vec3(.35,.6,1.)*fr*.55*(.25+day)+sp;gl_FragColor=vec4(col,1.);}'});
- G.earth=new T.Mesh(new T.SphereGeometry(1,96,64),m);G.sc.add(G.earth);
- const at=new T.Mesh(new T.SphereGeometry(1.06,64,40),new T.ShaderMaterial({uniforms:{sun:U.sun},transparent:true,depthWrite:false,side:T.BackSide,blending:T.AdditiveBlending,
-  vertexShader:'varying vec3 vN;varying vec3 vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'uniform vec3 sun;varying vec3 vN;varying vec3 vW;void main(){vec3 V=normalize(cameraPosition-vW);float r=pow(max(0.,.78-dot(-vN,V)),2.4)*1.9;float d=smoothstep(-.4,.5,dot(normalize(vW),sun));gl_FragColor=vec4(vec3(.35,.62,1.)*r*(.25+d),r);}'}));
- G.sc.add(at);
- // étoiles
- const sp=[];for(let i=0;i<1800;i++){const a=Math.random()*6.283,b=Math.acos(2*Math.random()-1),r=40;sp.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a))}
- const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));G.sc.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.07,sizeAttenuation:true,transparent:true,opacity:.85})));
- // parcours du compte : un point doré par parcours, le parcours actif clignote
- const ll=[];try{for(const c of JSON.parse(localStorage.v3crs||'[]')){const p=(c.pts||'').split(';')[0].split(',');if(p.length>1&&!c.gen)ll.push([+p[0],+p[1],c.id===localStorage.v3cur])}}catch(e){}
- if(!ll.some(q=>q[2])&&COURSE&&!(CRS.cur&&CRS.cur.gen))ll.push([LA,LO0,true]);
- const dot=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff7d6');r.addColorStop(.25,'#f0cf73');r.addColorStop(1,'rgba(240,207,115,0)');x.fillStyle=r;x.fillRect(0,0,64,64);return c})());
- G.mk=[];for(const[la,lo,cur]of ll){const s=new T.Sprite(new T.SpriteMaterial({map:dot,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.position.copy(llVec(la,lo,1.004));s.scale.setScalar(cur?.05:.03);s.userData.cur=cur;G.sc.add(s);G.mk.push(s)}
- G.home=ll.find(q=>q[2])||[LA,LO0];U.sun.value.copy(llVec(G.home[0]+18,G.home[1]-38,1)).normalize();// soleil sur le côté : le parcours est de jour, la nuit arrive au bord du globe
- G.rt=new T.WebGLRenderTarget(1024,560);G.rt.texture.encoding=T.sRGBEncoding}
-function introGR(rt){const c=ren.getClearColor(new T.Color()),a=ren.getClearAlpha();ren.setRenderTarget(rt);ren.setClearColor(0x02030a,1);ren.clear();ren.render(IN.G.sc,IN.G.cam);ren.setRenderTarget(null);ren.setClearColor(c,a)}
-function llVec(la,lo,r){const a=la*Math.PI/180,b=lo*Math.PI/180;return new T.Vector3(r*Math.cos(a)*Math.cos(b),r*Math.sin(a),-r*Math.cos(a)*Math.sin(b))}
-function introGlobeCam(s){// s : 0 → 1 pendant le recul ; la France reste au centre puis la Terre entière apparaît
- const G=IN.G,[la,lo]=G.home,d=lerp(1.5,3.7,Math.pow(s,1.3)),c=G.cam,h=llVec(la+lerp(0,-14,s),lo+lerp(0,28,s),1);
- c.position.copy(h).multiplyScalar(d);const tg=llVec(la,lo,1).multiplyScalar(1-sm(0,.7,s));c.up.set(0,1,0);c.lookAt(tg);c.fov=32;c.updateProjectionMatrix();
- const ph=performance.now()/1000;for(const m of G.mk)if(m.userData.cur)m.scale.setScalar((.045+.02*Math.sin(ph*5))*lerp(.5,1.6,s))}
-const _iv=new T.Vector3(),_iw=new T.Vector3();
-function introFmt(m){return m<1?Math.round(m*100)+' cm':m<1000?Math.round(m)+' m':nf(Math.round(m/1000))+' km'}
-// appelée par loop() juste avant le rendu ; renvoie true si elle a fait le rendu elle-même
-function introFrame(dt,now){const o=$('intro'),fl=o.querySelector('.fl'),sc2=o.querySelector('.sc');
- if(!IN.ready){// attendre relief + données près du virage (10 s au plus), écran noir
-  IN.wait+=dt;const lv=$('lv');if(lv&&lv.style.display==='flex'){IN.wait=0;return false}
-  const ok=!IN.world||SPACE.on?IN.wait>1.2:(DEMOK&&tileReady(R.position.x,R.position.z)&&JOBS.length<14&&IN.wait>2);const ld=o.querySelector('.ld');
-  if(ok||IN.wait>10){IN.ready=true;IN.t=0;introPrep();if(ld){ld.querySelector('i').style.width='100%';setTimeout(()=>ld.classList.add('off'),250)}}
-  else{IN.jm=Math.max(IN.jm||1,JOBS.length);const f=Math.max(IN.wait/10,!IN.world||SPACE.on?IN.wait/1.2:(DEMOK?.35:0)+(DEMOK&&tileReady(R.position.x,R.position.z)?.25:0)+.4*(1-JOBS.length/IN.jm));
-   if(ld)ld.querySelector('i').style.width=Math.min(97,f*100).toFixed(0)+'%';sc2.textContent='';return false}}
- const dtc=Math.min(dt,.05);IN.t+=dtc;let t=IN.t,k=0,t0=0;while(k<IN.seq.length&&t>t0+IN.seq[k][1]){t0+=IN.seq[k][1];k++}
- if(k>=IN.seq.length){introEnd();return false}
- const ph=IN.seq[k][0],s=(t-t0)/IN.seq[k][1],cv=ren.domElement,cl=o.querySelector('.cl'),scn=o.querySelector('.scn');IN.rt+=dtc*introRate(ph,s);
- // mise au point de cinéma au début (flou → net), sinon net
- const bl=ph==='macro'&&QK!=='tab'&&QK!=='low'?(1-sm(.05,.9,s))*9:0,fs=bl>.05?'blur('+bl.toFixed(1)+'px)':'';if(cv.style.filter!==fs)cv.style.filter=fs;
- fl.style.background='#000';fl.style.opacity=t<.5?1-t/.5:ph==='room'&&s>.94?(s-.94)/.06*.6:0;
- // traversée des nuages : la couche grossit et s'épaissit, la Terre apparaît derrière
- const cop=ph==='cloud'?Math.sin(Math.PI*Math.min(1,s*1.05)):ph==='reg'&&s>.75?(s-.75)*1.2:0;cl.style.opacity=cop.toFixed(3);cl.style.transform='scale('+(ph==='cloud'?1+s*1.8:ph==='reg'?1:1).toFixed(3)+')';
- scn.style.opacity=ph==='room'?(1-sm(0,.2,s)).toFixed(3):0;
- if(ph==='globe'||ph==='room'||(ph==='cloud'&&s>.5)){IN.wp=false;introGlobeCam(ph==='cloud'?0:ph==='globe'?s*.82:.82+s*.18);
-  if(ph!=='room'){IN.G.cam.aspect=innerWidth/Math.max(1,innerHeight);IN.G.cam.updateProjectionMatrix();introGR(null);sc2.textContent='la Terre';return true}
-  // retour dans la pièce : le globe passe sur l'écran du bureau
-  if(!IN.mon){IN.mon=RM.children.find(q=>q.material&&q.material.map===MT2)}
-  if(IN.mon&&IN.mon.material.map!==IN.G.rt.texture){IN.mon.material.map=IN.G.rt.texture;IN.mon.material.needsUpdate=true}
-  IN.G.cam.aspect=1024/560;IN.G.cam.updateProjectionMatrix();introGR(IN.G.rt);
-  const e=1-Math.pow(1-s,2.2),a=_iv.set(0,1.22,3.375-.5),b=_iw.set(1.85,1.62,-2.5);cam.position.lerpVectors(a,b,e);cam.position.x+=Math.sin(Math.PI*e)*.9;cam.position.y+=Math.sin(Math.PI*e)*.15;
-  const lk=V(0,1.22,3.375).lerp(V(0,1.0,1.4),sm(.1,.9,e));cam.lookAt(lk);cam.rotateZ(Math.sin(Math.PI*e)*.06);cam.fov=lerp(50,52,e);RNEAR=.05;cam.updateProjectionMatrix();cam.updateMatrixWorld();
-  o.querySelector('.tt').classList.toggle('on',s>.3);sc2.textContent=s<.3?'ton salon':'';return false}
- // ---- dans le monde du parcours ----
- IN.wp=true;
- const P=_PS2,E=NET.E[IN.e],vr=IN.v*introRate(ph,s);const u=clamp(IN.u0+IN.d*IN.v*(IN.rt-IN.ap),0,E.len);posAt(IN.e,u,IN.d,P);
- // cap pris sur le tracé réel à ±1,2 m (la tangente TX/TZ est moyennée sur ±15 m et se décale dans les épingles : vélo de travers, roues sous le bombé)
- const Pa=posAt(IN.e,clamp(u-IN.d*1.2,0,E.len),IN.d,IN.pa||(IN.pa={})),Pb=posAt(IN.e,clamp(u+IN.d*1.2,0,E.len),IN.d,IN.pb||(IN.pb={}));
- let hx=Pb.x-Pa.x,hz=Pb.z-Pa.z;const hl=Math.hypot(hx,hz);if(hl>.5){hx/=hl;hz/=hl}else{hx=P.tx;hz=P.tz}
- const tx=hx,tz=hz,lat=1.3,x=P.x-tz*lat,z=P.z+tx*lat,y=P.y+roadLift(IN.e,P.i,lat);
- let kk=0;for(let j=-10;j<=10;j+=5){const Q=posAt(IN.e,clamp(u+IN.d*j,0,E.len),IN.d,_PS3);kk+=Q.da}kk/=5;
- const lt=-clamp(Math.atan(IN.v*IN.v*kk/9.81),-.6,.6);IN.lean+=(lt-IN.lean)*Math.min(1,dtc*introRate(ph,s)*5);const ln=IN.lean;
- WORLD.visible=true;RM.visible=TR.visible=false;sc.background=null;sc.fog.density=SPACE.on?0:1/42000;sky.visible=!SPACE.on;clouds.visible=!SPACE.on&&!!QP.clouds&&SHW('clouds');stars.visible=!SPACE.on&&DAYF<.6;
- RIDER.bike.wr.visible=true;if(envRT)sc.environment=envRT.texture;
- // roues posées sur la chaussée réellement dessinée (20 nov. 2026, Cyril : « les roues se noient dans le bitume ») : là où le parcours
- // repasse sur la même route, l'autre chaussée peut être quelques cm plus haute ; on remonte le vélo sur la plus haute des deux sous chaque roue
- // roues posées sur la chaussée réellement dessinée (20 nov. 2026, Cyril : « les roues se noient dans le bitume ») : hauteur et pente lues sous
- // chaque roue (±0,5 m) sur les tronçons de route affichés, la plus haute surface quand le parcours repasse sur la même route
- {const c0=IN.c0||(IN.c0=new T.Vector3()),dn=IN.dn||(IN.dn=new T.Vector3(0,-1,0)),rms=[];c0.set(x,y,z);
-  for(const r of ROAD.ch){const m=r&&r.mesh;if(!m||!m.visible||!m.geometry)continue;const bs=m.geometry.boundingSphere;if(bs&&bs.center.distanceToSquared(c0)<(bs.radius+4)**2)rms.push(m)}
-  let yy=y,gg=P.g;if(rms.length){const rc=IN.rc||(IN.rc=new T.Raycaster());rc.far=6;const hh=[];
-   for(const f of[.5,-.5]){c0.set(x+tx*f,y+f*P.g+3,z+tz*f);rc.set(c0,dn);const h=rc.intersectObjects(rms,false)[0];hh.push(h&&Math.abs(h.point.y-(y+f*P.g))<1.2?h.point.y:null)}
-   if(hh[0]!==null&&hh[1]!==null){yy=(hh[0]+hh[1])/2+.003;gg=hh[0]-hh[1]}}
-  if(IN.yy===undefined||Math.abs(IN.yy-yy)>2){IN.yy=yy;IN.gg=gg}else{const k=Math.min(1,dtc*15);IN.yy+=(yy-IN.yy)*k;IN.gg+=(gg-IN.gg)*k}}
- R.position.set(x,IN.yy,z);R.rotation.set(-Math.atan(IN.gg),Math.atan2(tx,tz),ln*.92);
- // virage : roue libre, jambe intérieure à 12 h ; sortie du virage : relance en danseuse (20 nov. 2026, demande de Cyril)
- {const ex=(ph==='crn'&&s>.8)||ph==='rise'||ph==='val';if(ex&&!IN.relT)IN.relT=t;const rl=ex?1:0;
-  riderAnim(dtc*introRate(ph,s),{cad:rl?98:0,P:rl?720:0,v:IN.v,g:P.g,coast:!rl,stand:!!rl,tuck:false,steer:clamp(ln*1.8,-1,1),cside:rl?0:(Math.abs(ln)>.1?Math.sign(ln):0),blean:ln*.26,hyaw:clamp(-ln*.55,-.3,.3)})
-  // manivelle intérieure à 12 h atteinte en temps réel, même pendant le ralenti
-  if(!rl&&Math.abs(ln)>.1){const bb=ln>0?0:Math.PI,tg=bb+Math.round((RIDER.th-bb)/6.2832)*6.2832;RIDER.th+=(tg-RIDER.th)*Math.min(1,dtc*6)}}
- if(now-IN.skT>1500){IN.skT=now;skyUpdate(LA,LO0);IN.ld=LD.clone();IN.si=SUNL.intensity;IN.sc=SUNL.color.clone();IN.hl=HL.intensity}
- if(IN.ld){LD.copy(IN.ld);SUNL.intensity=IN.si;SUNL.color.copy(IN.sc);HL.intensity=IN.hl}if(loop.hlc){HL.color.copy(loop.hlc[0]);HL.groundColor.copy(loop.hlc[1])}
- shadowFollow(R.position);
- R.updateMatrixWorld(true);const fw=V(tx,0,tz),lf=V(tz,0,-tx),F=(a,b,c)=>R.position.clone().addScaledVector(lf,a).add(V(0,b,0)).addScaledVector(fw,c);
- let cp,lk,fov=40;RNEAR=.25;
- // côté extérieur du virage (+1 = gauche du cycliste)
- if(IN.out===undefined){const cl2=w=>clamp(IN.u0+IN.d*w,0,E.len),A=posAt(IN.e,cl2(-14),IN.d,{}),B=posAt(IN.e,cl2(14),IN.d,{});const cr=A.tx*B.tz-A.tz*B.tx;IN.out=cr>0?1:-1}
- if(ph==='macro'||ph==='back'){const q=ph==='macro'?s*.14:.14+.86*s,e=q*q*(3-2*q);
-  // depuis ~12 cm de la jante avant (logo qui défile) jusqu'au trois-quarts avant du vélo, du côté extérieur du virage : recul exponentiel
-  const sd=IN.out,l0=F(0,.36,.94),l1=F(0,.95,.25),c0=F(.13*sd,.39,1.03),c1=F(2.6*sd,1.25,3.6);lk=l0.clone().lerp(l1,e);
-  const d0=c0.distanceTo(l0),d1=c1.distanceTo(l1),dv=c0.clone().sub(l0).normalize().lerp(c1.clone().sub(l1).normalize(),e).normalize();
-  cp=lk.clone().addScaledVector(dv,d0*Math.pow(d1/d0,e));fov=lerp(24,38,e);RNEAR=lerp(.012,.2,e)}
- else if(ph==='crn'){// ralenti : la caméra tourne autour du cycliste penché, de l'avant-extérieur jusqu'à l'arrière
-  if(!IN.cs)IN.cs=(IN.lc||cam.position).clone();const sd=IN.out,a=lerp(.5,2.75,sm(.08,.9,s)),rr=lerp(4.4,3.4,Math.sin(Math.PI*s)),hh=lerp(1.25,.75,Math.sin(Math.PI*Math.min(1,s*1.2)))+sm(.8,1,s)*1.2;
-  const orb=F(Math.sin(a)*rr*sd,hh,Math.cos(a)*rr);cp=s<.12?IN.cs.clone().lerp(orb,sm(0,.12,s)):orb;
-  const gy=hT(cp.x,cp.z)+.35;if(cp.y<gy)cp.y=gy;lk=F(0,.85,.2);fov=lerp(38,33,Math.sin(Math.PI*s))}
- else{const q=ph==='rise'?s:ph==='val'?1+s:ph==='reg'?2+s:3,hgt=[3.2,260,2600,14000],j=Math.min(2,Math.floor(q)),f=Math.min(1,q-j),ef=f*f*(3-2*f),H2=hgt[j]*Math.pow(hgt[j+1]/hgt[j],ef);
-  const bk=H2*lerp(.95,1.1,sm(0,2.5,q)),sd2=H2*.35*sm(.5,3,q)*IN.out;cp=F(sd2,H2,-bk);if(ph==='rise'&&s<.3&&IN.lc0)cp=IN.lc0.clone().lerp(cp,sm(0,.3,s));
-  lk=R.position.clone().addScaledVector(fw,H2*.05);fov=lerp(46,55,sm(0,1,q))}
- if(ph==='crn')IN.lc0=cp.clone();
- cam.position.copy(cp);IN.lc=(IN.lc||V(0,0,0)).copy(cp);cam.up.set(0,1,0);cam.lookAt(lk);
- if(ph==='crn')cam.rotateZ(-ln*.25*Math.sin(Math.PI*s));// léger roulis de caméra qui accompagne l'inclinaison
- cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();skyFollow();TU.uCam.value.copy(cam.position);
- sc2.textContent=(introRate(ph,s)<.75?'× '+introRate(ph,s).toFixed(1).replace('.',',')+' · ':'')+introFmt(cam.position.distanceTo(R.position));return false}
-const _PS2={},_PS3={};
 // ---- démarrage ----
 {landVeil();ftpLog(FTP);$('ftp').value=FTP;R.add(TR);progTick(true);applyKit();hudApply();todApply();wxApply();nav('home');rs();initNPCs();if(!NET.ready)initNetwork();if(!NOVEG&&!TREEG.b)initTreeGeos();
  // dernier parcours choisi (ou ancien GPX) ; sinon le monde attend qu'un parcours soit choisi
  let okC=false;try{for(const k of['v3gpxe','v3gpxn','v3gpx'])delete localStorage[k];if(CRS.cur)okC=setCourse(NET.E.map(E=>[E.id,1]),CRS.cur.name)}catch(e){console.warn('parcours',e)}
  if(!okC)ldSet('crs','Aucun parcours : Parcours → Importer un GPX',0);
- afterAcc(recOfferSaved);abBoot();netCheck();{const b=$('boot');if(b){if(IN.on)b.remove();else{b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),600)}}}try{if(localStorage.v3diag==='1')diagStart()}catch(e){}requestAnimationFrame(loop);try{introGo()}catch(e){console.warn('film',e)}try{setTimeout(castAuto,3500)}catch(e){}if(PROF.switched)setTimeout(()=>say('Compte : '+PROF.me().name),1500);if(PROF.err)setTimeout(()=>say(PROF.err),1500)}
+ {let sk=0;try{sk=sessionStorage.v3skip;delete sessionStorage.v3skip}catch(e){}if(!sk)accOpen()}// « Qui roule ? », sauf juste après un changement de compte ou de parcours
+ afterAcc(recOfferSaved);abBoot();netCheck();{const b=$('boot');if(b){b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),600)}}try{if(localStorage.v3diag==='1')diagStart()}catch(e){}requestAnimationFrame(loop);if(PROF.switched)setTimeout(()=>say('Compte : '+PROF.me().name),1500);if(PROF.err)setTimeout(()=>say(PROF.err),1500)}
 // accès Internet et Bluetooth : un aperçu de fichier (appli Claude, gestionnaire de fichiers…) bloque souvent les deux
 async function netCheck(){let net=false;try{await fetchT('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/0/0/0.png',{},12000);net=true}catch(e){}
  const bt=!!navigator.bluetooth;if(net&&bt)return;
