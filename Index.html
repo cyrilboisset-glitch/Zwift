@@ -3174,7 +3174,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 // restauration d'une sauvegarde (v3bkpend) : appliquée avant toute lecture du stockage, pour que la page précédente ne puisse pas l'écraser
 (function(){try{const j=localStorage.getItem('v3bkpend');if(!j)return;localStorage.removeItem('v3bkpend');const p=JSON.parse(j);for(const k of p.rm||[])localStorage.removeItem(k);for(const k in p.set)localStorage.setItem(k,p.set[k])}catch(e){try{localStorage.removeItem('v3bkpend')}catch(x){}}})();
 // ---- version et relevé d'erreurs (21 nov. 2026) : la version s'affiche sous le titre de l'accueil ; toute erreur est gardée et montrée par un badge ⚠️ ----
-const VCT_VER='20/01/2027 · ey';const ERRL=[];
+const VCT_VER='21/01/2027 · ez';const ERRL=[];
 // vérifie au lancement (version.txt, jamais en cache) si une version plus récente est publiée : bandeau « toucher pour recharger »
 setTimeout(()=>{try{if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==VCT_VER&&t.length<40&&!document.getElementById('vupd')){const d=document.createElement('div');d.id='vupd';d.textContent='🔄 Nouvelle version ('+t+') : toucher pour recharger';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:99999;background:#f0cf73;color:#1c1a17;font:700 15px Arial;padding:12px 18px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)';d.onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}},6000);
 function errNote(m){try{m=String(m||'').slice(0,300);if(!m||ERRL.length&&ERRL[ERRL.length-1].m===m)return;ERRL.push({t:new Date().toLocaleTimeString('fr-FR'),m});if(ERRL.length>12)ERRL.shift();
@@ -5265,9 +5265,88 @@ function genRelief(x,z){if(!CG.Es)genBase();const e=cgAt(CG.Es,x,z),dd=cgAt(CG.D
 function seaAt(x,z){for(let k=0;k<DEMS.length;k++){const h=demBil(DEMS[k],x,z);if(h===h)return h<.6}return false}
 // couches éloignées (moyen, lointain, horizon) : relief seul, sans creusement de l'eau ni micro-relief (invisibles de si loin ; le calcul de l'eau était très coûteux)
 const groundFar=(x,z)=>groundDem(x,z)+rcorAt(x,z);
-function ground(x,z){let h=groundDem(x,z)+rcorAt(x,z);
- if(WATERM){const w=waterAt(x,z);if(w>0)h-=3.6*w}
- return FD.on?h+(vn(x/9.3,z/9.3)-.5)*.4:h+(vn(x/37,z/37)-.5)*1.4+(vn(x/9.3,z/9.3)-.5)*.3}
+// ====================== eau : rives nettes et niveau horizontal (21/01/2027 · ez) ======================
+// Avant : chaque point de l'eau prenait le niveau du relief juste dessous (l'eau montait sur les berges) et la rive était l'intersection de deux maillages
+// grossiers (dents de scie). Maintenant : 1) distance signée à la vraie rive (contours IGN / OSM), nœuds de 4 m ; 2) un niveau unique par lac, et pour les
+// rivières un niveau lissé DANS le lit (diffusion sans échange avec les berges : constant d'une rive à l'autre, il ne varie que dans le sens du courant) ;
+// 3) le terrain est raccordé à ce niveau : lit en dessous, berge toujours au-dessus ; 4) maillage du terrain affiné au bord de l'eau seulement.
+var WF={S:new Map(),L:new Map(),bv:0,D:20,lk:-1,lv:-1,lm:null,bk:NaN,bw:'',bm:null};
+const WFLAT=/lac|retenue|r[ée]serv|bassin|mare|[ée]tang|lagune|lake|pond|basin|lagoon|reflecting/i;
+function wInBody(o,x,z){const b=o.bb;if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)return false;let c=false;for(const r of o.rings)if(inPoly(r,x,z))c=!c;return c}
+function wsCell(a,b){const k=vck(a,b);let c=WF.S.get(k);if(c&&c.v===DATA.wver)return c.m;
+ const N1=MRES+1,st=MS4,x0=a*VC,z0=b*VC,D=WF.D,B=new Set();
+ for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const l=WIDX.get(vck(a+u,b+v));if(l)for(const o of l){const q=o.bb;if(q.x0<x0+VC+D&&q.x1>x0-D&&q.z0<z0+VC+D&&q.z1>z0-D)B.add(o)}}
+ let M=null;if(B.size){const d2=new Float32Array(N1*N1).fill(D*D),I=new Uint8Array(N1*N1);let any=false;
+  for(const o of B){
+   // intérieur (pair-impair, ligne par ligne)
+   const E=[];for(const r of o.rings)for(let i=0,n=r.length,j=n-1;i<n;j=i++){const p=r[i],q=r[j];if(Math.max(p[1],q[1])<z0-D||Math.min(p[1],q[1])>z0+VC+D)continue;E.push(p,q)}
+   for(let j=0;j<N1;j++){const z=z0+j*st+.013,xs=[];for(let e=0;e<E.length;e+=2){const p=E[e],q=E[e+1];if((p[1]>z)!==(q[1]>z))xs.push(p[0]+(z-p[1])/(q[1]-p[1])*(q[0]-p[0]))}
+    if(xs.length>1){xs.sort((u,v)=>u-v);for(let t=0;t+1<xs.length;t+=2){const i0=Math.max(0,Math.ceil((xs[t]-x0)/st)),i1=Math.min(N1-1,Math.floor((xs[t+1]-x0)/st));for(let i=i0;i<=i1;i++){I[j*N1+i]=1;any=true}}}}
+   // distance aux vrais bords ; un bord commun à deux plans d'eau voisins (rivière découpée en morceaux) n'est pas une rive
+   for(let e=0;e<E.length;e+=2){const p=E[e],q=E[e+1],ex0=Math.min(p[0],q[0])-D,ex1=Math.max(p[0],q[0])+D;if(ex1<x0||ex0>x0+VC)continue;any=true;
+    const dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz;if(l2<1e-6)continue;
+    if(B.size>1){const mx=(p[0]+q[0])/2,mz=(p[1]+q[1])/2,l=Math.sqrt(l2),nx=-dz/l*.5,nz=dx/l*.5;let hid=false,inn=-1;for(const o2 of B){if(o2===o)continue;const A=wInBody(o2,mx+nx,mz+nz),C=wInBody(o2,mx-nx,mz-nz);if(!A&&!C)continue;if(inn<0)inn=wInBody(o,mx+nx,mz+nz)?1:0;if(inn?C:A){hid=true;break}}if(hid)continue}
+    const i0=Math.max(0,Math.ceil((ex0-x0)/st)),i1=Math.min(N1-1,Math.floor((ex1-x0)/st)),j0=Math.max(0,Math.ceil((Math.min(p[1],q[1])-D-z0)/st)),j1=Math.min(N1-1,Math.floor((Math.max(p[1],q[1])+D-z0)/st));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=x0+i*st-p[0],pz=z0+j*st-p[1];let t=(px*dx+pz*dz)/l2;t=t<0?0:t>1?1:t;const u=px-dx*t,w=pz-dz*t,d=u*u+w*w;if(d<d2[j*N1+i])d2[j*N1+i]=d}}}
+  if(any){M=d2;for(let q=0;q<M.length;q++){const d=Math.sqrt(M[q]);M[q]=I[q]?d:-d}}}
+ WF.S.set(k,{v:DATA.wver,m:M});return M}
+// distance à la rive en mètres (> 0 dans l'eau, bornée à ± 20 m ; −99 : pas d'eau dans le coin)
+function waterSd(x,z){if(!DATA.n.w)return-99;const a=Math.floor(x/VC),b=Math.floor(z/VC),k=vck(a,b);let M;if(k===WF.lk&&WF.lv===DATA.wver)M=WF.lm;else{M=wsCell(a,b);WF.lk=k;WF.lv=DATA.wver;WF.lm=M}if(!M)return-99;
+ const u=(x-a*VC)/MS4,v=(z-b*VC)/MS4,i=Math.min(MRES-1,u|0),j=Math.min(MRES-1,v|0),p=u-i,q=v-j,o=j*(MRES+1)+i;return(M[o]*(1-p)+M[o+1]*p)*(1-q)+(M[o+MRES+1]*(1-p)+M[o+MRES+2]*p)*q}
+function wNat(x,z){return groundDem(x,z)+rcorAt(x,z)}
+// l'eau reste sous les routes voisines : 1,4 m au bord, 3,2 m sous un pont
+function wCap(x,z){const q=NET.ready?roadQ(x,z,_RQW):null;return q&&q.d<90?q.y-(BRG&&BRG[q.i]&&q.d<14?3.2:1.4)+.05*Math.max(0,q.d-14):1e9}
+const wKey=()=>DATA.wver+'/'+FD.ver+'/'+(FD.on?1:0)+'/'+(RCOR.n||0)+'/'+(RCOR.ok?1:0)+'/'+WF.bv;
+// plan d'eau fermé : un seul niveau ; null si c'est un cours d'eau (ou si le relief y est trop incliné pour être un lac)
+function wFlat(o){const K=wKey();if(o.fk===K)return o.fl;o.fk=K;o.fl=null;const named=WFLAT.test(o.kind||'')&&!/barrage/i.test(o.kind||''),un=/^(water)?$/.test(o.kind||'');if(!named&&!un)return null;
+ const b=o.bb,W=b.x1-b.x0,H_=b.z1-b.z0,s=Math.max(4,Math.max(W,H_)/26),L=[];let cap=1e9;
+ for(let z=b.z0+s/2;z<b.z1;z+=s)for(let x=b.x0+s/2;x<b.x1;x+=s)if(wInBody(o,x,z)){L.push(wNat(x,z));cap=Math.min(cap,wCap(x,z))}
+ const r=o.rings[0],e=Math.max(1,(r.length/60)|0);if(L.length<6)for(let i=0;i<r.length;i+=e)L.push(wNat(r[i][0],r[i][1]));for(let i=0;i<r.length;i+=e)cap=Math.min(cap,wCap(r[i][0],r[i][1]));
+ L.sort((p,q)=>p-q);const Q=f=>L[Math.min(L.length-1,(f*L.length)|0)];if(Q(.9)-Q(.1)>(named?9:1.5))return null;const h=Q(.25)-.3;return o.fl=Math.max(Math.min(h,cap),h-7)}
+// niveau sur un carré de 1 024 m (nœuds de 8 m) + marge : le résultat ne dépend pas du carré, donc aucune marche entre deux carrés
+const WLB=1024,WLG=8,WLH=60,WLN=WLB/WLG;
+function wlBlock(a,b){const k=vck(a,b),K=wKey();let c=WF.L.get(k);if(c&&c.k===K)return c.m;
+ const n=WLN+1+2*WLH,x0=a*WLB-WLH*WLG,z0=b*WLB-WLH*WLG,F=new Uint8Array(n*n);let inn=false;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(waterSd(x0+i*WLG,z0+j*WLG)>-3.2){F[j*n+i]=1;if(i>=WLH-4&&j>=WLH-4&&i<n-WLH+4&&j<n-WLH+4)inn=true}
+ let m=null;if(inn){
+  // plans d'eau fermés : niveau unique, peint ligne par ligne (puis un nœud de marge sous la berge)
+  let FL=new Float32Array(n*n).fill(NaN);const x1=x0+(n-1)*WLG,z1=z0+(n-1)*WLG,BS=new Set();let lac=false;
+  for(let v=Math.floor(z0/VC);v<=Math.floor(z1/VC);v++)for(let u=Math.floor(x0/VC);u<=Math.floor(x1/VC);u++){const l=WIDX.get(vck(u,v));if(l)for(const o of l)BS.add(o)}
+  for(const o of BS){const h=wFlat(o);if(h==null)continue;lac=true;const E=[];for(const r of o.rings)for(let i=0,c=r.length,j=c-1;i<c;j=i++){const p=r[i],q=r[j];if((p[1]<z0&&q[1]<z0)||(p[1]>z1&&q[1]>z1))continue;E.push(p,q)}
+   for(let j=0;j<n;j++){const z=z0+j*WLG+.013,xs=[];for(let e=0;e<E.length;e+=2){const p=E[e],q=E[e+1];if((p[1]>z)!==(q[1]>z))xs.push(p[0]+(z-p[1])/(q[1]-p[1])*(q[0]-p[0]))}xs.sort((u,v)=>u-v);for(let t=0;t+1<xs.length;t+=2){const i0=Math.max(0,Math.ceil((xs[t]-x0)/WLG-.5)),i1=Math.min(n-1,Math.floor((xs[t+1]-x0)/WLG+.5));for(let i=i0;i<=i1;i++)FL[j*n+i]=h}}}
+  if(lac){const O=FL.slice();for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const q=j*n+i;if(F[q]&&O[q]!==O[q]){const h=O[q-1]===O[q-1]?O[q-1]:O[q+1]===O[q+1]?O[q+1]:O[q-n]===O[q-n]?O[q-n]:O[q+n];if(h===h)FL[q]=h}}}
+  // nœuds de rivière (et nœuds de lac qui les touchent : niveau imposé)
+  const id=new Int32Array(n*n).fill(-1),px=[],free=q=>F[q]===1&&FL[q]!==FL[q];
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*n+i;if(!F[q])continue;if(free(q)||i>0&&free(q-1)||i<n-1&&free(q+1)||j>0&&free(q-n)||j<n-1&&free(q+n)){id[q]=px.length;px.push(q)}}
+  const nb=px.length,u0=new Float64Array(nb),fx=new Uint8Array(nb),cp=new Float32Array(nb).fill(1e9),W=new Float64Array(nb),N4=new Int32Array(nb*4),HN=new Float32Array(n*n).fill(NaN),hn=(i,j)=>{const q=j*n+i;let h=HN[q];if(h!==h)HN[q]=h=wNat(x0+i*WLG,z0+j*WLG);return h};
+  // largeur locale : part d'eau autour du nœud (fenêtre de 88 m) ; un fleuve se lisse plus loin qu'un ruisseau
+  const A=new Int32Array((n+1)*(n+1));for(let j=0;j<n;j++){let s=0;for(let i=0;i<n;i++){s+=F[j*n+i];A[(j+1)*(n+1)+i+1]=A[j*(n+1)+i+1]+s}}
+  for(let q=0;q<nb;q++){const o=px[q],i=o%n,j=(o/n)|0,i0=Math.max(0,i-5),i1=Math.min(n,i+6),j0=Math.max(0,j-5),j1=Math.min(n,j+6),f=(A[j1*(n+1)+i1]-A[j0*(n+1)+i1]-A[j1*(n+1)+i0]+A[j0*(n+1)+i0])/121;W[q]=clamp(2.4*Math.pow(f,1.5),.12,1);
+   N4[q*4]=i>0?id[o-1]:-1;N4[q*4+1]=i<n-1?id[o+1]:-1;N4[q*4+2]=j>0?id[o-n]:-1;N4[q*4+3]=j<n-1?id[o+n]:-1;
+   if(!free(o)){u0[q]=FL[o];fx[q]=1;continue}
+   const h=Math.min(hn(i,j),hn(Math.max(0,i-1),j),hn(Math.min(n-1,i+1),j),hn(i,Math.max(0,j-1)),hn(i,Math.min(n-1,j+1)));cp[q]=wCap(x0+i*WLG,z0+j*WLG);u0[q]=Math.min(h-.3,cp[q])}
+  // diffusion le long du lit (Runge-Kutta-Legendre : portée et stabilité d'un long lissage en peu de passes)
+  const E4=new Float64Array(nb*4);for(let q=0;q<nb;q++)for(let t=0;t<4;t++){const r=N4[q*4+t];E4[q*4+t]=r<0?0:Math.min(W[q],W[r])}
+  const M=(u,o)=>{for(let q=0,e=0;q<nb;q++,e+=4){if(fx[q]){o[q]=0;continue}let s=0;const h=u[q];if(N4[e]>=0)s+=E4[e]*(u[N4[e]]-h);if(N4[e+1]>=0)s+=E4[e+1]*(u[N4[e+1]]-h);if(N4[e+2]>=0)s+=E4[e+2]*(u[N4[e+2]]-h);if(N4[e+3]>=0)s+=E4[e+3]*(u[N4[e+3]]-h);o[q]=s}};
+  const dif=(y0,s)=>{const w1=2/(s*s+s),tau=.24*(s*s+s)/2,g=new Float64Array(nb);let p=y0.slice(),y=new Float64Array(nb),z=new Float64Array(nb);M(p,g);for(let q=0;q<nb;q++)y[q]=p[q]+w1*tau*g[q];for(let j=2;j<=s;j++){const mu=(2*j-1)/j,nu=(1-j)/j,mt=mu*w1*tau;M(y,g);for(let q=0;q<nb;q++)z[q]=mu*y[q]+nu*p[q]+mt*g[q];const o=p;p=y;y=z;z=o}return y};
+  let u=nb?dif(u0,40):u0,e=new Float64Array(nb),any=false;for(let q=0;q<nb;q++)if(u[q]>cp[q]+.02){e[q]=u[q]-cp[q];any=true}
+  if(any){for(let t=0;t<6;t++){const g=e.slice();for(let q=0;q<nb;q++)for(let s=0;s<4;s++){const r=N4[q*4+s];if(r>=0&&e[r]>g[q])g[q]=e[r]}e=g}e=dif(e,8);for(let q=0;q<nb;q++)if(!fx[q])u[q]-=e[q]}
+  // prolongé de 5 nœuds sous les berges
+  let G=FL;for(let q=0;q<nb;q++)G[px[q]]=u[q];
+  for(let t=0;t<5;t++){const O=G.slice();for(let j=Math.max(1,WLH-6);j<n-WLH+6;j++)for(let i=WLH-6;i<n-WLH+6;i++){const q=j*n+i;if(G[q]===G[q])continue;let s=0,w=0;for(let v=-1;v<=1;v++)for(let h=-1;h<=1;h++){const g=G[q+v*n+h];if(g===g){const c2=v&&h?.7:1;s+=g*c2;w+=c2}}if(w)O[q]=s/w}G=O}
+  m=new Float32Array((WLN+1)*(WLN+1));for(let j=0;j<=WLN;j++)for(let i=0;i<=WLN;i++)m[j*(WLN+1)+i]=G[(j+WLH)*n+i+WLH]}
+ WF.L.set(k,{k:K,m});if(WF.L.size>60)for(const[q,v]of WF.L)if(v.k!==K)WF.L.delete(q);return m}
+function waterL(x,z){const a=Math.floor(x/WLB),b=Math.floor(z/WLB),k=vck(a,b);const kc=wKeyC();let M;if(k===WF.bk&&WF.bw===kc)M=WF.bm;else{WF.bw=kc;M=wlBlock(a,b);WF.bk=k;WF.bm=M}if(!M)return NaN;
+ const u=(x-a*WLB)/WLG,v=(z-b*WLB)/WLG,i=Math.min(WLN-1,u|0),j=Math.min(WLN-1,v|0),p=u-i,q=v-j,o=j*(WLN+1)+i,A=M[o],B=M[o+1],C=M[o+WLN+1],D=M[o+WLN+2],r=(A*(1-p)+B*p)*(1-q)+(C*(1-p)+D*p)*q;if(r===r)return r;
+ let s=0,w=0;const f=(h,c)=>{if(h===h){c+=1e-4;s+=h*c;w+=c}};f(A,(1-p)*(1-q));f(B,p*(1-q));f(C,(1-p)*q);f(D,p*q);return w?s/w:NaN}
+// même contenu que wKey, en nombre (appelé à chaque point de terrain)
+function wKeyC(){return((DATA.wver*1009+FD.ver)*1009+(RCOR.n||0))*1009+WF.bv*4+(FD.on?1:0)+(RCOR.ok?2:0)}
+// terrain raccordé à l'eau : lit creusé sous le niveau, berge toujours au-dessus, versant naturel retrouvé à 20 m de la rive
+function wGround(h,x,z){const d=waterSd(x,z);if(d<=-19.9)return h;const L=waterL(x,z);if(L!==L)return h;if(d>=0)return L-Math.min(3.2,.5*d);
+ const e=-d,lo=L+Math.min(1.3,.24*e),hi=L+.55*e+.05*e*e,t=sm(7,20,e),c=h<lo?lo:h>hi?hi:h;return c+(h-c)*t}
+// une case de terrain de côté s doit-elle être affinée ? (la rive y passe ou la frôle ; ni au large ni loin des berges)
+function wNear(x,z,s){if(!WATERM)return false;const h=s/2;for(const[u,v]of[[0,0],[-h,-h],[h,-h],[-h,h],[h,h]]){const d=waterSd(x+u,z+v);if(d>-11.5&&d<9)return true}return false}
+function ground(x,z){let h=groundDem(x,z)+rcorAt(x,z);h=FD.on?h+(vn(x/9.3,z/9.3)-.5)*.4:h+(vn(x/37,z/37)-.5)*1.4+(vn(x/9.3,z/9.3)-.5)*.3;return WATERM?wGround(h,x,z):h}
 // ---- relief raccordé à la route (19 nov. 2026, signalé par Cyril : « murs » le long des routes de montagne) ----
 // Le relief SRTM (maille ≈ 30 m) lisse les lacets : la route du GPX est par endroits 15 à 20 m au-dessus ou au-dessous du relief, et le raccord
 // sur 25 m (hT) faisait un mur. On ajoute au relief un champ de correction : l'écart route − relief (lissé sur ±40 m, nul sur les ponts),
@@ -5289,7 +5368,7 @@ function* rcorGen(slice){if(!slice){RCOR.ok=false;RCOR.B.clear();RCOR.lk=NaN}if(
     const f=1-sm(10,R,dd),w=f/(dd*dd+150),key=rcorKey((ci+u)>>3,(cj+v)>>3);let b=acc.get(key);if(!b){b=new Float32Array(192);acc.set(key,b)}
     const q=(((cj+v)&7)*8+((ci+u)&7))*3;b[q]+=w*dv;b[q+1]+=w;if(f>b[q+2])b[q+2]=f}}}
  const NB=new Map();for(const[k,b]of acc){const o=new Float32Array(64);for(let q=0;q<64;q++)o[q]=b[q*3+1]>0?b[q*3+2]*b[q*3]/b[q*3+1]:0;NB.set(k,o)}
- RCOR.B=NB;RCOR.lk=NaN;RCOR.ok=true;RCOR.max=mx;return mx}
+ RCOR.B=NB;RCOR.lk=NaN;RCOR.ok=true;RCOR.max=mx;RCOR.n=(RCOR.n||0)+1;if(WATERM)waterInvalidate();return mx}
 let BRG=null; // tronçons en pont (pas de remblai sous la route)
 // 2e route la plus proche, sur une autre branche (lacet) que l'échantillon i1
 const _RQ2b={d:0,i:0,y:0};
@@ -5300,9 +5379,9 @@ function roadQ2(x,z,i1,e1){const ix=Math.floor(x/RCS),iz=Math.floor(z/RCS);let b
  if(bi<0)return null;_RQ2b.d=Math.sqrt(best);_RQ2b.i=bi;_RQ2b.y=H[bi]+(H[bi+1]-H[bi])*bt;return _RQ2b}
 // relief près des routes : raccordé à la route la plus proche ; entre deux branches d'un lacet, mélange des deux (19 nov. 2026 : avant, le terrain sautait
 // d'une hauteur à l'autre sur la ligne du milieu, ce qui faisait un mur vertical)
-function hT(x,z){const g=ground(x,z),r=roadQ(x,z);if(!r||r.d>32||(BRG&&BRG[r.i]))return g;const t=sm(5.6,31,r.d),h1=(r.y-.18)*(1-t)+g*t;
+function hT(x,z){const g=ground(x,z),r=roadQ(x,z);if(!r||r.d>32||(BRG&&BRG[r.i]))return g;let wk=0;if(WATERM){const d=waterSd(x,z);if(d>-9)wk=sm(-9,-.5,d)}const t=Math.max(sm(5.6,31,r.d),wk*sm(6,9.5,r.d)),h1=(r.y-.18)*(1-t)+g*t;
  const i1=r.i,d1=r.d,e1=r.e,r2=roadQ2(x,z,i1,e1);if(!r2||r2.d>32||(BRG&&BRG[r2.i]))return h1;
- const t2=sm(5.6,31,r2.d),h2=(r2.y-.18)*(1-t2)+g*t2,w1=1/(d1*d1+4),w2=1/(r2.d*r2.d+4);return (h1*w1+h2*w2)/(w1+w2)}
+ const t2=Math.max(sm(5.6,31,r2.d),wk*sm(6,9.5,r2.d)),h2=(r2.y-.18)*(1-t2)+g*t2,w1=1/(d1*d1+4),w2=1/(r2.d*r2.d+4);return (h1*w1+h2*w2)/(w1+w2)}
 // normale analytique
 function nT(x,z,out){const e=1.5,a=hT(x+e,z),b=hT(x-e,z),c=hT(x,z+e),d=hT(x,z-e);out.set(-(a-b)/(2*e),1,-(c-d)/(2*e)).normalize();return out}
 // ---- position sur le réseau : (route e, abscisse u en m depuis son début, sens dir ±1) ----
@@ -5718,14 +5797,29 @@ const nearCov=(x,z)=>TER.cov.has(ntKey(Math.floor(x/NT),Math.floor(z/NT)));
 function mkGeo(P,Nn,idx){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));
  g.setIndex(P.length/3>65535?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));g.computeBoundingSphere();return g}
 // grille régulière + jupe ; H2 : hauteurs (n+3)² avec une bordure (pour les normales)
-function gridMesh(x0,z0,step,n,H2,skip,skirt){const W=n+1,cnt=W*W,P=new Float32Array((cnt+4*W)*3),Nn=new Float32Array((cnt+4*W)*3),idx=[];
+function gridMesh(x0,z0,step,n,H2,skip,skirt,sb){const W=n+1,cnt=W*W,xn=sb?sb.P.length/3:0,P=new Float32Array((cnt+4*W+xn)*3),Nn=new Float32Array((cnt+4*W+xn)*3),idx=[];
+ if(sb){const b0=cnt+4*W;P.set(sb.P,b0*3);Nn.set(sb.N,b0*3);for(const q of sb.I)idx.push(q+b0)}
  const S=n+3;for(let j=0;j<W;j++)for(let i=0;i<W;i++){const q=(j+1)*S+i+1,o=(j*W+i)*3;P[o]=x0+i*step;P[o+1]=H2[q];P[o+2]=z0+j*step;
   const nx=-(H2[q+1]-H2[q-1])/(2*step),nz=-(H2[q+S]-H2[q-S])/(2*step),l=Math.hypot(nx,1,nz);Nn[o]=nx/l;Nn[o+1]=1/l;Nn[o+2]=nz/l}
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(skip&&skip(i,j))continue;const A=j*W+i,B=A+1,C=A+W,D=C+1;idx.push(A,C,B,B,C,D)}
- if(skirt){const edges=[k=>k,k=>k*W+n,k=>n*W+(n-k),k=>(n-k)*W];let base=cnt;
-  for(const f of edges){for(let k=0;k<W;k++){const o=f(k)*3,s=(base+k)*3;P[s]=P[o];P[s+1]=P[o+1]-skirt;P[s+2]=P[o+2];Nn[s]=Nn[o];Nn[s+1]=Nn[o+1];Nn[s+2]=Nn[o+2]}
-   for(let k=0;k<n;k++){const a=f(k),b=f(k+1),c=base+k,d=base+k+1;idx.push(a,b,c,b,d,c)}base+=W}}
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(sb&&sb.f(i,j)||skip&&skip(i,j))continue;const A=j*W+i,B=A+1,C=A+W,D=C+1;idx.push(A,C,B,B,C,D)}
+ if(skirt){let eg=-1;const edges=[k=>k,k=>k*W+n,k=>n*W+(n-k),k=>(n-k)*W];let base=cnt;
+  for(const f of edges){eg++;for(let k=0;k<W;k++){const o=f(k)*3,s=(base+k)*3;P[s]=P[o];P[s+1]=P[o+1]-skirt;P[s+2]=P[o+2];Nn[s]=Nn[o];Nn[s+1]=Nn[o+1];Nn[s+2]=Nn[o+2]}
+   for(let k=0;k<n;k++){const qi=eg===0?k:eg===1?n-1:eg===2?n-1-k:0,qj=eg===0?0:eg===1?k:eg===2?n-1:n-1-k;if(sb&&sb.f(qi,qj)||step>16&&skip&&skip(qi,qj))continue;/* terrain moyen troué : pas de jupe (elle dépassait de l'eau des lacs) */const a=f(k),b=f(k+1),c=base+k,d=base+k+1;idx.push(a,b,c,b,d,c)}base+=W}}
  return mkGeo(P,Nn,idx)}
+// (21/01/2027 · ez) cases de terrain proches d'une rive : découpées en 4 × 4 (4 m près de la route, 8 m plus loin) ; les bords communs avec une case non découpée restent droits (pas de fente)
+function* wSubGrid(x0,z0,step,n,S,H2,H3,hv,skip,skirt){const Fl=new Uint8Array((n+2)*(n+2));let any=false,t0=performance.now();
+ for(let j=-1;j<=n;j++){for(let i=-1;i<=n;i++)if(wNear(x0+(i+.5)*step,z0+(j+.5)*step,step)){Fl[(j+1)*(n+2)+i+1]=1;any=true}if(performance.now()-t0>4){yield;t0=performance.now()}}
+ if(!any)return null;const f=(i,j)=>Fl[(j+1)*(n+2)+i+1]===1,P=[],N=[],I=[],K=4,ss=step/K,Y=new Float32Array(49),y=new Float32Array(25);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!f(i,j)||skip&&skip(i,j))continue;if(performance.now()-t0>4){yield;t0=performance.now()}
+  const q=(j+1)*S+i+1,a=H3[q]-H2[q],b=H3[q+1]-H2[q+1],c=H3[q+S]-H2[q+S],d=H3[q+S+1]-H2[q+S+1],X0=x0+i*step,Z0=z0+j*step,L=f(i-1,j),Rr=f(i+1,j),U=f(i,j-1),Dn=f(i,j+1),b0=P.length/3;
+  for(let v=-1;v<=5;v++)for(let u=-1;u<=5;u++)Y[(v+1)*7+u+1]=hv(X0+u*ss,Z0+v*ss);
+  for(let v=0;v<=4;v++)for(let u=0;u<=4;u++){const s=u/4,t=v/4,o=(v+1)*7+u+1;let h=Y[o]+(a*(1-s)+b*s)*(1-t)+(c*(1-s)+d*s)*t;
+   if(u===0&&!L)h=H3[q]*(1-t)+H3[q+S]*t;else if(u===4&&!Rr)h=H3[q+1]*(1-t)+H3[q+S+1]*t;else if(v===0&&!U)h=H3[q]*(1-s)+H3[q+1]*s;else if(v===4&&!Dn)h=H3[q+S]*(1-s)+H3[q+S+1]*s;
+   if(u%4===0&&v%4===0)h=H3[q+(u?1:0)+(v?S:0)];y[v*5+u]=h;const nx=-(Y[o+1]-Y[o-1])/(2*ss),nz=-(Y[o+7]-Y[o-7])/(2*ss),l=Math.hypot(nx,1,nz);P.push(X0+u*ss,h,Z0+v*ss);N.push(nx/l,1/l,nz/l)}
+  for(let v=0;v<4;v++)for(let u=0;u<4;u++){const A=b0+v*5+u;I.push(A,A+5,A+1,A+1,A+5,A+6)}
+  if(skirt){const sk=(p0,dp)=>{const e=P.length/3;for(let k=0;k<5;k++){const o=(b0+p0+k*dp)*3;P.push(P[o],P[o+1]-skirt,P[o+2]);N.push(N[o],N[o+1],N[o+2])}for(let k=0;k<4;k++){const A=b0+p0+k*dp,B=A+dp,C=e+k;I.push(A,B,C,B,C+1,C)}};
+   if(j===0)sk(0,1);if(i===n-1)sk(4,5);if(j===n-1)sk(24,-1);if(i===0)sk(20,-5)}}
+ return{P,N,I,f}}
 const _RQ2={d:0,i:0,t:0,y:0,lat:0,end:false};
 // tuile proche : lod 0 = 16 m (trouée sous le couloir), 1 = 32 m, 2 = 64 m
 // trou jusqu'à 52 m de la route (le couloir va jusqu'à 60 m) ; 36 m seulement dans les virages serrés (couloir rogné côté intérieur) et aux 20 derniers mètres avant un carrefour
@@ -5738,7 +5832,9 @@ function* buildNearTile(a,b,lod){let t0=performance.now();const step=[16,32,64][
   for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const q2=q+v*S+u;if(EE[q2]===EE[q]&&Math.abs(RI[q2]-RI[q])*SEG<60)m=Math.min(m,H2[q2])}const k=lod===0?1-sm(36,50,dd):1-sm(56,66,dd);H3[q]=H2[q]+(m-1.05-H2[q])*k;if(lod===0)H3[q]=Math.min(H3[q],H2[q]-.3*(1-sm(58,66,dd)))}// voisins de la même branche seulement (19 nov. 2026 : entre deux routes superposées, l'abaissement sur la route la plus basse creusait des trous de 8 à 10 m)
  const skip=lod===0?(i,j)=>{const q=(j+1)*S+i+1;const lim=Math.min(CU[q]|CU[q+1]|CU[q+S]|CU[q+S+1]?36:CUT_D,LM[q],LM[q+1],LM[q+S],LM[q+S+1]);if(!(DD[q]<lim&&DD[q+1]<lim&&DD[q+S]<lim&&DD[q+S+1]<lim&&EE[q]===EE[q+1]&&EE[q]===EE[q+S]&&EE[q]===EE[q+S+1]))return false;
   const a=RI[q],mx=Math.max(Math.abs(RI[q+1]-a),Math.abs(RI[q+S]-a),Math.abs(RI[q+S+1]-a));return mx*SEG<40}:null;// 4 coins sur la même branche (19 nov. 2026 : sinon trou entre deux branches de lacet)
- return gridMesh(x0,z0,step,n,H3,skip,finOn()?14:4)}
+ const hv=(x,z)=>{const g=ground(x,z),r=roadQ(x,z,_RQ2),br=r&&BRG&&BRG[r.i];let h=r&&r.d<=32&&!br?hT(x,z):g;if(r&&!br&&r.d<3.5*roadScale(r.i,NET.E[r.e])+1.2)h=Math.min(h,r.y-.22);return h},sk=finOn()?14:4;
+ const sb=WATERM&&lod<2?yield* wSubGrid(x0,z0,step,n,S,H2,H3,hv,skip,sk):null;
+ return gridMesh(x0,z0,step,n,H3,skip,sk,sb)}
 // couloir le long de la route : vraie hauteur hT à des décalages fins (la bande de la chaussée est laissée à la route)
 // chaque couloir s'arrête à mi-chemin d'une autre route (pas de recouvrement aux carrefours)
 const CO=[-60,-44,-32,-23,-16,-11,-7.6,-5.6,-4.4,4.4,5.6,7.6,11,16,23,32,44,60];
@@ -5763,10 +5859,21 @@ function* buildCorridor(c){const ch=CHUNKS[c],own=ch.e,i0=ch.i0,i1=ch.i1,rows=[]
    if(k===0||k===C-1){const s2=(r*cols+(k===0?0:cols-1))*3;P[s2]=x;P[s2+1]=y-5;P[s2+2]=z;Nn[s2]=_nv.x;Nn[s2+1]=_nv.y;Nn[s2+2]=_nv.z}}}
  // 19 nov. 2026 : un morceau de bande qui enjambe la chaussée d'une autre branche (épingle, passage superposé) n'est pas dessiné
  const _cq={d:0,i:0,t:0,y:0,lat:0,end:false,e:-1};
+ // (21/01/2027 · ez) bord de l'eau : cases découpées (≈ 4 m), même règle de raccord que la grille
+ const Q=cols-1,Fl=WATERM?new Uint8Array((R-1)*Q):null,eP=[],eN=[],eI=[],hc=(x,z)=>{let y=hT(x,z);const rq=roadQ(x,z,_RQ3);if(rq&&!(BRG&&BRG[rq.i])&&rq.d<3.5*roadScale(rq.i,NET.E[rq.e])+1.2)y=Math.min(y,rq.y-.22);return y};
+ if(Fl)for(let r=0;r<R-1;r++){for(let k=1;k<Q-1;k++){if(k===C/2)continue;const A=(r*cols+k)*3,D=A+(cols+1)*3,d=waterSd((P[A]+P[D])/2,(P[A+2]+P[D+2])/2);if(d>-14&&d<11)Fl[r*Q+k]=1}Fl[r*Q]=Fl[r*Q+1];Fl[r*Q+Q-1]=Fl[r*Q+Q-2];if(performance.now()-t0>4){yield;t0=performance.now()}}
+ const subC=(r,k)=>{const A=(r*cols+k)*3,B=A+3,Cc=A+cols*3,D=Cc+3,na=rows[r+1]-rows[r]>1?3:2,fl=(a,b)=>a>=0&&a<R-1&&b>=0&&b<Q&&b!==C/2&&Fl[a*Q+b]===1,b0=eP.length/3,V=(x,y,z)=>{nT(x,z,_nv);eP.push(x,y,z);eN.push(_nv.x,_nv.y,_nv.z)};
+  if(k===0||k===Q-1){const T0=k===0?B:A,T1=k===0?D:Cc;for(let v=0;v<=na;v++){const t=v/na,x=P[T0]+(P[T1]-P[T0])*t,z=P[T0+2]+(P[T1+2]-P[T0+2])*t,y=v===0?P[T0+1]:v===na?P[T1+1]:hc(x,z);V(x,y-(k===0?5:0),z);V(x,y-(k===0?0:5),z)}for(let v=0;v<na;v++){const a=b0+v*2;eI.push(a,a+1,a+2,a+1,a+3,a+2)}return}
+  const kl=Math.max(1,Math.ceil(Math.abs(CO[k]-CO[k-1])/4)),w=kl+1,L=fl(r,k-1),Rr=fl(r,k+1),U=fl(r-1,k),Dn=fl(r+1,k);
+  for(let v=0;v<=na;v++)for(let u=0;u<=kl;u++){const s=u/kl,t=v/na,mix=o=>(P[A+o]*(1-s)+P[B+o]*s)*(1-t)+(P[Cc+o]*(1-s)+P[D+o]*s)*t,x=mix(0),z=mix(2);
+   const lin=(u===0&&(!L||v===0||v===na))||(u===kl&&(!Rr||v===0||v===na))||(v===0&&!U)||(v===na&&!Dn);V(x,lin?mix(1):hc(x,z),z)}
+  for(let v=0;v<na;v++)for(let u=0;u<kl;u++){const a=b0+v*w+u;eI.push(a,a+1,a+w,a+1,a+w+1,a+w)}};
  for(let r=0;r<R-1;r++){if(performance.now()-t0>4){yield;t0=performance.now()}for(let k=0;k<cols-1;k++){if(k===C/2)continue;const A=r*cols+k,B=A+1,Cc=A+cols,D=Cc+1;
   if(k>0&&k<cols-2){const cx=(P[A*3]+P[B*3]+P[Cc*3]+P[D*3])/4,cz=(P[A*3+2]+P[B*3+2]+P[Cc*3+2]+P[D*3+2])/4,cy=(P[A*3+1]+P[B*3+1]+P[Cc*3+1]+P[D*3+1])/4,rq=roadQ(cx,cz,_cq);
    if(rq&&(rq.e!==own||Math.abs(rq.i-rows[r])>3)&&!(BRG&&BRG[rq.i])&&rq.d<3.5*roadScale(rq.i,NET.E[rq.e])+.3&&cy>rq.y-.12)continue}
+  if(Fl&&Fl[r*Q+k]){if(performance.now()-t0>4){yield;t0=performance.now()}subC(r,k);continue}
   idx.push(A,B,Cc,B,D,Cc)}}
+ if(eI.length){const b0=P.length/3,P2=new Float32Array(P.length+eP.length),N2=new Float32Array(P2.length);P2.set(P);P2.set(eP,P.length);N2.set(Nn);N2.set(eN,P.length);for(const q of eI)idx.push(q+b0);return mkGeo(P2,N2,idx)}
  return mkGeo(P,Nn,idx)}
 // tuile moyenne (2048 m) : 64 m ou 128 m, trouée là où la grille proche existe
 // (générateurs : on rend la main à l'affichage toutes les 4 ms environ)
@@ -5908,7 +6015,7 @@ async function loadTileWFS(a,b){const[s,w,n,e]=tileLL(a,b),wid=WID;
  // autres routes : tronçons IGN, sinon OpenStreetMap
  if(Rt&&Rt.length)await sliced(Rt,parseBDTopoRoute,wid);else loadOSMRoads(a,b).catch(e=>{if(e!==STALE)console.warn('routes OSM',e&&e.message)});
  if(Vg)await sliced(Vg,f=>{const t=vegType(f.properties&&f.properties.nature,'');geoRings(f.geometry).forEach((r,k)=>addVeg('v'+(f.properties.cleabs||f.id)+'/'+k,r,t))},wid);
- if(W)await sliced(W,f=>{const p=f.properties||{};if(p.position_par_rapport_au_sol&&+p.position_par_rapport_au_sol<0)return;geoRings(f.geometry).forEach((r,k)=>addWater('w'+(p.cleabs||f.id)+'/'+k,r,p.nature||''))},wid);
+ if(W)await sliced(W,f=>{const p=f.properties||{};if(p.position_par_rapport_au_sol&&+p.position_par_rapport_au_sol<0)return;if(/glacier|n[ée]v[ée]/i.test(p.nature||''))return;geoRings(f.geometry).forEach((r,k)=>addWater('w'+(p.cleabs||f.id)+'/'+k,r,p.nature||''))},wid);
  return B.length}
 // ---- Overpass (OSM) ----
 function stitch(ways){const rings=[],segs=ways.map(w=>w.slice());while(segs.length){let r=segs.shift();let ch=true;
@@ -5973,7 +6080,7 @@ function osmRoad(el){const t=el.tags||{},h=t.highway||'';if(!el.geometry||(t.tun
 async function loadOSMRoads(a,b){const[s,w,n,e]=tileLL(a,b),bb=`(${s.toFixed(5)},${w.toFixed(5)},${n.toFixed(5)},${e.toFixed(5)})`;
  const wid=WID,j=await overpass(`[out:json][timeout:60];way["highway"]${bb};out geom;`,45000);if(wid!==WID)throw STALE;await sliced(j.elements||[],osmRoad,wid);dataDirty=1;for(const k of[...MASKC.keys()])MASKC.delete(k)}
 // hauteur du terrain telle que la dessine le maillage (grille de 16 m près du réseau, 64 m plus loin ; couloir le long des routes)
-function terrH(x,z){const q=roadQ(x,z,_RQ3);if(q&&q.d<62)return hT(x,z);const s=nearCov(x,z)?16:64,i=Math.floor(x/s),j=Math.floor(z/s),fx=x/s-i,fz=z/s-j,g=(a,b)=>ground(a*s,b*s);
+function terrH(x,z){const q=roadQ(x,z,_RQ3);if(q&&q.d<62)return hT(x,z);if(WATERM&&waterSd(x,z)>-50){const u=Math.floor(x/16)*16+8,v=Math.floor(z/16)*16+8;if(wNear(u,v,16))return ground(x,z)}const s=nearCov(x,z)?16:64,i=Math.floor(x/s),j=Math.floor(z/s),fx=x/s-i,fz=z/s-j,g=(a,b)=>ground(a*s,b*s);
  if(fx+fz<=1){const A=g(i,j);return A+(g(i+1,j)-A)*fx+(g(i,j+1)-A)*fz}const D=g(i+1,j+1);return D+(g(i,j+1)-D)*(1-fx)+(g(i+1,j)-D)*(1-fz)}
 const oroadMat=new T.MeshLambertMaterial({map:TXR.pathA,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 oroadMat.onBeforeCompile=sh=>{sh.uniforms.uMat=TU.uMat;sh.uniforms.uSnow=TU.uSnow;sh.vertexShader='varying vec3 vOw;\n'+sh.vertexShader.replace('#include <fog_vertex>','vOw=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <fog_vertex>');
@@ -6173,7 +6280,7 @@ function buildRoadChunk(c){const ch=CHUNKS[c],Ed=NET.E[ch.e],i0=ch.i0,i1=ch.i1,C
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);g.computeBoundingSphere();return g}
 // ---- ponts : là où la route franchit l'eau ----
 // ponts : masque d'eau seul (pas le masque complet bâtiments/végétation/routes) et routes du parcours seulement
-function computeBridges(){const B=new Uint8Array(N);let any=0;
+function computeBridges(){WF.bv++;const B=new Uint8Array(N);let any=0;
  const wAt=(x,z)=>{const a=Math.floor(x/VC),b=Math.floor(z/VC),M=waterCell(a,b);return M?M[clamp(Math.floor((z-b*VC)/MS4),0,MRES-1)*MRES+clamp(Math.floor((x-a*VC)/MS4),0,MRES-1)]:0};
  for(let i=0;i<N;i++){if(!inWorld(EOF[i])||!WIDX.has(vck(Math.floor(X[i]/VC),Math.floor(Z[i]/VC))))continue;let w=0;for(const o of[-3,0,3])w=Math.max(w,wAt(X[i]-TZ[i]*o,Z[i]+TX[i]*o));if(w){B[i]=1;any=1}}
  if(!any){BRG=null;return false}
@@ -7331,43 +7438,34 @@ const WATRF=`if(uRf.x>.5){vec3 Vw=normalize(vWw-uCam),nw=normalize((vec4(normal,
     vec3 deep=diffuseColor.rgb*(reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(1e-3))*.9+reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(1e-3))*.55);outgoingLight=mix(deep,sk,fr*(1.-.7*tor));if(tor>.01){float dl=length(vViewPosition),f=texture2D(normalMap,vWw.xz*.11+vec2(uT*.05,uT*.03)).r*.6+texture2D(normalMap,vWw.xz*.43-vec2(uT*.09,uT*.05)).g*.4;f=mix(f,.5,smoothstep(80.,500.,dl));wRk*=1.-tor;outgoingLight=mix(outgoingLight,(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(diffuseColor.rgb,vec3(1e-3))*vec3(.36,.40,.41),tor*smoothstep(.42,.62,f)*.75);}}
 `;
 const waterMat=(()=>{const m=new T.MeshStandardMaterial({color:0x1d3b3c,roughness:.04,metalness:0,normalMap:TXR.waterN,normalScale:new T.Vector2(.6,.6),envMapIntensity:(QK==='high'||QK==='ultra')?1.8:1.3});
- m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.uTime;sh.uniforms.uSV=GU.uSunV;sh.uniforms.uSC=GU.uSunC;Object.assign(sh.uniforms,RFX,{uCam:TU.uCam,uSun:{value:SUN},uHorA:SKYU.uHorA,uHor:SKYU.uHor,uTop:SKYU.uTop,uClm:SKYU.uClm,tCb:SKYU.tCb});delete sh.uniforms.t;sh.vertexShader='varying vec3 vWw;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWw=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader=(GL2?'uniform vec4 uRf;uniform sampler2D tPrev,tH,tCb;uniform vec2 uHb,uClm;uniform mat4 uVP;uniform vec3 uFb,uSun,uHorA,uHor,uTop,uCam;vec3 wPv=vec3(0.);float wRk=0.;\n':'')+'uniform float uT;uniform vec3 uSV,uSC;varying vec3 vWw;vec3 gN=vec3(0.,1.,0.);float wK=0.;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`
+ m.onBeforeCompile=sh=>{sh.uniforms.uT=GU.uTime;sh.uniforms.uSV=GU.uSunV;sh.uniforms.uSC=GU.uSunC;Object.assign(sh.uniforms,RFX,{uCam:TU.uCam,uSun:{value:SUN},uHorA:SKYU.uHorA,uHor:SKYU.uHor,uTop:SKYU.uTop,uClm:SKYU.uClm,tCb:SKYU.tCb});delete sh.uniforms.t;sh.vertexShader='attribute float aSd;varying float vSd;varying vec3 vWw;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSd=aSd;vWw=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader='varying float vSd;\n'+(GL2?'uniform vec4 uRf;uniform sampler2D tPrev,tH,tCb;uniform vec2 uHb,uClm;uniform mat4 uVP;uniform vec3 uFb,uSun,uHorA,uHor,uTop,uCam;vec3 wPv=vec3(0.);float wRk=0.;\n':'')+'uniform float uT;uniform vec3 uSV,uSC;varying vec3 vWw;vec3 gN=vec3(0.,1.,0.);float wK=0.;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`
+   if(vSd<-1.5)discard;
    {vec2 p=vWw.xz;vec3 n1=texture2D(normalMap,p*.045+vec2(uT*.012,uT*.007)).xyz*2.-1.,n2=texture2D(normalMap,p*.11-vec2(uT*.017,-uT*.011)).xyz*2.-1.,n3=texture2D(normalMap,p*.006+vec2(uT*.003,0.)).xyz*2.-1.;
     vec3 mn=normalize(vec3((n1.xy+n2.xy*.7+n3.xy*.2)*normalScale/(1.+length(vViewPosition)*.02),1.));normal=normalize(vec3(mn.x,mn.z,-mn.y));normal=normalize((viewMatrix*vec4(normal,0.)).xyz);
     vec3 n4=texture2D(normalMap,p*.9+vec2(uT*.05,-uT*.03)).xyz*2.-1.;vec3 m4=normalize(vec3((n1.xy*.5+n4.xy*1.3)*normalScale*1.5,1.));gN=normalize((viewMatrix*vec4(m4.x,m4.z,-m4.y,0.)).xyz);
     // (28/12/2026 · eb) un reflet ne part jamais sous l'horizon : une vague vue de loin renvoyait le faux sol vert de l'environnement (lacs verts)
     vec3 wV=normalize(vViewPosition),wU=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,wR=reflect(-wV,normal);float wy=dot(wR,wU);wK=smoothstep(.02,-.22,wy);if(wy<.04)normal=normalize(normalize(wR+wU*(.04-wy+min(.3,(.04-wy)*.5)))+wV);}`)
-   .replace('#include <output_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vd),0.,1.),4.);outgoingLight=mix(outgoingLight*vec3(.75,.95,.95),outgoingLight,fr*.6+.4);outgoingLight*=1.-.42*wK;/* face de vague tournée vers nous : on voit l'eau profonde */float gs=pow(max(dot(gN,normalize(uSV+vd)),0.),360.)*(1.-smoothstep(60.,300.,length(vViewPosition)));${GL2?WATRF:''}outgoingLight+=uSC*gs*3.4;}
+   .replace('#include <output_fragment>',`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,vd),0.,1.),4.);outgoingLight=mix(outgoingLight*vec3(.75,.95,.95),outgoingLight,fr*.6+.4);outgoingLight*=1.-.42*wK;/* face de vague tournée vers nous : on voit l'eau profonde */float gs=pow(max(dot(gN,normalize(uSV+vd)),0.),360.)*(1.-smoothstep(60.,300.,length(vViewPosition)));${GL2?WATRF:''}{/* bord peu profond : le fond se devine */float sh=smoothstep(3.2,0.,vSd)*(.35+.65*clamp(dot(normal,vd)*1.6,0.,1.));outgoingLight=mix(outgoingLight,(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse*.8)/max(diffuseColor.rgb,vec3(1e-3))*vec3(.13,.135,.095),sh*.6);}outgoingLight+=uSC*gs*3.4;}
    #include <output_fragment>`).replace('#include <fog_fragment>',(GL2?'gl_FragColor.rgb=mix(gl_FragColor.rgb,wPv,wRk);\n':'')+'#include <fog_fragment>')};
- m.extensions={derivatives:true};m.customProgramCacheKey=()=>'water5';return addCurv(m,'w5')})();
+ m.extensions={derivatives:true};m.customProgramCacheKey=()=>'water6';return addCurv(m,'w5')})();
 TXR.waterN.repeat.set(1,1);
 const WAT={cells:new Map(),lp:V(1e9,0,1e9),ver:1};
-// niveau de l'eau : relief SRTM moyenné (≈ 30 m de précision, souvent trop haut au bord des rivières), puis gardé SOUS les routes proches :
-// au moins 1,4 m sous la chaussée au bord de la route (3,2 m sous un pont), l'écart se relâche de 5 cm par mètre en s'éloignant (jusqu'à 90 m)
+// maillage : cases de 4 m près de la rive, de 8 m (regroupées par rangée) au large ; le bord exact est découpé dans le shader d'après la distance à la rive (aSd)
 const _RQW={};
-function waterLevel(x,z){let h=(groundDem(x,z)*2+groundDem(x+12,z)+groundDem(x-12,z)+groundDem(x,z+12)+groundDem(x,z-12)+groundDem(x+24,z)+groundDem(x-24,z)+groundDem(x,z+24)+groundDem(x,z-24))/10-.6;
- const q=NET.ready?roadQ(x,z,_RQW):null;if(q&&q.d<90){const br=BRG&&BRG[q.i];h=Math.min(h,q.y-(br?3.2:1.4)+.05*q.d)}return h}
-function buildWaterCell(a,b){const M=waterCell(a,b);if(!M)return null;const R=MRES,x0=a*VC,z0=b*VC,st=MS4;
- // masque dilaté (une case) pour que l'eau passe sous les berges
- const D=new Uint8Array((R+1)*(R+1));let any=false;
- for(let j=0;j<R;j++)for(let i=0;i<R;i++)if(M[j*R+i]){any=true;for(let v=0;v<=1;v++)for(let u=0;u<=1;u++)D[(j+v)*(R+1)+i+u]=1}
- if(!any)return null;
- const P=[],U=[],idx=[],map=new Int32Array((R+1)*(R+1)).fill(-1),LV=new Float32Array((R+1)*(R+1)).fill(NaN);
- const lev=(i,j)=>{const q=j*(R+1)+i;let h=LV[q];if(h!==h){h=waterLevel(x0+i*st,z0+j*st);LV[q]=h}return h};
- const vid=(i,j)=>{const q=j*(R+1)+i;if(map[q]<0){const x=x0+i*st,z=z0+j*st;map[q]=P.length/3;P.push(x,lev(i,j),z);U.push(x/22,z/22)}return map[q]};
- const ok=(ii,jj)=>ii>=0&&jj>=0&&ii<=R&&jj<=R&&D[jj*(R+1)+ii];
- const full=(i,j)=>{for(let v=0;v<=2;v++)for(let u=0;u<=2;u++)if(!ok(i+u,j+v))return false;return true};
- // (07/12/2026 · cr) au milieu d'un lac, les quads de 8 m d'une même rangée sont regroupés tant que le niveau de l'eau reste linéaire (≤ 4 cm d'écart) :
- // beaucoup moins de triangles sur un grand lac ; bords, rivières en pente et abords des routes gardent leurs quads de 8 m
- const lin=(i,e,j)=>{for(const jj of[j,j+2]){const h0=lev(i,jj),h1=lev(e,jj);for(let k=i+2;k<e;k+=2)if(Math.abs(lev(k,jj)-(h0+(h1-h0)*(k-i)/(e-i)))>.04)return false}return true};
- for(let j=0;j<R;j+=2)for(let i=0;i<R;){// quads de 8 m
-  let w=false;for(let v=0;v<=2&&!w;v++)for(let u=0;u<=2;u++)if(ok(i+u,j+v)){w=true;break}
-  if(!w){i+=2;continue}let e=i+2;if(full(i,j))while(e<R&&full(e,j)&&lin(i,e+2,j))e+=2;
-  const A=vid(i,j),B=vid(e,j),C=vid(i,j+2),E=vid(e,j+2);idx.push(A,C,B,B,C,E);i=e}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(idx);
+function buildWaterCell(a,b){const M=waterCell(a,b);if(!M||!M.some(v=>v))return null;const R=MRES,x0=a*VC,z0=b*VC,st=MS4;
+ const P=[],U=[],SDv=[],idx=[],map=new Int32Array((R+1)*(R+1)).fill(-1),LV=new Float32Array((R+1)*(R+1)).fill(1e9),DV=wsCell(a,b);if(!DV)return null;
+ const sd=(i,j)=>DV[j*(R+1)+i],lev=(i,j)=>{const q=j*(R+1)+i;let h=LV[q];if(h===1e9)LV[q]=h=waterL(x0+i*st,z0+j*st);return h};
+ const vid=(i,j)=>{const q=j*(R+1)+i;if(map[q]<0){const x=x0+i*st,z=z0+j*st;map[q]=P.length/3;P.push(x,lev(i,j),z);U.push(x/22,z/22);SDv.push(sd(i,j))}return map[q]};
+ const cov=(i,j)=>nearCov(x0+(i+1)*st,z0+(j+1)*st);// hors du terrain proche, le relief n'est pas creusé : la photo suffit
+ const ty=(i,j)=>{let mn=99,mx=-99;for(let v=0;v<=2;v++)for(let u=0;u<=2;u++){const d=sd(i+u,j+v);if(d<mn)mn=d;if(d>mx)mx=d}return mx<-3||!cov(i,j)?0:mn>5?2:1};
+ const lin=(i,e,j)=>{for(const jj of[j,j+2]){const h0=lev(i,jj),h1=lev(e,jj);for(let k=i+2;k<e;k+=2)if(Math.abs(lev(k,jj)-(h0+(h1-h0)*(k-i)/(e-i)))>.03)return false}return true};
+ const quad=(i,j,e,f)=>{if(!(lev(i,j)<1e8&&lev(e,j)<1e8&&lev(i,f)<1e8&&lev(e,f)<1e8))return;const A=vid(i,j),B=vid(e,j),C=vid(i,f),E=vid(e,f);idx.push(A,C,B,B,C,E)};
+ for(let j=0;j<R;j+=2)for(let i=0;i<R;){const t=ty(i,j);if(!t){i+=2;continue}if(t===1){for(let v=0;v<2;v++)for(let u=0;u<2;u++)quad(i+u,j+v,i+u+1,j+v+1);i+=2;continue}
+  let e=i+2;while(e<R&&ty(e,j)===2&&lin(i,e+2,j))e+=2;quad(i,j,e,j+2);i=e}
+ if(!idx.length)return null;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('aSd',new T.Float32BufferAttribute(SDv,1));g.setIndex(idx);
  const N2=new Float32Array(P.length);for(let k=1;k<N2.length;k+=3)N2[k]=1;g.setAttribute('normal',new T.BufferAttribute(N2,3));
- // tangentes implicites : normalMap en espace tangent (uv alignées x/z)
  g.computeBoundingSphere();const m=new T.Mesh(g,waterMat);m.receiveShadow=true;m.matrixAutoUpdate=false;return m}
 function waterUpdate(cp,force){if(!DATA.n.w)return;if(!force&&cp.distanceToSquared(WAT.lp)<900)return;WAT.lp.copy(cp);const R=3200,ca=Math.floor(cp.x/VC),cb=Math.floor(cp.z/VC),rr=Math.ceil(R/VC);
  for(let b=cb-rr;b<=cb+rr;b++)for(let a=ca-rr;a<=ca+rr;a++){const k=vck(a,b);if(!WIDX.has(k))continue;const cx=(a+.5)*VC,cz=(b+.5)*VC,d=Math.hypot(cx-cp.x,cz-cp.z);
@@ -15061,7 +15159,7 @@ function resetWorld(){gcReset();RK.ims=null;RK.x=1e9;RK.C.clear();PHF.M=PHF.d=nu
  TER.near.clear();TER.cov=new Set();TER.cor=[];TER.mid.clear();TER.far=null;TER.ring=null;TER.lp.set(1e9,0,1e9);TER.ver++;
  ROAD.ch=[];ROAD.fur=[];ROAD.jn=new Map();ROAD.vil=null;VEG.cells.clear();VEG.lp.set(1e9,0,1e9);BT.clear();BLD.lp.set(1e9,0,1e9);WAT.cells.clear();
  DATA.bld.clear();DATA.veg.clear();DATA.wat.clear();DATA.tiles.clear();DATA.habit=[];DATA.places=[];DATA.signs=[];DATA.n={b:0,v:0,w:0};dataMode=0;DFAIL[0]=DFAIL[1]=DOK[0]=DOK[1]=0;WLD.f[0]=WLD.f[1]=WLD.ok[0]=WLD.ok[1]=0;MWD.clear();
- VIDX.clear();WIDX.clear();BIDX.clear();ORL.clear();ORIDS.clear();ORIDX.clear();MASKC.clear();WATC.clear();DATA.wver++;DEMS.length=0;DEMOK=false;WATERM=null;BRG=null;VIL=[];VILF=null;VDONE.clear();VG.g=null;FAU.churches.clear();FAU.schools.length=0;FAU.schK.clear();FAU.vilS.clear();GRASS.mesh=null;
+ VIDX.clear();WIDX.clear();BIDX.clear();ORL.clear();ORIDS.clear();ORIDX.clear();MASKC.clear();WATC.clear();DATA.wver++;DEMS.length=0;DEMOK=false;WATERM=null;BRG=null;VIL=[];VILF=null;VDONE.clear();VG.g=null;WF.S.clear();WF.L.clear();WF.bv++;WF.bw='';WF.lv=-1;FAU.churches.clear();FAU.schools.length=0;FAU.schK.clear();FAU.vilS.clear();GRASS.mesh=null;
  TU.uPhoto.value=0;TU.uNearOn.value=0;CLIP.on=false;for(const k in LDP)delete LDP[k]}
 function llOf(Rg){const[n,w]=xz2ll(Rg.x0,Rg.z0),[s2,e]=xz2ll(Rg.x1,Rg.z1);return[s2,w,n,e]}
 function onDataTile(a,b){dataDirty=1;const x0=a*DT-64,x1=(a+1)*DT+64,z0=b*DT-64,z1=(b+1)*DT+64;
